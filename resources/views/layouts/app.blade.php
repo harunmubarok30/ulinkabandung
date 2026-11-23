@@ -11,17 +11,18 @@
     @stack('head')
 </head>
 @php($showBottomNav = ! request()->routeIs('admin.*'))
-<body class="flex min-h-full flex-col bg-stone-50 text-stone-900 antialiased {{ $showBottomNav ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0' : '' }}">
-    <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center text-lg font-bold tracking-tight">
-                Ulin<span class="text-amber-600">Ka</span>Bandung
+<body class="flex min-h-full flex-col bg-surface text-ink antialiased selection:bg-amber-100 selection:text-amber-900 {{ $showBottomNav ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0' : '' }}">
+    <header class="sticky top-0 z-30 border-b border-line/40 bg-surface/90 backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:px-8">
+            <a href="{{ route('home') }}" class="group inline-flex min-h-11 items-center gap-2">
+                <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand to-brand-container text-lg font-extrabold text-white shadow-sm" aria-hidden="true">U</span>
+                <span class="font-heading text-xl font-bold tracking-tight text-ink transition-colors group-hover:text-brand">Ulin<span class="text-brand-container">KaBandung</span></span>
             </a>
 
-            <nav class="flex items-center gap-1 text-sm sm:gap-3">
+            <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
                 @foreach ([['home', 'Beranda', 'home'], ['search', 'Jelajah', 'search'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
                     <a href="{{ route($navRoute) }}" @if (request()->routeIs($navActive)) aria-current="page" @endif
-                        class="hidden rounded-lg px-3 py-2 sm:inline {{ request()->routeIs($navActive) ? 'bg-amber-50 font-semibold text-amber-800' : 'hover:bg-stone-100' }}">{{ $navLabel }}</a>
+                        class="hidden rounded-full px-3.5 py-1.5 transition-colors sm:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
                 @endforeach
 
                 {{-- Khusus Pemilik Tempat. Di bawah 1024 px tautan ini ada di menu akun agar navbar tidak meluap. --}}
@@ -29,9 +30,9 @@
                     {{-- Bentuk @php(...) satu baris: file ini sudah memakainya, dan Blade tidak bisa mencampurnya dengan blok @php. --}}
                     @php($ownerOpenReports = \App\Models\ModerationCase::where('status', \App\Enums\CaseStatus::OPEN->value)->whereNull('owner_reporter_id')->whereHas('review.place.ownerships', fn ($q) => $q->where('user_id', auth()->id())->where('status', \App\Enums\OwnershipStatus::VERIFIED->value))->count())
                     <a href="{{ route('owner.dashboard') }}" @if (request()->routeIs('owner.dashboard')) aria-current="page" @endif
-                        class="hidden rounded-lg px-3 py-2 lg:inline-flex {{ request()->routeIs('owner.dashboard') ? 'bg-amber-50 font-semibold text-amber-800' : 'hover:bg-stone-100' }}">Tempat saya</a>
+                        class="hidden rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ request()->routeIs('owner.dashboard') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">Tempat saya</a>
                     <a href="{{ route('moderation.index') }}" @if (request()->routeIs('moderation.*')) aria-current="page" @endif
-                        class="hidden items-center gap-1.5 rounded-lg px-3 py-2 lg:inline-flex {{ request()->routeIs('moderation.*') ? 'bg-amber-50 font-semibold text-amber-800' : 'hover:bg-stone-100' }}">
+                        class="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ request()->routeIs('moderation.*') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
                         Laporan review
                         @if ($ownerOpenReports > 0)
                             <span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $ownerOpenReports }} laporan terbuka">{{ $ownerOpenReports }}</span>
@@ -44,12 +45,12 @@
                         {{-- Label "Menu" (HP) dan panah bawah memberi tanda bahwa tombol ini membuka menu akun. --}}
                         <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="menu" aria-controls="menu-akun"
                             aria-label="Menu akun {{ auth()->user()->name }}"
-                            class="flex items-center gap-2 rounded-full border border-stone-300 bg-white py-1 pl-1 pr-2.5 shadow-sm hover:bg-stone-50"
-                            :class="open ? 'border-amber-400 ring-2 ring-amber-200' : ''">
+                            class="flex items-center gap-2 rounded-full border border-line/70 bg-white py-1 pl-1 pr-2.5 shadow-sm transition-all hover:border-brand-container/50"
+                            :class="open ? 'border-brand-container ring-2 ring-brand-container/20' : ''">
                             @if (auth()->user()->avatar_url)
                                 <img src="{{ auth()->user()->avatar_url }}" alt="" referrerpolicy="no-referrer" class="size-8 rounded-full object-cover">
                             @else
-                                <span class="flex size-8 items-center justify-center rounded-full bg-amber-100 text-sm font-semibold text-amber-700">
+                                <span class="flex size-8 items-center justify-center rounded-full bg-brand-container text-sm font-bold text-white">
                                     {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                                 </span>
                             @endif
@@ -58,25 +59,25 @@
                             <svg class="size-4 text-stone-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                         <div id="menu-akun" x-show="open" x-cloak x-transition
-                            class="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-lg">
-                            <a href="{{ route('home') }}" class="block px-4 py-2 text-sm hover:bg-stone-50 sm:hidden">Beranda</a>
-                            <a href="{{ route('search') }}" class="block px-4 py-2 text-sm hover:bg-stone-50 sm:hidden">Jelajah</a>
-                            <a href="{{ route('submissions.create') }}" class="block px-4 py-2 text-sm hover:bg-stone-50 sm:hidden">Usulkan tempat</a>
-                            <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-stone-50">Favorit saya</a>
-                            <a href="{{ route('submissions.index') }}" class="block px-4 py-2 text-sm hover:bg-stone-50">Usulan saya</a>
-                            <a href="{{ route('account.show') }}" class="block px-4 py-2 text-sm hover:bg-stone-50">Akun</a>
+                            class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line/60 bg-white py-1 shadow-lg">
+                            <a href="{{ route('home') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Beranda</a>
+                            <a href="{{ route('search') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Jelajah</a>
+                            <a href="{{ route('submissions.create') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Usulkan tempat</a>
+                            <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Favorit saya</a>
+                            <a href="{{ route('submissions.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Usulan saya</a>
+                            <a href="{{ route('account.show') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Akun</a>
                             @if (auth()->user()->isPlaceOwner())
                                 <div class="my-1 border-t border-stone-100 lg:hidden"></div>
-                                <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-stone-50 lg:hidden">Tempat saya</a>
-                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-stone-50 lg:hidden">Laporan review</a>
+                                <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low lg:hidden">Tempat saya</a>
+                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low lg:hidden">Laporan review</a>
                             @endif
                             @if (auth()->user()->isAdmin())
                                 <div class="my-1 border-t border-stone-100"></div>
-                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-stone-50">Moderasi review</a>
-                                <a href="{{ route('queue.index') }}" class="block px-4 py-2 text-sm hover:bg-stone-50">Antrean tempat</a>
+                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Moderasi review</a>
+                                <a href="{{ route('queue.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Antrean tempat</a>
                             @endif
                             @if (auth()->user()->isAdmin())
-                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-stone-50">Panel admin</a>
+                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low">Panel admin</a>
                             @endif
                             <div class="my-1 border-t border-stone-100"></div>
                             <form method="POST" action="{{ route('logout') }}">
@@ -86,9 +87,9 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('register') }}" class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 hover:bg-stone-100">Daftar</a>
+                    <a href="{{ route('register') }}" class="inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-ink-soft transition-colors hover:bg-white/60 hover:text-ink">Daftar</a>
                     <a href="{{ route('login', ['next' => '/'.ltrim(request()->path(), '/')]) }}"
-                        class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 font-semibold text-white hover:bg-stone-700">
+                        class="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-5 py-1.5 font-bold text-white shadow-sm transition-colors hover:bg-brand-strong">
                         Masuk
                     </a>
                 @endauth
@@ -96,7 +97,7 @@
         </div>
     </header>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-7 lg:px-8">
         @if (session('status'))
             <div role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
         @endif
@@ -117,12 +118,15 @@
         @yield('content')
     </main>
 
-    <footer class="border-t border-stone-200 bg-white">
-        <div class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-5 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; {{ date('Y') }} UlinKaBandung</p>
-            <p>
+    <footer class="mt-8 border-t border-line/40 bg-surface">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs text-ink-muted sm:flex-row lg:px-8">
+            <p class="flex flex-wrap items-center justify-center gap-x-2 font-medium">
+                <span class="font-bold text-ink">UlinKaBandung</span>
+                <span>&mdash; Panduan kurasi ruang dan rasa Kota Bandung &copy; {{ date('Y') }}</span>
+            </p>
+            <p class="text-center sm:text-right">
                 Peta &amp; data tempat awal &copy;
-                <a href="https://www.openstreetmap.org/copyright" class="underline" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).
+                <a href="https://www.openstreetmap.org/copyright" class="underline hover:text-brand" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).
             </p>
         </div>
     </footer>

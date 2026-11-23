@@ -32,12 +32,12 @@
     ];
 @endphp
 {{-- Navigasi bawah untuk layar sempit (HP/tablet kecil); di layar lebar dipakai navigasi header. --}}
-<nav aria-label="Navigasi utama" class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+<nav aria-label="Navigasi utama" class="fixed inset-x-0 bottom-0 z-40 border-t border-line/40 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
     <ul class="mx-auto grid max-w-lg grid-cols-5">
         @foreach ($items as $item)
             <li>
                 <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
-                    class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium {{ $item['active'] ? 'text-amber-700' : 'text-stone-500 hover:text-stone-900' }}">
+                    class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium {{ $item['active'] ? 'font-semibold text-brand' : 'text-ink-muted hover:text-ink' }}">
                     <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $item['active'] ? 2.25 : 1.75 }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $item['icon'] !!}</svg>
                     {{ $item['label'] }}
                 </a>
