@@ -40,7 +40,8 @@ class HomeLayoutTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('Mau ulin ke mana di Bandung hari ini?')
             ->assertSee('Populer di Bandung')
-            ->assertSee('Jelajah cepat')
+            ->assertSee('Kategori pilihan')
+            ->assertSee('Jelajah per kecamatan')
             ->assertSee('Peta sebaran tempat')
             ->assertSee('Rekomendasi untukmu')
             ->assertSee('Coblong')
@@ -102,7 +103,7 @@ class HomeLayoutTest extends TestCase
         }
 
         $html = $this->get('/')->assertOk()->getContent();
-        $section = substr($html, strpos($html, 'Per kecamatan'), strpos($html, 'id="peta"') - strpos($html, 'Per kecamatan'));
+        $section = substr($html, strpos($html, 'Jelajah per kecamatan'), strpos($html, 'id="peta"') - strpos($html, 'Jelajah per kecamatan'));
 
         // 8 chip, 2 di antaranya disembunyikan di HP (hanya 6 teramai yang tampil).
         $this->assertSame(8, substr_count($section, 'href="'.route('search').'?district='));
