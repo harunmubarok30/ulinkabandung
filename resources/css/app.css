@@ -189,5 +189,5 @@
 
 /* Jelajah peta: kolom cari dan chip kategori menutupi bagian atas peta, jadi kontrol zoom Leaflet diturunkan ke bawahnya. */
 #home-map[data-sheet] .leaflet-top {
-    top: 7.75rem;
+    top: calc(var(--explore-top, 7.75rem) - 0.25rem);
 }

@@ -23,8 +23,10 @@
                 data-detail-url="{{ route('map.place', ['place' => '__slug__']) }}"
                 class="z-0 h-[calc(100dvh-9.5rem)] min-h-[28rem] w-full lg:h-[calc(100dvh-10rem)]"></div>
 
-            <div class="pointer-events-none absolute inset-x-0 top-0 z-[900] flex flex-col gap-2 p-3 lg:max-w-xl">
-                <form method="GET" action="{{ route('search') }}" class="pointer-events-auto flex items-center gap-2" role="search">
+            {{-- Tinggi area atas (kolom cari + chip yang bisa 1-3 baris) disimpan di --explore-top supaya kontrol zoom selalu tepat di bawahnya. --}}
+            <div class="pointer-events-none absolute inset-x-0 top-0 z-[900] flex flex-col gap-2 p-3"
+                x-init="const set = () => $el.parentElement.style.setProperty('--explore-top', $el.offsetHeight + 'px'); set(); new ResizeObserver(set).observe($el)">
+                <form method="GET" action="{{ route('search') }}" class="pointer-events-auto flex w-full items-center gap-2 lg:max-w-xl" role="search">
                     <label class="relative flex grow items-center">
                         <span class="sr-only">Cari kopi, wisata, atau area</span>
                         <svg class="pointer-events-none absolute left-3.5 size-5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -34,7 +36,7 @@
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
                     </a>
                 </form>
-                <div id="home-map-legend" data-drag-scroll role="group" aria-label="Saring peta menurut kategori" class="pointer-events-auto -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar"></div>
+                <div id="home-map-legend" role="group" aria-label="Saring peta menurut kategori" class="pointer-events-auto flex flex-wrap gap-2 [&>button]:shadow-md"></div>
             </div>
 
             <section class="pointer-events-none absolute inset-x-0 bottom-0 z-[900] p-3 lg:max-w-md" aria-live="polite">
