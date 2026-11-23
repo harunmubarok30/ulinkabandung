@@ -28,7 +28,7 @@
                     <label class="relative flex grow items-center">
                         <span class="sr-only">Cari kopi, wisata, atau area</span>
                         <svg class="pointer-events-none absolute left-3.5 size-5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                        <input type="search" name="q" maxlength="100" placeholder="Cari tempat atau kawasan, mis. Dago…" class="h-12 w-full rounded-2xl border border-line/50 bg-white pl-11 pr-3 text-sm shadow-md focus:border-brand-container focus:outline-none focus:ring-2 focus:ring-brand-container/20">
+                        <input type="search" name="q" maxlength="100" placeholder="Cari tempat atau kawasan…" class="h-12 w-full rounded-2xl border border-line/50 bg-white pl-11 pr-3 text-sm shadow-md focus:border-brand-container focus:outline-none focus:ring-2 focus:ring-brand-container/20">
                     </label>
                     <a href="{{ route('nearby') }}" class="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-line/50 bg-white text-brand shadow-md hover:bg-brand-soft/60" aria-label="Tempat terdekat dari saya" title="Tempat terdekat dari saya">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>

@@ -29,7 +29,7 @@
         <label class="relative col-span-2 flex grow items-center">
             <span class="sr-only">Cari tempat</span>
             <svg class="pointer-events-none absolute left-3.5 size-5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" value="{{ $criteria->q }}" maxlength="100" placeholder="Cari nama tempat atau kawasan, mis. kopi, Dago…"
+            <input type="search" name="q" value="{{ $criteria->q }}" maxlength="100" placeholder="Nama tempat atau kawasan…"
                 class="h-11 w-full rounded-xl border border-line/70 bg-white pl-11 pr-4 text-base md:h-12 md:text-sm text-ink placeholder:text-ink-muted focus:border-brand-container focus:outline-none focus:ring-2 focus:ring-brand-container/20">
         </label>
         <label class="relative flex min-w-0 items-center md:w-56">

@@ -259,7 +259,7 @@ export function initHomeMap(el) {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.dataset.cat = String(id);
-        chip.className = 'inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-brand-container';
+        chip.className = 'inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-brand-container';
         if (color) {
             const dot = document.createElement('span');
             dot.dataset.dot = '';

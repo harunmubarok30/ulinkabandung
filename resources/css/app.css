@@ -186,3 +186,8 @@
         animation-iteration-count: 1 !important;
     }
 }
+
+/* Jelajah peta: kolom cari dan chip kategori menutupi bagian atas peta, jadi kontrol zoom Leaflet diturunkan ke bawahnya. */
+#home-map[data-sheet] .leaflet-top {
+    top: 7.75rem;
+}

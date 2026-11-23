@@ -6,13 +6,13 @@
         $idle = 'border border-line/60 bg-white text-ink hover:border-brand-container/60 hover:text-brand';
         $off = 'border border-line/40 bg-surface-low text-ink-muted cursor-not-allowed';
     @endphp
-    <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+    <nav role="navigation" aria-label="Navigasi halaman" class="flex min-w-0 flex-col items-center gap-3 lg:flex-row lg:justify-between">
         <p class="text-xs text-ink-muted">
             Menampilkan <span class="font-semibold text-ink">{{ $paginator->firstItem() }}&ndash;{{ $paginator->lastItem() }}</span>
             dari <span class="font-semibold text-ink">{{ number_format($paginator->total(), 0, ',', '.') }}</span>
         </p>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex max-w-full flex-wrap items-center justify-center gap-1.5">
             @if ($paginator->onFirstPage())
                 <span class="{{ $btn }} {{ $off }}" aria-disabled="true" aria-label="Halaman sebelumnya">&larr;<span class="ml-1 sm:hidden">Sebelumnya</span></span>
             @else
@@ -21,7 +21,7 @@
 
             <span class="px-2 text-sm font-semibold text-ink-soft sm:hidden">{{ $paginator->currentPage() }} / {{ $paginator->lastPage() }}</span>
 
-            <span class="hidden items-center gap-1.5 sm:flex">
+            <span class="hidden flex-wrap items-center justify-center gap-1.5 sm:flex">
                 @foreach ($elements as $element)
                     @if (is_string($element))
                         <span class="px-1 text-sm text-ink-muted" aria-hidden="true">{{ $element }}</span>

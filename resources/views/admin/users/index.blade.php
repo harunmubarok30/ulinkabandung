@@ -87,7 +87,7 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         @if ($u->is(auth()->user()))
-                                            <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-brand">{{ $u->role->label() }} (Anda)</span>
+                                            <span class="inline-block whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-brand">{{ $u->role->label() }} (Anda)</span>
                                         @else
                                             <form method="POST" action="{{ route('admin.users.role', $u) }}" class="flex flex-col gap-2 sm:flex-row">
                                                 @csrf

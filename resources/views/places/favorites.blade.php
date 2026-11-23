@@ -30,7 +30,7 @@
                 @csrf
                 <div class="flex-1">
                     <label for="nama-koleksi" class="sr-only">Nama koleksi baru</label>
-                    <input id="nama-koleksi" name="name" value="{{ old('name') }}" maxlength="60" required placeholder="Nama koleksi baru, mis. Kopi untuk nugas"
+                    <input id="nama-koleksi" name="name" value="{{ old('name') }}" maxlength="60" required placeholder="Nama koleksi, mis. Kopi nugas"
                         class="w-full rounded-xl border border-line/70 px-3 py-2.5 text-sm">
                     @error('name')<p class="mt-1 text-xs text-red-700" role="alert">{{ $message }}</p>@enderror
                 </div>
