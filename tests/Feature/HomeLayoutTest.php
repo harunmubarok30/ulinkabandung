@@ -54,7 +54,21 @@ class HomeLayoutTest extends TestCase
         $this->place(['name' => 'Kopi Warna']);
         $color = CategoryPalette::for(Category::orderBy('id')->get())[Category::where('code', 'cafe')->value('id')];
 
-        $this->get('/')->assertOk()->assertSee('linear-gradient(135deg, '.$color, false)->assertSee('background-color: '.$color, false);
+        $this->get('/')->assertOk()->assertSee('linear-gradient(135deg, '.$color, false);
+    }
+
+    public function test_place_cards_show_the_generic_category_cover_and_say_it_is_an_illustration(): void
+    {
+        $this->place(['name' => 'Kopi Sampul', 'category' => 'cafe']);
+        $this->place(['name' => 'Bakso Sampul', 'category' => 'kuliner']);
+
+        $html = $this->get('/')->assertOk()->assertSee('Ilustrasi kategori')->getContent();
+        $this->assertStringContainsString('images/stitch/cafe.jpg', $html);
+        $this->assertStringContainsString('images/stitch/kuliner.jpg', $html);
+        // Sampul hanya hiasan: tidak dijadikan "foto" tempat (alt kosong).
+        $this->assertStringNotContainsString('alt="Kopi Sampul"', $html);
+        $this->assertSame(asset('images/stitch/cafe.jpg'), Category::where('code', 'cafe')->first()->coverUrl());
+        $this->assertNull((new Category(['code' => 'tidak-ada', 'name' => 'X']))->coverUrl());
     }
 
     public function test_palette_gives_distinct_colors_in_order_and_wraps_around(): void

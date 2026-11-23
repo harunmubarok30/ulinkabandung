@@ -8,6 +8,8 @@ Seluruh tumpukan teknologi bersifat sumber terbuka dan berjalan gratis di komput
 
 Tampilan mengikuti project Stitch "UlinKaBandung Design System": token warna, huruf (Plus Jakarta Sans untuk judul, Inter untuk teks), dan sudut ada di `resources/css/app.css` (`@theme`), fontnya diatur di `vite.config.js`. Pakai kelas token (`bg-surface`, `text-ink`, `border-line/40`, `bg-brand`) dan bukan warna `stone`/`amber` langsung.
 
+Sampul kartu tempat memakai ilustrasi generik per kategori di `public/images/stitch/{code}.jpg` (dibuat di Stitch, tanpa papan nama usaha; `Category::coverUrl()`), bertanda "Ilustrasi kategori" dan bukan foto tempat tertentu. Foto asli berasal dari review pengunjung. Bila berkasnya dihapus, kartu kembali memakai warna kategori dan huruf awal nama.
+
 Aplikasi ini mengikuti dokumen rancangan **PRD / Perancangan / ERD V.4** (31 kebutuhan, 24 flowchart, 22 tabel). Nomor FC-x di
 komentar kode merujuk ke flowchart pada dokumen Perancangan.
 
