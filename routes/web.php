@@ -82,6 +82,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/usulkan/cek-duplikat', [PlaceSubmissionController::class, 'duplicates'])->middleware('throttle:30,1,submissions.duplicates')->name('submissions.duplicates');
     Route::post('/usulkan', [PlaceSubmissionController::class, 'store'])->middleware('throttle:5,60,submissions.store')->name('submissions.store');
     Route::get('/usulan-saya', [PlaceSubmissionController::class, 'index'])->name('submissions.index');
+    Route::get('/usulan-saya/{submission}/terkirim', [PlaceSubmissionController::class, 'sent'])->name('submissions.sent');
 
     // FC-8 · pemilik tempat
     Route::get('/pemilik/tempat/{place:slug}', [OwnerPlaceController::class, 'edit'])->name('owner.places.edit');

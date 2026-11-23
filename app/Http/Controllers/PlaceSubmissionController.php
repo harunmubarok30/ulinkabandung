@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SubmissionStatus;
 use App\Http\Requests\StorePlaceSubmissionRequest;
 use App\Models\Category;
 use App\Models\Facility;
@@ -11,6 +12,7 @@ use App\Services\PlaceSubmissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /** FC-9 · usulkan tempat baru: formulir + peta, cek duplikat, kirim, dan "Usulan Saya". */
@@ -59,15 +61,37 @@ class PlaceSubmissionController extends Controller
         $this->authorize('create', PlaceSubmission::class);
 
         $data = $request->toData();
-        $service->submit($request->user(), $data);
+        $submission = $service->submit($request->user(), $data);
 
         $message = $data->reviewRating !== null
             ? 'Usulan dan review Anda terkirim. Keduanya tayang setelah Admin menyetujui usulan (target 3 hari); pantau statusnya di halaman Usulan Saya.'
             : 'Usulan terkirim. Admin akan meninjaunya dalam 3 hari; pantau statusnya di halaman Usulan Saya.';
 
         return $request->expectsJson()
-            ? response()->json(['message' => $message, 'redirect' => route('submissions.index')], 201)
-            : redirect()->route('submissions.index')->with('status', $message);
+            ? response()->json(['message' => $message, 'redirect' => route('submissions.sent', $submission)], 201)
+            : redirect()->route('submissions.sent', $submission)->with('status', $message);
+    }
+
+    /** Halaman konfirmasi setelah usulan terkirim: jalur tinjauan, ringkasan data, dan statistik usulan milik pengirim. */
+    public function sent(Request $request, PlaceSubmission $submission): View
+    {
+        abort_unless($submission->submitted_by === $request->user()->id, 404);
+        $submission->load(['category', 'district', 'place']);
+
+        $pin = DB::selectOne('SELECT ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng FROM place_submissions WHERE id = ?', [$submission->id]);
+        $facilityNames = Facility::whereIn('code', $submission->facility_codes ?? [])->orderBy('id')->pluck('name')->all();
+        $mine = PlaceSubmission::where('submitted_by', $request->user()->id);
+
+        return view('submissions.sent', [
+            'submission' => $submission,
+            'pin' => $pin,
+            'facilities' => $facilityNames,
+            'stats' => [
+                'pending' => (clone $mine)->where('status', SubmissionStatus::PENDING->value)->count(),
+                'approved' => (clone $mine)->where('status', SubmissionStatus::APPROVED->value)->count(),
+                'avg_hours' => ($h = (clone $mine)->whereNotNull('reviewed_at')->avg(DB::raw('EXTRACT(EPOCH FROM (reviewed_at - created_at)) / 3600'))) !== null ? (int) round($h) : null,
+            ],
+        ]);
     }
 
     public function index(Request $request): View

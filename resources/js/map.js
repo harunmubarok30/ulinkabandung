@@ -94,9 +94,13 @@ export function initPlacesMap(el) {
         if (m.slug && el.dataset.detailUrl) {
             interactive(marker, m, el.dataset.detailUrl);
         } else {
-            const link = node('a', '', m.name);
-            link.href = m.url;
-            marker.bindPopup(link);
+            if (m.url) {
+                const link = node('a', '', m.name);
+                link.href = m.url;
+                marker.bindPopup(link);
+            } else {
+                marker.bindPopup(node('span', 'font-semibold', m.name)); // usulan yang belum punya halaman tempat
+            }
         }
         marker.addTo(map);
         points.push([m.lat, m.lng]);

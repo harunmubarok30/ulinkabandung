@@ -338,6 +338,42 @@ class PlaceContributionTest extends TestCase
         $this->actingAs($submitter)->get('/usulan-saya')->assertOk()->assertSee('tayang setelah usulan disetujui');
     }
 
+    public function test_after_submitting_the_user_lands_on_the_confirmation_page_with_the_review_path(): void
+    {
+        $this->district();
+        $user = User::factory()->create(['name' => 'Harun Contoh']);
+
+        $redirect = $this->actingAs($user)->postJson('/usulkan', $this->submission([
+            'facility_codes' => ['wifi'], 'review_rating' => 5, 'review_body' => 'Tempatnya nyaman sekali untuk nugas.',
+            'review_wifi_speed' => 'FAST', 'review_price_from' => 20000,
+        ]))->assertCreated()->json('redirect');
+
+        $id = DB::table('place_submissions')->value('id');
+        $this->assertSame(route('submissions.sent', $id), $redirect);
+
+        $this->actingAs($user)->get($redirect)->assertOk()
+            ->assertSee('Usulan berhasil terkirim!')->assertSee('Hatur nuhun, Harun!')
+            ->assertSee('UKB-'.str_pad((string) $id, 5, '0', STR_PAD_LEFT))
+            ->assertSee('TAHAP 2 DARI 3')->assertSee('Kopi Baru Coblong')->assertSee('Tempatnya nyaman sekali')
+            ->assertSee('Wi-Fi ngebut')->assertSee('1 fasilitas terdata')->assertSee('Target tinjauan');
+    }
+
+    public function test_confirmation_page_is_private_and_follows_the_decision(): void
+    {
+        $this->district();
+        $user = User::factory()->create();
+        $this->actingAs($user)->postJson('/usulkan', $this->submission())->assertCreated();
+        $id = DB::table('place_submissions')->value('id');
+
+        auth()->logout();
+        $this->get(route('submissions.sent', $id))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->get(route('submissions.sent', $id))->assertNotFound();
+
+        DB::table('place_submissions')->where('id', $id)->update(['status' => 'REJECTED', 'review_note' => 'Lokasi tidak sesuai.', 'reviewed_by' => User::factory()->admin()->create()->id, 'reviewed_at' => now()]);
+        $this->actingAs($user)->get(route('submissions.sent', $id))->assertOk()
+            ->assertSee('Usulan belum dapat disetujui')->assertSee('Lokasi tidak sesuai.')->assertDontSee('Hatur nuhun');
+    }
+
     public function test_reject_requires_note_and_can_point_to_original_place(): void
     {
         $this->district();

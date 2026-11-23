@@ -27,17 +27,21 @@
         {{-- Satu kolom di semua ukuran layar; peta berada di tengah halaman selebar kontainer, bukan di sisi. --}}
         <div class="flex flex-col gap-8 lg:gap-10">
             {{-- Populer: baris geser --}}
-            <section class="min-w-0" x-data aria-labelledby="judul-populer">
+            <section class="min-w-0" aria-labelledby="judul-populer"
+                x-data="{ atStart: true, atEnd: false,
+                    sync() { const r = this.$refs.row; if (!r) { return; } this.atStart = r.scrollLeft <= 4; this.atEnd = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4; },
+                    geser(arah) { this.$refs.row.scrollBy({ left: arah * this.$refs.row.clientWidth * 0.8, behavior: 'smooth' }); } }"
+                x-init="$nextTick(() => sync())" @resize.window.debounce.150ms="sync()">
                 <div class="mb-3 flex items-end justify-between gap-3">
                     <div>
                         <h2 id="judul-populer" class="text-xl font-bold">Populer di Bandung</h2>
                         <p class="text-xs text-ink-soft md:text-sm">Review terbanyak dan data paling lengkap lebih dulu; geser untuk melihat yang lain.</p>
                     </div>
-                    <div class="hidden gap-2 sm:flex">
-                        <button type="button" @click="$refs.row.scrollBy({ left: -$refs.row.clientWidth * 0.8, behavior: 'smooth' })" aria-label="Geser ke kiri"
-                            class="inline-flex size-9 items-center justify-center rounded-full border border-line/70 bg-white text-ink-soft shadow-2xs transition-colors hover:bg-amber-50 hover:text-brand">&larr;</button>
-                        <button type="button" @click="$refs.row.scrollBy({ left: $refs.row.clientWidth * 0.8, behavior: 'smooth' })" aria-label="Geser ke kanan"
-                            class="inline-flex size-9 items-center justify-center rounded-full border border-line/70 bg-white text-ink-soft shadow-2xs transition-colors hover:bg-amber-50 hover:text-brand">&rarr;</button>
+                    <div class="flex shrink-0 gap-2">
+                        <button type="button" @click="geser(-1)" :disabled="atStart" aria-label="Geser ke kiri"
+                            class="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-white text-ink-soft shadow-2xs transition-colors hover:bg-amber-50 hover:text-brand disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-ink-soft sm:size-9">&larr;</button>
+                        <button type="button" @click="geser(1)" :disabled="atEnd" aria-label="Geser ke kanan"
+                            class="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-white text-ink-soft shadow-2xs transition-colors hover:bg-amber-50 hover:text-brand disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-ink-soft sm:size-9">&rarr;</button>
                     </div>
                 </div>
                 @if ($popular->isEmpty())
@@ -45,7 +49,7 @@
                         Belum ada tempat. <a href="{{ route('submissions.create') }}" class="text-brand underline">Usulkan tempat pertama</a>.
                     </p>
                 @else
-                    <div x-ref="row" class="-mx-4 flex scroll-pl-4 snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar px-4 pb-3 sm:mx-0 sm:scroll-pl-0 sm:px-0">
+                    <div x-ref="row" @scroll.passive.debounce.80ms="sync()" class="-mx-4 flex scroll-pl-4 snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar px-4 pb-3 sm:mx-0 sm:scroll-pl-0 sm:px-0">
                         @foreach ($popular as $place)
                             <x-place-tile :place="$place" :color="$categoryColors[$place->category_id] ?? '#57534e'" />
                         @endforeach
