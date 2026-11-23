@@ -211,8 +211,8 @@ export function initHomeMap(el) {
         for (const chip of chips) {
             const on = chip.disabled ? false : (chip.dataset.cat === 'all' ? all : active.has(Number(chip.dataset.cat)));
             chip.setAttribute('aria-pressed', String(on));
-            chip.classList.remove('border-stone-300', 'bg-white', 'text-stone-900', 'shadow-sm', 'border-stone-200', 'bg-stone-100', 'text-stone-400');
-            chip.classList.add(...(on ? ['border-stone-300', 'bg-white', 'text-stone-900', 'shadow-sm'] : ['border-stone-200', 'bg-stone-100', 'text-stone-400']));
+            chip.classList.remove('border-line/70', 'bg-white', 'text-ink', 'shadow-2xs', 'border-line/40', 'bg-surface-container', 'text-ink-muted');
+            chip.classList.add(...(on ? ['border-line/70', 'bg-white', 'text-ink', 'shadow-2xs'] : ['border-line/40', 'bg-surface-container', 'text-ink-muted']));
             chip.querySelector('[data-dot]')?.classList.toggle('opacity-40', !on);
         }
     };
@@ -249,7 +249,7 @@ export function initHomeMap(el) {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.dataset.cat = String(id);
-        chip.className = 'inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition';
+        chip.className = 'inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-brand-container';
         if (color) {
             const dot = document.createElement('span');
             dot.dataset.dot = '';
@@ -258,7 +258,7 @@ export function initHomeMap(el) {
             chip.append(dot);
         }
         const total = document.createElement('span');
-        total.className = 'text-xs font-normal text-stone-500';
+        total.className = 'text-[11px] font-normal text-ink-muted';
         total.textContent = formatNumber(count);
         chip.append(document.createTextNode(label), total);
         if (id !== 'all' && count === 0) { // kategori tanpa tempat: ada, tetapi tidak ada yang bisa ditampilkan
