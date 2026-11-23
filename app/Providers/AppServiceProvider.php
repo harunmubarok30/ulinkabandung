@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\ModerationCase;
+use App\Models\Place;
+use App\Models\PlaceOwnership;
+use App\Models\PlaceReport;
+use App\Models\PlaceSubmission;
+use App\Models\Review;
+use App\Models\User;
+use App\Policies\ModerationCasePolicy;
+use App\Policies\PlacePolicy;
+use App\Policies\PlaceSubmissionPolicy;
+use App\Policies\ReviewPolicy;
+use App\Policies\UserPolicy;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        // Aturan kata sandi baku untuk seluruh aplikasi (daftar, ganti, dan buat akun oleh Admin):
+        // minimal 10 karakter, huruf besar + kecil, angka, dan simbol. Panjang diutamakan (OWASP/NIST).
+        Password::defaults(fn () => Password::min(10)->mixedCase()->numbers()->symbols());
+
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url) => (new MailMessage)
+            ->subject('Verifikasi email UlinKaBandung')
+            ->greeting('Halo '.$notifiable->name.'!')
+            ->line('Terima kasih sudah mendaftar. Tekan tombol di bawah untuk memastikan email ini milik Anda.')
+            ->action('Verifikasi email', $url)
+            ->line('Tautan berlaku '.config('auth.verification.expire', 60).' menit. Jika Anda tidak mendaftar, abaikan email ini.')
+            ->salutation('Salam, UlinKaBandung'));
+
+        Gate::policy(Review::class, ReviewPolicy::class);
+        Gate::policy(ModerationCase::class, ModerationCasePolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(PlaceSubmission::class, PlaceSubmissionPolicy::class);
+
+        // Perancangan 3.11: PlacePolicy memuat manage/claim/report (Place) serta decideReport dan verifyClaim,
+        // yang bekerja pada PlaceReport dan PlaceOwnership; Laravel tidak menemukannya sendiri karena nama berbeda.
+        Gate::policy(Place::class, PlacePolicy::class);
+        Gate::policy(PlaceReport::class, PlacePolicy::class);
+        Gate::policy(PlaceOwnership::class, PlacePolicy::class);
+    }
+}

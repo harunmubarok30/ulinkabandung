@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    container_name: ulinkabandung-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ulinkabandung
+      POSTGRES_USER: ulinka
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./dump-ulinkabandung-202610151856.sql:/backup/dump-ulinkabandung-202610151856.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ulinka -d ulinkabandung"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

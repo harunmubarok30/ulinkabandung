@@ -1,0 +1,78 @@
+# UlinkaBandung — Ringkasan Schema (dari backup PostgreSQL)
+
+Sumber: `dump-ulinkabandung-202610151856.sql` (256.151 bytes, `pg_dump -Fc`, PG 18.6, custom-format)
+Dokumen ERD: `dokumen.drawio.pdf` (ERD-0 s/d ERD-3, 22 tabel, 35 relasi)
+
+Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
+
+## 1. Tempat & Master (ERD-1)
+
+| Tabel | Kunci | Keterangan |
+|---|---|---|
+| `categories` | PK id, UQ code | 4 baris: `cafe, kuliner, wisata, nongkrong` |
+| `districts` | PK id, UQ bps_code | 30 kecamatan Kota Bandung ditambah Kota Cimahi (3277), Kabupaten Bandung (3204), 3 kecamatan OSM (kode `O<relasi>`), dan 1 zona otomatis `ZONA00001` (Sekitar Bandung Raya); `center Point`, `boundary MultiPolygon` (acuan saran terdekat + validasi pin). Poligon tidak boleh tumpang tindih. |
+| `places` | PK id, UQ slug, UQ (osm_type,osm_id) | `slug` untuk `/tempat/{slug}`; `source OSM/KOMUNITAS/ADMIN`; `rating_sum/review_count` dari review PUBLISHED; `status DRAFT/ACTIVE/CLOSED`; `location Point`; `osm_aliases jsonb` = referensi OSM kembaran yang sudah digabung (`places:merge`), dilewati saat impor OSM; `wifi_speed/wifi_votes` (pilihan Wi-Fi terbanyak) dan `price_from/price_votes` (median harga mulai dari, dibulatkan Rp500) diringkas dari review PUBLISHED; harga resmi `place_prices` diutamakan saat tampil |
+| `place_prices` | PK/FK place_id | 0..1 per tempat; `min_price<=max_price`; label "Perlu diperbarui" jika `updated_at > 90 hari` |
+| `menu_items` | PK id, UQ (place_id,name) | `price>=0`, `is_signature` andalan |
+| `facilities` + `place_facilities` | master UQ code + pivot (place_id,facility_id) | `group UMUM/AKSES`; status `AVAILABLE/UNAVAILABLE/UNKNOWN` |
+| `opening_hours` | PK id, UQ (place_id,weekday,opens_at) | `weekday` ISO 1=Senin..7=Minggu; `closes_at<opens_at` = lewat tengah malam |
+| `place_suitabilities` | PK (place_id,tag) | `tag KELUARGA/NUGAS/ROMBONGAN/PASANGAN`, `vote_count` dihitung ulang dari review PUBLISHED |
+| `favorites` | PK (user_id,place_id) | favorit pribadi, terbaru di atas |
+| `osm_exclusions` | PK (osm_type,osm_id) | titik OSM yang sengaja dihapus (`reason DELETED` oleh Admin / `TRIMMED` oleh `places:trim`); impor OSM melewatinya. Tanpa FK ke `places`. |
+
+## 2. Kontribusi Tempat (ERD-2)
+
+| Tabel | Alur |
+|---|---|
+| `place_submissions` | Add Spot. `submission_key UUID` idempoten; `status PENDING/APPROVED/REJECTED`; `place_id` wajib saat APPROVED; `evidence_path` wajib jika `is_owner`; `review_note` wajib saat REJECTED. Tempat baru dibuat hanya saat APPROVED (FC-10B). `review_rating/review_body/review_suitability/review_wifi_speed/review_price_from` menyimpan review pengusul (opsional) yang menjadi review PUBLISHED saat APPROVED. |
+| `place_ownerships` | Klaim pemilik. 1 aktif (PENDING/VERIFIED) per user×place; `submission_id` unik; NULL = via editor tempat. |
+| `place_reports` | Laporan info salah/tutup. 1 OPEN per user×place; `kind CLOSED/WRONG_INFO/DUPLICATE/OTHER`; `note` wajib untuk WRONG_INFO/OTHER. Tidak pernah mengubah data otomatis. |
+
+## 3. Review, Moderasi & Audit (ERD-3)
+
+| Tabel | Aturan |
+|---|---|
+| `users` | Login Google (`google_sub` UQ, boleh NULL) dan/atau email + kata sandi (`password` hash, NULL = hanya Google); email UNIQUE `lower(email)` di antara akun aktif; akun aktif wajib punya salah satu kredensial. `email_verified_at` NULL = email belum diverifikasi (akun kata sandi belum boleh masuk). Dihapus = dianonimkan (`anonymized_at`, email/google_sub/password NULL, role paksa USER). Role `USER/MODERATOR/ADMIN`. |
+| `reviews` | 1 user×1 place UQ; `public_id UUIDv7`, `submission_key` idempoten; `rating 1-5` wajib; `body>=20` atau NULL (rating saja); `status PUBLISHED/UNDER_MODERATION/HIDDEN`; `helpful_count` cache; `version_no` increment; opsional `wifi_speed FAST/GOOD/SLOW` (Ngebut/Cukup/Lemot) dan `price_from` (Rp1.000–Rp10.000.000 per orang). Index `reviews_published_order (place_id, helpful_count DESC, published_at DESC) WHERE PUBLISHED`. |
+| `review_photos` | Maks 5 per review, UQ (review_id,position 1..5); `mime jpg/png/webp`, `size 1..5MB`. |
+| `review_versions` | Arsip sebelum update, UQ (review_id,version_no); ikut menyimpan `wifi_speed` dan `price_from` versi lama. |
+| `review_suitabilities` | 0..4 chip per review, PK (review_id,tag). |
+| `helpful_votes` | PK (review_id,user_id). Bukan penulis & bukan pemilik tempat (Policy). |
+| `review_reports` | 1 user×1 review UQ; `reason SPAM/SARA/FAKE/OTHER` (+note wajib OTHER); `case_id` NULL = belum dihimpun. |
+| `moderation_cases` | Max 1 OPEN per review (partial unique). Dibuka saat laporan ke-3 tanpa case; `due_at=opened_at+24jam`; `decision RESTORE/TAKEDOWN`. |
+| `audit_logs` | Append-only, tanpa update. `actor_id` NULL = sistem; `action` mis. `review.created, case.resolved, osm.imported`; `subject_type/id` polimorfik tanpa FK; `payload` jsonb old→new tanpa identitas. |
+
+## Relasi penting (ON DELETE)
+
+* CASCADE (garis biru ERD): favorites, helpful_votes, menu_items, opening_hours, place_facilities, place_suitabilities, place_ownerships(place), review_photos, review_versions, review_suitabilities, review_reports(review), moderation_cases(review), place_reports(place).
+* RESTRICT: places→reviews, submissions→places/categories/districts, facilities.
+* SET NULL: audit actor, moderation moderator, ownership reviewed_by, report handled_by/case.
+
+## Cara restore
+
+Butuh Postgres 18 + PostGIS (dump memakai `geography`):
+
+```powershell
+# via Docker (daemon harus jalan)
+docker compose up -d db
+docker compose exec db pg_restore -U ulinka -d ulinkabandung -c /backup/dump-ulinkabandung-202610151856.sql
+# atau: pg_restore -l dump-...sql  # daftar isi
+```
+
+File ini custom-format (`PGDMP` header), tidak bisa dibuka sebagai teks / `psql -f`.
+
+## Perubahan skema sesudah backup (migrasi 2026_11_04_000001)
+
+Backup `dump-ulinkabandung-202610151856.sql` dibuat **sebelum** login kata sandi, jadi tabel `users` di dalamnya belum punya kolom `password`. Jalankan `php artisan migrate` setelah restore. Migrasi:
+
+* menambah `users.password varchar(255)` (NULL = akun hanya Google);
+* mengganti constraint `users_google_sub_anonymized_check` dengan `users_credentials_check` (akun aktif punya `google_sub` atau `password`; akun anonim keduanya NULL);
+* menambah indeks unik parsial `users_email_active_unique` pada `lower(email)` untuk akun aktif (menolak jika ada email ganda).
+
+`users_email_anonymized_check` tidak berubah: email tetap wajib pada akun aktif.
+
+## Perubahan skema: verifikasi email (migrasi 2026_11_05_000001)
+
+* menambah `users.email_verified_at timestamptz` (NULL = email belum terbukti milik pendaftar).
+* Akun kata sandi dengan `email_verified_at` NULL tidak boleh masuk. Akun Google (email diverifikasi Google), akun buatan Admin, dan akun yang sudah ada saat migrasi diberi nilai `now()`.
+* Akun kata sandi yang belum terverifikasi tidak pernah punya data, jadi pendaftar berikutnya dengan email yang sama menggantikannya (baris lama dihapus); saat Google menautkan akun seperti itu, kata sandi lamanya dikosongkan.
