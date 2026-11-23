@@ -10,6 +10,10 @@ Tampilan mengikuti project Stitch "UlinKaBandung Design System": token warna, hu
 
 Sampul kartu tempat memakai ilustrasi generik per kategori di `public/images/stitch/{code}.jpg` (dibuat di Stitch, tanpa papan nama usaha; `Category::coverUrl()`), bertanda "Ilustrasi kategori" dan bukan foto tempat tertentu. Foto asli berasal dari review pengunjung. Bila berkasnya dihapus, kartu kembali memakai warna kategori dan huruf awal nama.
 
+**Foto resmi tempat** (`place_photos`, maks. 8 per tempat; posisi 1 = sampul) diunggah pemilik terverifikasi atau Admin di editor tempat (bagian "Foto tempat"; `PlacePolicy::managePhotos`). Fotonya melewati pemeriksaan isi berkas, penghapusan EXIF/GPS, kompresi, dan thumbnail yang sama dengan foto review (`PhotoService`), lalu tampil sebagai galeri di halaman tempat, sampul kartu (menggantikan ilustrasi kategori), dan foto pertama di jendela peta. Foto ikut pindah saat `places:merge`, berkasnya dihapus saat foto atau tempat dihapus, dan `places:trim` tidak pernah menghapus tempat yang punya foto resmi.
+
+**Poin, level, dan lencana kontribusi** dihitung dari data yang ada (`ContributionService`, aturan di `config/ulinkabandung.php` bagian `contribution`): usulan DISETUJUI 50 poin, review tayang 10 poin; level Warga Baru (0), Wargi Lokal (100), Penjelajah Aktif (500); lencana Penyumbang Pertama, Kurator Lokal, dan Kritikus Aktif. Tampil di halaman Akun dan di halaman konfirmasi usulan terkirim (`/usulan-saya/{id}/terkirim`). Tidak ada tabel poin terpisah, jadi angkanya selalu sama dengan data aslinya.
+
 Aplikasi ini mengikuti dokumen rancangan **PRD / Perancangan / ERD V.4** (31 kebutuhan, 24 flowchart, 22 tabel). Nomor FC-x di
 komentar kode merujuk ke flowchart pada dokumen Perancangan.
 

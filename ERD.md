@@ -18,6 +18,7 @@ Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 | `opening_hours` | PK id, UQ (place_id,weekday,opens_at) | `weekday` ISO 1=Senin..7=Minggu; `closes_at<opens_at` = lewat tengah malam |
 | `place_suitabilities` | PK (place_id,tag) | `tag KELUARGA/NUGAS/ROMBONGAN/PASANGAN`, `vote_count` dihitung ulang dari review PUBLISHED |
 | `favorites` | PK (user_id,place_id) | favorit pribadi, terbaru di atas |
+| `place_photos` | PK id, UQ (place_id,position) | foto resmi tempat (sampul + galeri) dari pemilik terverifikasi/Admin; `position>=1`, 1 = sampul; maks. 8 per tempat (config `max_place_photos`); `mime jpg/png/webp`, `size 1..5MB`; `uploaded_by` SET NULL; CASCADE dari places. Berkas di `photos/places/{id}/`. |
 | `osm_exclusions` | PK (osm_type,osm_id) | titik OSM yang sengaja dihapus (`reason DELETED` oleh Admin / `TRIMMED` oleh `places:trim`); impor OSM melewatinya. Tanpa FK ke `places`. |
 
 ## 2. Kontribusi Tempat (ERD-2)

@@ -7,6 +7,7 @@ use App\Http\Requests\StorePlaceSubmissionRequest;
 use App\Models\Category;
 use App\Models\Facility;
 use App\Models\PlaceSubmission;
+use App\Services\ContributionService;
 use App\Services\GeoService;
 use App\Services\PlaceSubmissionService;
 use Illuminate\Http\JsonResponse;
@@ -73,7 +74,7 @@ class PlaceSubmissionController extends Controller
     }
 
     /** Halaman konfirmasi setelah usulan terkirim: jalur tinjauan, ringkasan data, dan statistik usulan milik pengirim. */
-    public function sent(Request $request, PlaceSubmission $submission): View
+    public function sent(Request $request, PlaceSubmission $submission, ContributionService $contribution): View
     {
         abort_unless($submission->submitted_by === $request->user()->id, 404);
         $submission->load(['category', 'district', 'place']);
@@ -86,6 +87,7 @@ class PlaceSubmissionController extends Controller
             'submission' => $submission,
             'pin' => $pin,
             'facilities' => $facilityNames,
+            'contribution' => $contribution->summary($request->user()),
             'stats' => [
                 'pending' => (clone $mine)->where('status', SubmissionStatus::PENDING->value)->count(),
                 'approved' => (clone $mine)->where('status', SubmissionStatus::APPROVED->value)->count(),

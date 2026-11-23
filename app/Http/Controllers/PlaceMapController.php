@@ -92,7 +92,8 @@ class PlaceMapController extends Controller
             ] : null,
             'facilities' => $place->facilities->filter(fn ($f) => $f->pivot->status === 'AVAILABLE')->pluck('name')->values()->all(),
             'suitable' => $place->suitabilities->map(fn ($s) => $tags[$s->tag->value] ?? $s->tag->value)->values()->all(),
-            'photos' => $place->photos->take(4)->map(fn ($p) => $p->thumbUrl())->values()->all(),
+            // Foto resmi tempat lebih dulu, lalu foto pengunjung.
+            'photos' => $place->officialPhotos->map(fn ($p) => $p->thumbUrl())->concat($place->photos->map(fn ($p) => $p->thumbUrl()))->take(4)->values()->all(),
             'directions' => $place->directionsUrl(),
             'favorite' => $user ? $user->favoritePlaces()->whereKey($place->id)->exists() : null,
             'favorite_url' => route('favorites.toggle', $place),

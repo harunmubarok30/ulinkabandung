@@ -18,7 +18,7 @@ class FavoriteController extends Controller
         $places = $request->user()->favoritePlaces()
             ->where('places.status', '!=', PlaceStatus::DRAFT->value)
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->orderByDesc('favorites.created_at')
             ->paginate(12);
 

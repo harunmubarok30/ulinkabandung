@@ -66,6 +66,7 @@ class PlaceAdminService
             }
 
             $evidence = DB::table('place_ownerships')->where('place_id', $place->id)->whereNotNull('evidence_path')->pluck('evidence_path')->all();
+            $photoPaths = PlacePhotoService::pathsOf($place->id);
 
             $this->audit->log('place.deleted', $place, ['name' => $place->name, 'slug' => $place->slug, 'status' => $place->status->value], $admin);
 
@@ -78,8 +79,8 @@ class PlaceAdminService
 
             $place->delete();
 
-            if ($evidence !== []) {
-                PurgeUserFilesJob::dispatch([], $evidence)->afterCommit();
+            if ($evidence !== [] || $photoPaths !== []) {
+                PurgeUserFilesJob::dispatch($photoPaths, $evidence)->afterCommit();
             }
         });
     }

@@ -32,6 +32,22 @@ return [
     // Batas kontribusi (FC-9)
     'max_pending_submissions' => 5,
 
+    // Foto resmi tempat (sampul + galeri) per tempat
+    'max_place_photos' => 8,
+
+    // Poin kontribusi, dihitung dari data yang ada (tidak disimpan terpisah): usulan DISETUJUI dan review yang sedang tayang.
+    'contribution' => [
+        'points' => ['submission_approved' => 50, 'review_published' => 10],
+        // [batas poin minimum, nama level]; level 1 selalu mulai dari 0.
+        'levels' => [[0, 'Warga Baru'], [100, 'Wargi Lokal'], [500, 'Penjelajah Aktif']],
+        // Lencana: kode => [nama, kunci hitungan (approved|reviews), minimum]
+        'badges' => [
+            'penyumbang-pertama' => ['Penyumbang Pertama', 'approved', 1],
+            'kurator-lokal' => ['Kurator Lokal', 'approved', 3],
+            'kritikus-aktif' => ['Kritikus Aktif', 'reviews', 5],
+        ],
+    ],
+
     // Zona sekitar: tempat di luar semua kecamatan terdaftar tetapi masih dalam jarak ini dari batas kecamatan terdekat
     // (mis. Lembang, Banjaran, Soreang, Padalarang) boleh diusulkan dengan peringatan. Lebih jauh (mis. Garut) ditolak.
     // Zona disimpan sebagai satu baris `districts` (kode di bawah) yang dihitung ulang otomatis; tidak pernah tumpang tindih.

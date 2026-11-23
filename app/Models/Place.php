@@ -126,6 +126,18 @@ class Place extends Model
         return $this->hasMany(PlaceSubmission::class);
     }
 
+    /** Foto resmi tempat (sampul + galeri) dari pemilik/Admin, urut posisi; position 1 = sampul. */
+    public function officialPhotos(): HasMany
+    {
+        return $this->hasMany(PlacePhoto::class)->orderBy('position');
+    }
+
+    /** Foto sampul resmi (posisi terkecil); null bila belum ada. Muat dengan with('coverPhoto') agar tidak N+1. */
+    public function coverPhoto(): HasOne
+    {
+        return $this->hasOne(PlacePhoto::class)->ofMany('position', 'min');
+    }
+
     /** Foto pengunjung; hanya dari review PUBLISHED (foto review yang sedang dimoderasi ikut tersembunyi). */
     public function photos(): HasManyThrough
     {

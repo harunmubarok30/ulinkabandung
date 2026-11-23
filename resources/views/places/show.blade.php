@@ -15,12 +15,44 @@
         $todayIso = now('Asia/Jakarta')->isoWeekday();
         $hoursByDay = $place->openingHours->groupBy('weekday');
         $backUrl = url()->previous() !== url()->current() ? url()->previous() : route('search');
+        $gallery = $place->officialPhotos;
     @endphp
 
     <div class="flex flex-col gap-6"
         x-data="placePage({ favorited: {{ $isFavorite ? 'true' : 'false' }}, favoriteUrl: '{{ route('favorites.toggle', $place) }}', loginUrl: '{{ route('login', ['next' => '/tempat/'.$place->slug]) }}', authed: {{ auth()->check() ? 'true' : 'false' }} })">
 
         <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline pointer-coarse:py-3">&larr; Kembali</a>
+
+        {{-- Galeri foto resmi tempat (diunggah pemilik/Admin): geser untuk melihat foto lain --}}
+        @if ($gallery->isNotEmpty())
+            <section aria-label="Foto {{ $place->name }}" class="relative overflow-hidden rounded-2xl bg-surface-container shadow-sm"
+                x-data="{ i: 0, n: {{ $gallery->count() }},
+                    sync() { const r = this.$refs.slider; this.i = Math.round(r.scrollLeft / r.clientWidth); },
+                    ke(k) { const r = this.$refs.slider; r.scrollTo({ left: k * r.clientWidth, behavior: 'smooth' }); } }">
+                <div x-ref="slider" @scroll.passive.debounce.60ms="sync()" tabindex="0" aria-label="Galeri foto"
+                    class="no-scrollbar flex h-72 snap-x snap-mandatory overflow-x-auto scroll-smooth sm:h-96">
+                    @foreach ($gallery as $photo)
+                        <a href="{{ $photo->url() }}" target="_blank" rel="noopener" class="relative block h-full w-full shrink-0 snap-start">
+                            <img src="{{ $photo->url() }}" alt="Foto {{ $place->name }} ({{ $loop->iteration }} dari {{ $gallery->count() }})" loading="{{ $loop->first ? 'eager' : 'lazy' }}" class="size-full object-cover">
+                            <span class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" aria-hidden="true"></span>
+                        </a>
+                    @endforeach
+                </div>
+                <div class="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                    <span x-text="i + 1">1</span>/{{ $gallery->count() }} Foto
+                </div>
+                @if ($gallery->count() > 1)
+                    <div class="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-black/40 p-1 backdrop-blur-md">
+                        @foreach ($gallery as $photo)
+                            <button type="button" @click="ke({{ $loop->index }})" aria-label="Lihat foto {{ $loop->iteration }}"
+                                :class="i === {{ $loop->index }} ? 'ring-1 ring-white/80' : 'opacity-70 hover:opacity-100'" class="size-8 shrink-0 overflow-hidden rounded">
+                                <img src="{{ $photo->thumbUrl() }}" alt="" loading="lazy" class="size-full object-cover">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        @endif
 
         {{-- FC-3A · kepala: nama, rating, status buka, harga, aksi --}}
         <section class="rounded-2xl border border-line/40 bg-white p-5 sm:p-6">

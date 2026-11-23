@@ -20,6 +20,7 @@ use App\Http\Controllers\OwnerReviewReportController;
 use App\Http\Controllers\PhotoUploadController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlaceMapController;
+use App\Http\Controllers\PlacePhotoController;
 use App\Http\Controllers\PlaceQueueController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PlaceSearchController;
@@ -88,6 +89,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/pemilik/tempat/{place:slug}', [OwnerPlaceController::class, 'edit'])->name('owner.places.edit');
     Route::put('/pemilik/tempat/{place:slug}', [OwnerPlaceController::class, 'update'])->name('owner.places.update');
     Route::post('/pemilik/tempat/{place:slug}/klaim', [OwnerPlaceController::class, 'claim'])->name('owner.places.claim');
+
+    // Foto resmi tempat (sampul + galeri): pemilik terverifikasi atau Admin (PlacePolicy::managePhotos)
+    Route::post('/tempat/{place:slug}/foto-resmi', [PlacePhotoController::class, 'store'])->middleware('throttle:20,1,place.photos')->name('place-photos.store');
+    Route::post('/tempat/{place:slug}/foto-resmi/{photo}/sampul', [PlacePhotoController::class, 'cover'])->name('place-photos.cover');
+    Route::delete('/tempat/{place:slug}/foto-resmi/{photo}', [PlacePhotoController::class, 'destroy'])->name('place-photos.destroy');
 
     // FC-13 · akun
     Route::get('/akun', [AccountController::class, 'show'])->name('account.show');

@@ -21,6 +21,8 @@
             </dl>
         </section>
 
+        <x-contribution-card :summary="$contribution" class="border border-line/40 shadow-none" />
+
         <section class="rounded-2xl border border-line/40 bg-white p-5">
             <h2 class="text-lg font-bold">{{ $user->hasPassword() ? 'Ganti kata sandi' : 'Pasang kata sandi' }}</h2>
             <p class="mt-1 text-sm text-ink-soft">

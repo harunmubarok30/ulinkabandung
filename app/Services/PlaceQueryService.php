@@ -26,7 +26,7 @@ class PlaceQueryService
         $query = Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->when($c->q, function (Builder $q, string $term): void {
                 // ILIKE dilayani indeks GIN trigram pada places.name.
                 $q->where('places.name', 'ilike', '%'.$this->escapeLike($term).'%');
@@ -61,7 +61,7 @@ class PlaceQueryService
         return Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->selectRaw("ST_Distance(places.location, $ref) AS distance_m", [$lng, $lat])
             ->whereRaw("ST_DWithin(places.location, $ref, ?)", [$lng, $lat, config('ulinkabandung.nearby_radius_m')])
             ->orderByRaw("places.location <-> $ref", [$lng, $lat])
@@ -80,7 +80,7 @@ class PlaceQueryService
         return Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->selectRaw("ST_Distance(places.location, $ref) AS distance_m", [$lng, $lat])
             ->whereRaw("ST_DWithin(places.location, $ref, ?)", [$lng, $lat, $radiusM])
             ->when($category, fn (Builder $q, string $code) => $q->whereHas('category', fn ($w) => $w->where('code', $code)))
@@ -114,7 +114,7 @@ class PlaceQueryService
         return Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->orderByDesc('places.review_count')
             ->orderByRaw('CASE WHEN places.review_count > 0 THEN places.rating_sum::float / places.review_count END DESC NULLS LAST')
             // Belum ada review: tempat yang datanya lengkap (jam buka, harga) lebih berguna ditampilkan lebih dulu.

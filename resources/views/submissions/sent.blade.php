@@ -66,8 +66,11 @@
                     </p>
                     <div class="relative mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-xl bg-surface-low/60 px-4 py-3 text-xs text-ink-soft">
                         <span class="flex items-center gap-2"><span class="text-open" aria-hidden="true">✓</span> Target tinjauan &le; 3 hari</span>
+                        @if ($pending)
+                            <span class="flex items-center gap-2"><span class="text-brand-container" aria-hidden="true">★</span> +{{ config('ulinkabandung.contribution.points.submission_approved') }} poin bila disetujui</span>
+                        @endif
                         @if ($submission->review_rating !== null)
-                            <span class="flex items-center gap-2"><span class="text-brand-container" aria-hidden="true">★</span> Review Anda ikut tayang bila disetujui</span>
+                            <span class="flex items-center gap-2"><span class="text-brand-container" aria-hidden="true">✎</span> Review Anda ikut tayang bila disetujui</span>
                         @endif
                     </div>
                 </section>
@@ -191,6 +194,8 @@
             </div>
 
             <aside class="flex flex-col gap-6 lg:col-span-4" aria-label="Ringkasan kontribusi">
+                <x-contribution-card :summary="$contribution" :bonus="$pending ? config('ulinkabandung.contribution.points.submission_approved') : null" />
+
                 {{-- Statistik usulan milik pengguna --}}
                 <section class="rounded-2xl bg-white p-6 shadow-sm" aria-labelledby="judul-statistik">
                     <div class="mb-4 flex items-center justify-between">

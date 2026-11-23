@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\DomainRuleException;
+use App\Models\Place;
 use App\Models\Review;
 use App\Models\ReviewPhoto;
 use App\Models\User;
@@ -91,6 +92,22 @@ class PhotoService
         }
 
         return $photos;
+    }
+
+    /**
+     * Foto resmi tempat: melewati pemeriksaan dan kompresi yang sama dengan foto review (stage), lalu langsung
+     * dipindahkan ke lokasi permanen photos/places/{id}/. Mengembalikan path berkas utama (thumbnail: path + ".thumb.jpg").
+     */
+    public function storePlacePhoto(Place $place, User $user, UploadedFile $file): string
+    {
+        $staged = $this->stage($user, $file);
+        $disk = Storage::disk(config('ulinkabandung.photo_disk'));
+        $src = $this->stagingPath($user->id, $staged['token']);
+        $dst = 'photos/places/'.$place->id.'/'.Str::uuid().'.jpg';
+        $disk->move($src, $dst);
+        $disk->move($src.'.thumb.jpg', $dst.'.thumb.jpg');
+
+        return $dst;
     }
 
     /** Aturan lifecycle: berkas sementara yang tidak pernah ditautkan dihapus setelah 24 jam. */

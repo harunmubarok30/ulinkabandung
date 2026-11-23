@@ -37,6 +37,10 @@
             </form>
         @endisset
 
+        @if ($place && auth()->user()->can('managePhotos', $place))
+            @include('places.partials.place-photos-editor')
+        @endif
+
         <form method="POST" action="{{ $action }}" class="flex flex-col gap-5"
             x-data="placeEditor({
                 lat: {{ $lat }}, lng: {{ $lng }}, name: @js(old('name', $place->name ?? '')),

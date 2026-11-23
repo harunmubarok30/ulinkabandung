@@ -42,7 +42,8 @@ class PlaceTrimService
                           OR EXISTS (SELECT 1 FROM place_submissions x WHERE x.place_id = p.id)
                           OR EXISTS (SELECT 1 FROM place_reports y WHERE y.place_id = p.id)
                           OR EXISTS (SELECT 1 FROM place_prices z WHERE z.place_id = p.id)
-                          OR EXISTS (SELECT 1 FROM menu_items m WHERE m.place_id = p.id) THEN 0
+                          OR EXISTS (SELECT 1 FROM menu_items m WHERE m.place_id = p.id)
+                          OR EXISTS (SELECT 1 FROM place_photos pp WHERE pp.place_id = p.id) THEN 0
                         WHEN EXISTS (SELECT 1 FROM opening_hours h WHERE h.place_id = p.id) AND coalesce(p.address, '') <> '' THEN 1
                         WHEN EXISTS (SELECT 1 FROM opening_hours h WHERE h.place_id = p.id) OR coalesce(p.address, '') <> '' THEN 2
                         ELSE 3

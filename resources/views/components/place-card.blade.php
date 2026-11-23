@@ -3,9 +3,13 @@
     $status = $place->openStatus();
     $avg = $place->averageRating();
     $startPrice = $place->startingPrice();
+    $official = $place->relationLoaded('coverPhoto') ? $place->coverPhoto : null;
 @endphp
 <a href="{{ route('places.show', $place) }}"
     class="group flex flex-col gap-2 rounded-2xl border border-line/40 bg-white p-4 shadow-2xs transition-all hover:border-brand-container/50 hover:shadow-md">
+    @if ($official)
+        <img src="{{ $official->thumbUrl() }}" alt="" loading="lazy" class="-mx-4 -mt-4 mb-1 h-32 w-[calc(100%+2rem)] max-w-none rounded-t-2xl object-cover">
+    @endif
     <div class="flex items-start justify-between gap-3">
         <h3 class="text-sm font-bold leading-snug transition-colors group-hover:text-brand">{{ $place->name }}</h3>
         @if ($avg !== null)

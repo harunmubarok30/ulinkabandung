@@ -19,6 +19,12 @@ class PlacePolicy
         return $place->isManagedBy($user);
     }
 
+    /** Foto resmi tempat (sampul + galeri): pemilik terverifikasi tempat itu, atau Admin. */
+    public function managePhotos(User $user, Place $place): bool
+    {
+        return $user->isAdmin() || $place->isManagedBy($user);
+    }
+
     /** FC-8: belum punya klaim PENDING atau VERIFIED untuk tempat itu; klaim REJECTED boleh diajukan ulang (V.3). */
     public function claim(User $user, Place $place): Response
     {

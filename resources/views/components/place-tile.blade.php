@@ -3,17 +3,18 @@
     // Belum ada foto tempat: kepala kartu memakai warna kategori (sama dengan titik di peta) dan huruf awal nama.
     $initial = mb_strtoupper(preg_match('/[\p{L}\p{N}]/u', $place->name, $m) ? $m[0] : '#');
     $avg = $place->averageRating();
-    $cover = $place->category?->coverUrl();
+    $official = $place->relationLoaded('coverPhoto') ? $place->coverPhoto : null;
+    $cover = $official?->thumbUrl() ?? $place->category?->coverUrl();
 @endphp
 {{-- Kartu vertikal untuk baris geser "Populer" di beranda (gaya kartu Stitch: kategori di kiri atas, rating di kanan atas). --}}
 <a href="{{ route('places.show', $place) }}"
     class="group flex w-64 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line/40 bg-white shadow-xs transition-all hover:shadow-md sm:w-60">
     <div class="relative flex h-36 items-end overflow-hidden p-3 text-white" style="background: linear-gradient(135deg, {{ $color }}, {{ $color }}b3);">
         @if ($cover)
-            {{-- Sampul generik kategori, bukan foto tempat ini; foto asli berasal dari review pengunjung. --}}
+            {{-- Foto resmi tempat bila ada; bila tidak, sampul generik kategori (bukan foto tempat ini). --}}
             <img src="{{ $cover }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105">
             <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" aria-hidden="true"></div>
-            <span class="relative rounded bg-black/40 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm">Ilustrasi kategori</span>
+            @unless ($official)<span class="relative rounded bg-black/40 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm">Ilustrasi kategori</span>@endunless
         @else
             <span class="text-5xl font-bold leading-none opacity-90 transition-transform duration-300 group-hover:scale-105" aria-hidden="true">{{ $initial }}</span>
         @endif
