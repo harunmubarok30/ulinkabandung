@@ -45,10 +45,10 @@
                             <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $badge[$p->status->value] }}">{{ $p->status->value }}</span></td>
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-3">
-                                    <a href="{{ route('admin.places.edit', $p) }}" class="text-brand underline">Ubah</a>
+                                    <a href="{{ route('admin.places.edit', $p) }}" class="inline-flex min-h-10 items-center px-1 text-brand underline">Ubah</a>
                                     <form method="POST" action="{{ route('admin.places.destroy', $p) }}" onsubmit="return confirm('Hapus permanen {{ e($p->name) }}?')">
                                         @csrf @method('DELETE')
-                                        <button class="text-red-700 underline">Hapus</button>
+                                        <button class="inline-flex min-h-10 items-center px-1 text-red-700 underline">Hapus</button>
                                     </form>
                                 </div>
                             </td>

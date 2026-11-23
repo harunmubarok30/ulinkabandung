@@ -65,12 +65,13 @@ function placeTip(p) {
  * @param {{name: string, slug: string, url: string, category?: string, district?: string, rating: ?number, reviews: number}} p
  * @param {string} detailUrl  alamat JSON detail dengan "__slug__"
  */
-function interactive(layer, p, detailUrl) {
+function interactive(layer, p, detailUrl, onSelect = null) {
     if (canHover) {
         layer.bindTooltip(() => placeTip(p), { direction: 'top', offset: [0, -8], opacity: 1, className: 'place-tip' });
     }
     layer.on('click', () => {
         setTimeout(() => layer.closeTooltip(), 0); // Leaflet juga membuka tooltip saat klik; tutup setelahnya
+        if (onSelect) { onSelect(p, detailUrl.replace('__slug__', encodeURIComponent(p.slug))); return; }
         openPlaceDetail(detailUrl.replace('__slug__', encodeURIComponent(p.slug)), { name: p.name, fallbackUrl: p.url });
     });
 
@@ -164,6 +165,11 @@ export function initHomeMap(el) {
         priceEstimated: p.priceEstimated,
     });
 
+    // Halaman Jelajah: ketukan pada titik mengisi kartu bawah (event "place-selected"), bukan membuka jendela detail.
+    const onSelect = el.dataset.sheet === '1'
+        ? (p, summaryUrl) => window.dispatchEvent(new CustomEvent('place-selected', { detail: { slug: p.slug, name: p.name, summaryUrl } }))
+        : null;
+
     const visiblePoints = () => points.filter((p) => active.has(p.cat));
 
     const draw = () => {
@@ -191,7 +197,7 @@ export function initHomeMap(el) {
                 for (const p of group) {
                     interactive(L.circleMarker([p.lat, p.lng], {
                         radius: 7, weight: 2, color: '#ffffff', fillColor: colors[p.cat] ?? FALLBACK_COLOR, fillOpacity: 0.95,
-                    }), placeInfo(p), el.dataset.detailUrl).addTo(layer);
+                    }), placeInfo(p), el.dataset.detailUrl, onSelect).addTo(layer);
                 }
                 continue;
             }

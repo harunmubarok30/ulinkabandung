@@ -41,6 +41,11 @@
         font-family: var(--font-heading);
     }
 
+    /* Bawaan peramban: fieldset selebar isinya (min-content), sehingga deretan chip tidak mau turun baris di HP. */
+    fieldset {
+        min-width: 0;
+    }
+
     /* Kolom pilih berkas: tombol "Choose file" bawaan peramban dibuat tampak seperti tombol sungguhan. */
     input[type='file']:not(.sr-only) {
         max-width: 100%;
@@ -170,4 +175,14 @@
 
 @media (prefers-reduced-motion: reduce) {
     .place-detail[open] { animation: none; }
+}
+
+/* Pengguna yang meminta "kurangi gerakan" di perangkatnya: gulir halus, transisi, dan animasi dimatikan di seluruh aplikasi. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
 }

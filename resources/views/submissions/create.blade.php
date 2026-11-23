@@ -45,7 +45,7 @@
                 <div class="mt-4">
                     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <p class="text-sm font-medium">Letakkan pin di lokasi tempat</p>
-                        <button type="button" @click="locate()" class="rounded-xl border border-line/70 px-3 py-1 text-sm hover:bg-surface-low">Gunakan lokasi saya</button>
+                        <button type="button" @click="locate()" class="rounded-xl border border-line/70 px-3 py-2 text-sm hover:bg-surface-low">Gunakan lokasi saya</button>
                     </div>
                     <div id="pin-map" data-lat="{{ $lat }}" data-lng="{{ $lng }}" data-zoom="13" class="z-0 h-64 w-full overflow-hidden rounded-xl border border-line/40"></div>
                     <p class="mt-2 text-sm" x-cloak>
@@ -96,7 +96,7 @@
             <section class="rounded-2xl border border-line/40 bg-white p-5">
                 <div class="mb-3 flex items-center justify-between">
                     <h2 class="text-lg font-bold">Jam buka (opsional)</h2>
-                    <button type="button" @click="addHour()" class="rounded-xl border border-line/70 px-3 py-1 text-sm hover:bg-surface-low">+ Tambah rentang</button>
+                    <button type="button" @click="addHour()" class="rounded-xl border border-line/70 px-3 py-2 text-sm hover:bg-surface-low">+ Tambah rentang</button>
                 </div>
                 <div class="flex flex-col gap-2">
                     <template x-for="(h, i) in hours" :key="i">
@@ -111,7 +111,7 @@
                             <template x-if="!h.all"><span class="flex items-center gap-1 text-sm"><input type="time" x-model="h.opens_at" required class="rounded-xl border border-line/70 px-2 py-1.5"> – <input type="time" x-model="h.closes_at" required class="rounded-xl border border-line/70 px-2 py-1.5"></span></template>
                             <span x-show="h.all" class="text-sm text-ink-soft">24 jam</span>
                             <label class="flex items-center gap-1 text-xs"><input type="checkbox" x-model="h.all" class="size-4"> 24 jam</label>
-                            <button type="button" @click="removeHour(i)" class="text-sm text-red-600">Hapus</button>
+                            <button type="button" @click="removeHour(i)" class="min-h-10 px-2 text-sm text-red-600">Hapus</button>
                         </div>
                     </template>
                 </div>
@@ -135,7 +135,7 @@
                 <div class="mt-3 flex gap-1 text-3xl" @mouseleave="reviewHover = 0" role="group" aria-label="Rating">
                     <template x-for="n in 5" :key="n">
                         <button type="button" @click="reviewRating = (reviewRating === n ? 0 : n)" @mouseenter="reviewHover = n" :aria-label="n + ' bintang'" :aria-pressed="reviewRating === n"
-                            class="leading-none transition" :class="(reviewHover || reviewRating) >= n ? 'text-amber-500' : 'text-stone-300'">★</button>
+                            class="px-1 leading-none transition" :class="(reviewHover || reviewRating) >= n ? 'text-amber-500' : 'text-stone-300'">★</button>
                     </template>
                     <span class="ml-2 self-center text-sm text-ink-muted" x-text="reviewRating ? reviewRating + ' dari 5' : 'Ketuk bintang untuk memberi rating'"></span>
                 </div>
@@ -185,7 +185,7 @@
                 <button type="submit" :disabled="sending || blocked" class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-50">
                     <span x-text="sending ? 'Mengirim…' : 'Kirim usulan'"></span>
                 </button>
-                <a href="{{ route('home') }}" class="inline-block text-sm hover:underline pointer-coarse:py-3">Batal</a>
+                <a href="{{ route('home') }}" class="inline-block text-sm hover:underline py-2.5">Batal</a>
             </div>
         </form>
     </div>

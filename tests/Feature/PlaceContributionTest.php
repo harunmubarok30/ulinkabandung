@@ -225,7 +225,7 @@ class PlaceContributionTest extends TestCase
         $this->assertSame('ACTIVE', $place->status);
         $this->assertSame('KOMUNITAS', $place->source);
         $this->assertSame('kopi-baru-coblong', $place->slug);
-        $this->assertSame(8, DB::table('place_facilities')->where('place_id', $place->id)->count());
+        $this->assertSame(DB::table('facilities')->count(), DB::table('place_facilities')->where('place_id', $place->id)->count());
         $this->assertSame(2, DB::table('place_facilities')->where('place_id', $place->id)->where('status', 'AVAILABLE')->count());
         $this->assertSame(1, DB::table('opening_hours')->where('place_id', $place->id)->count());
         $this->assertSame(1, AuditLog::where('action', 'submission.approved')->count());
@@ -352,7 +352,7 @@ class PlaceContributionTest extends TestCase
         $this->assertSame(route('submissions.sent', $id), $redirect);
 
         $this->actingAs($user)->get($redirect)->assertOk()
-            ->assertSee('Usulan berhasil terkirim!')->assertSee('Hatur nuhun, Harun!')
+            ->assertSee('Usulan berhasil terkirim!')->assertSee('Terima kasih, Harun!')
             ->assertSee('UKB-'.str_pad((string) $id, 5, '0', STR_PAD_LEFT))
             ->assertSee('TAHAP 2 DARI 3')->assertSee('Kopi Baru Coblong')->assertSee('Tempatnya nyaman sekali')
             ->assertSee('Wi-Fi ngebut')->assertSee('1 fasilitas terdata')->assertSee('Target tinjauan');
@@ -371,7 +371,7 @@ class PlaceContributionTest extends TestCase
 
         DB::table('place_submissions')->where('id', $id)->update(['status' => 'REJECTED', 'review_note' => 'Lokasi tidak sesuai.', 'reviewed_by' => User::factory()->admin()->create()->id, 'reviewed_at' => now()]);
         $this->actingAs($user)->get(route('submissions.sent', $id))->assertOk()
-            ->assertSee('Usulan belum dapat disetujui')->assertSee('Lokasi tidak sesuai.')->assertDontSee('Hatur nuhun');
+            ->assertSee('Usulan belum dapat disetujui')->assertSee('Lokasi tidak sesuai.')->assertDontSee('Terima kasih, Harun!');
     }
 
     public function test_reject_requires_note_and_can_point_to_original_place(): void

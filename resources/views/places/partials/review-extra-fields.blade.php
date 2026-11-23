@@ -4,11 +4,13 @@
     $wifiModel / $priceModel : nama properti Alpine yang menampung pilihan.
     $wifiName / $priceName   : bila diisi, ikut terkirim sebagai input formulir biasa (formulir usulan).
     $disabled                : ekspresi Alpine yang menonaktifkan isian (mis. belum memilih rating).
+    $socketModel             : bila diisi, tampil pertanyaan "Ada colokan?" (true/false/null) - hanya formulir review.
 --}}
 @php
     $wifiName ??= null;
     $priceName ??= null;
     $disabled ??= 'false';
+    $socketModel ??= null;
 @endphp
 <fieldset>
     <legend class="mb-1 text-sm font-medium">Koneksi Wi-Fi (opsional)</legend>
@@ -33,6 +35,25 @@
         @endforeach
     </div>
 </fieldset>
+
+@if ($socketModel)
+    <fieldset>
+        <legend class="mb-1 text-sm font-medium">Ada colokan untuk pengunjung? (opsional)</legend>
+        <p class="mb-2 text-xs text-ink-muted">Membantu pengunjung yang ingin bekerja atau mengisi daya. Ketuk lagi untuk membatalkan.</p>
+        <div class="grid grid-cols-2 gap-2 sm:max-w-sm" role="group" aria-label="Ada colokan">
+            @foreach ([[true, 'Ada', 'border-emerald-400 bg-emerald-50 text-emerald-900'], [false, 'Tidak ada', 'border-rose-400 bg-rose-50 text-rose-900']] as [$socketValue, $socketLabel, $socketTone])
+                @php($socketJs = $socketValue ? 'true' : 'false')
+                <button type="button" :disabled="{{ $disabled }}"
+                    @click="{{ $socketModel }} = ({{ $socketModel }} === {{ $socketJs }} ? null : {{ $socketJs }})"
+                    :aria-pressed="{{ $socketModel }} === {{ $socketJs }}"
+                    class="flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+                    :class="{{ $socketModel }} === {{ $socketJs }} ? '{{ $socketTone }} font-semibold ring-1 ring-current' : 'border-line/70 bg-white hover:bg-surface-low'">
+                    <span aria-hidden="true">{{ $socketValue ? '🔌' : '🚫' }}</span> {{ $socketLabel }}
+                </button>
+            @endforeach
+        </div>
+    </fieldset>
+@endif
 
 <label class="flex flex-col gap-1 text-sm">
     <span class="font-medium">Harga mulai dari (opsional)</span>

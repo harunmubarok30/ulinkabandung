@@ -165,7 +165,7 @@ class PlaceEditorTest extends TestCase
 
     // ---- FC-12A ----
 
-    public function test_admin_creates_draft_place_with_eight_facilities_and_audit(): void
+    public function test_admin_creates_draft_place_with_all_facilities_and_audit(): void
     {
         $admin = User::factory()->admin()->create();
         $this->district();
@@ -180,7 +180,7 @@ class PlaceEditorTest extends TestCase
         $this->assertSame('DRAFT', $place->status);
         $this->assertSame('ADMIN', $place->source);
         $this->assertSame('tempat-admin-baru', $place->slug);
-        $this->assertSame(8, DB::table('place_facilities')->where('place_id', $place->id)->count());
+        $this->assertSame(DB::table('facilities')->count(), DB::table('place_facilities')->where('place_id', $place->id)->count());
         $this->assertSame(1, AuditLog::where('action', 'place.created')->count());
         $this->get('/cari?q=admin+baru')->assertDontSee('Tempat Admin Baru'); // DRAFT tidak muncul di pencarian
     }

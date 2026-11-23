@@ -25,7 +25,7 @@ class RequestValidationTest extends TestCase
         parent::setUp();
 
         DB::table('categories')->insert(['id' => 1, 'code' => 'cafe', 'name' => 'Cafe']);
-        DB::table('facilities')->insert(['id' => 1, 'code' => 'wifi', 'name' => 'Wi-Fi', 'group' => 'UMUM']);
+        DB::table('facilities')->insertOrIgnore(['code' => 'wifi', 'name' => 'Wi-Fi', 'group' => 'UMUM']); // migrasi colokan sudah mengisi id 1
         DB::statement(<<<'SQL'
             INSERT INTO districts (id, bps_code, name, center, boundary) VALUES (
                 1, '3273230', 'Coblong',

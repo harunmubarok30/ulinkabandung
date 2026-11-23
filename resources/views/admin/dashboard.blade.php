@@ -53,7 +53,7 @@
         <section class="rounded-2xl border border-line/40 bg-white p-4">
             <div class="flex items-center justify-between">
                 <h2 class="font-semibold">Aktivitas terbaru</h2>
-                <a href="{{ route('admin.audit.index') }}" class="inline-block text-sm text-brand underline pointer-coarse:py-3">Semua log</a>
+                <a href="{{ route('admin.audit.index') }}" class="inline-block text-sm text-brand underline py-2.5">Semua log</a>
             </div>
             <ul class="mt-3 divide-y divide-line/30 text-sm">
                 @forelse ($recentLogs as $log)

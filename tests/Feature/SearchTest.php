@@ -30,7 +30,7 @@ class SearchTest extends TestCase
         $this->category('cafe');
         $this->place(['name' => 'Kopi Populer']);
 
-        $this->get('/')->assertOk()->assertSee('Mau ulin ke mana')->assertSee('Kopi Populer')->assertSee('Cafe');
+        $this->get('/')->assertOk()->assertSee('Mau jalan-jalan ke mana')->assertSee('Kopi Populer')->assertSee('Cafe');
     }
 
     public function test_search_by_name_returns_only_active_places(): void
@@ -50,7 +50,7 @@ class SearchTest extends TestCase
         // Jauh dari pusat kota agar tidak muncul sebagai saran terdekat saat hasil kosong.
         $this->place(['name' => 'Kopi Satu', 'lat' => -6.80]);
 
-        $this->get('/cari?q=%25')->assertOk()->assertDontSee('Kopi Satu')->assertSee('0 tempat ditemukan');
+        $this->get('/cari?q=%25')->assertOk()->assertDontSee('Lihat Detail')->assertSee('0 tempat ditemukan');
     }
 
     public function test_filters_by_category_and_district(): void
@@ -154,7 +154,7 @@ class SearchTest extends TestCase
     {
         $this->place(['name' => 'Jauh Sekali', 'lat' => -6.80, 'lng' => 107.61]); // ± 10 km dari pusat kota
 
-        $this->get('/cari?q=tidakada')->assertDontSee('Jauh Sekali');
+        $this->get('/cari?q=tidakada')->assertDontSee('Tempat terdekat');
     }
 
     public function test_map_view_renders_markers(): void

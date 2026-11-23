@@ -20,16 +20,16 @@
     <div class="flex gap-2">
         <label class="relative min-w-0 grow">
             <span class="sr-only">Cari tempat</span>
-            <svg class="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" value="{{ $criteria->q }}" maxlength="100" placeholder="Cari tempat…"
-                class="h-12 w-full rounded-2xl border border-line/70 bg-white pl-11 pr-4 text-base text-ink shadow-xs placeholder:text-ink-muted focus:border-brand-container focus:outline-none focus:ring-2 focus:ring-brand-container/20 sm:text-sm">
+            <svg class="pointer-events-none absolute left-3 top-1/2 size-5 sm:left-3.5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="q" value="{{ $criteria->q }}" maxlength="100" placeholder="Kopi, Dago…"
+                class="h-12 w-full rounded-2xl border border-line/70 bg-white pl-10 pr-3 text-base sm:pl-11 sm:pr-4 text-ink shadow-xs placeholder:text-ink-muted focus:border-brand-container focus:outline-none focus:ring-2 focus:ring-brand-container/20 sm:text-sm">
         </label>
         <button type="button" @click="open = !open" :aria-expanded="open" aria-controls="home-filters"
-            class="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl border border-line/70 bg-white px-4 text-xs font-semibold text-ink-soft shadow-xs transition-colors hover:bg-amber-50/50">
+            class="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl border border-line/70 bg-white px-3 text-xs sm:px-4 font-semibold text-ink-soft shadow-xs transition-colors hover:bg-amber-50/50">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
             <span class="hidden sm:inline">Filter</span><span class="sr-only sm:hidden">Filter</span>
         </button>
-        <button type="submit" class="h-12 shrink-0 rounded-2xl bg-brand px-6 text-xs font-bold tracking-wide text-white shadow-sm transition-all hover:bg-brand-strong hover:shadow">Cari</button>
+        <button type="submit" class="h-12 shrink-0 rounded-2xl bg-brand px-4 text-xs sm:px-6 font-bold tracking-wide text-white shadow-sm transition-all hover:bg-brand-strong hover:shadow">Cari</button>
     </div>
 
     <div id="home-filters" x-show="open" x-cloak x-transition class="grid gap-3 sm:grid-cols-2">

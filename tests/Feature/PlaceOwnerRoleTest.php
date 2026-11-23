@@ -275,7 +275,10 @@ class PlaceOwnerRoleTest extends TestCase
 
         $this->assertStringContainsString('>Beranda</a>', $header);
         $this->assertStringNotContainsString('href="'.route('nearby').'"', $header);
-        $this->assertStringContainsString('href="'.route('nearby').'"', $html); // Terdekat tetap di navigasi bawah HP
+        // Terdekat tidak lagi di navigasi bawah (5 menu), tetapi tetap terjangkau dari Jelajah, Beranda, dan pintasan Akun.
+        foreach (['/jelajah', '/', '/akun'] as $page) {
+            $this->assertStringContainsString('href="'.route('nearby').'"', $this->get($page)->assertOk()->getContent(), $page);
+        }
     }
 
     public function test_review_text_allows_four_characters_up_to_two_hundred_words(): void
@@ -296,7 +299,7 @@ class PlaceOwnerRoleTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get("/tempat/{$place->slug}")->assertOk()
             ->assertDontSee('+ Tambah detail')
-            ->assertSee('Ceritakan pengalaman Anda (opsional, 4 karakter sampai 200 kata)')
+            ->assertSee('Ceritakan pengalamanmu')->assertSee('opsional, 4 karakter sampai 200 kata')
             ->assertSee('Unggah foto');
     }
 }

@@ -5,8 +5,8 @@
 @section('admin')
     <div class="flex flex-col gap-5">
         <div>
-            <h1 class="text-2xl font-bold">Audit log</h1>
-            <p class="mt-1 text-sm text-ink-muted">Jejak perubahan penting. Hanya dibaca; catatan tidak dapat diubah atau dihapus.</p>
+            <h1 class="font-heading text-2xl font-extrabold">Audit log &amp; rekam jejak sistem</h1>
+            <p class="mt-1 text-sm text-ink-muted">Jejak perubahan penting. Hanya dibaca; catatan tidak dapat diubah dari aplikasi. Catatan disimpan {{ config("ulinkabandung.audit_retention_days") }} hari (sekitar 3 bulan), lalu dihapus otomatis setiap hari.</p>
         </div>
 
         <form method="GET" action="{{ route('admin.audit.index') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-line/40 bg-white p-4 text-sm">

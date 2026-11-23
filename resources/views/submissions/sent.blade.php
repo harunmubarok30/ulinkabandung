@@ -53,7 +53,7 @@
                         {{ $pending ? 'Usulan berhasil terkirim!' : ($approved ? 'Usulan disetujui!' : 'Usulan belum dapat disetujui') }}
                     </div>
                     <h1 id="judul-terkirim" class="relative mb-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                        @if ($rejected) Terima kasih sudah berkontribusi, {{ $firstName }} @else Hatur nuhun, {{ $firstName }}! 🎉 @endif
+                        @if ($rejected) Terima kasih sudah berkontribusi, {{ $firstName }} @else Terima kasih, {{ $firstName }}! 🎉 @endif
                     </h1>
                     <p class="relative mx-auto max-w-xl leading-relaxed text-ink-soft">
                         @if ($pending)

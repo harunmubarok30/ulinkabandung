@@ -96,6 +96,9 @@ export function reviewForm(cfg) {
         hover: 0,
         photos: [],
         sending: false,
+        done: false,
+        agree: false,
+        publicId: '',
         status: 'idle',
         message: '',
         attempts: 0,
@@ -170,6 +173,7 @@ export function reviewForm(cfg) {
         validate() {
             if (!this.authed) { return 'Masuk dulu untuk mengirim review.'; }
             if (this.rating < 1 || this.rating > 5) { return 'Pilih rating 1–5 bintang.'; }
+            if (!this.agree) { return 'Centang pernyataan di atas sebelum mengirim review.'; }
             const problem = this.bodyProblem();
             if (problem) { return problem; }
             const priceProblem = reviewPriceProblem(this.price);
@@ -184,6 +188,7 @@ export function reviewForm(cfg) {
                 body: this.body.trim() || null,
                 suitability: this.tags,
                 wifi_speed: this.wifi || null,
+                has_socket: this.socket ?? null,
                 price_from: priceValue(this.price),
                 photo_tokens: this.photos.filter((p) => p.state === 'done').map((p) => p.token),
                 keep_photos: this.keep.map((k) => k.id),
@@ -243,6 +248,7 @@ export function reviewForm(cfg) {
         },
 
         succeeded(j) {
+            const wasUpdate = this.method === 'PUT';
             storage.remove(this.draftKey);
             storage.remove('ulin.pending.' + this.slug);
 
@@ -260,8 +266,11 @@ export function reviewForm(cfg) {
             this.keep = j.photos ?? [];
             this.photos = [];
             this.status = 'ok';
-            this.message = 'Review terkirim. Terima kasih!';
+            this.message = wasUpdate ? 'Review Anda berhasil diperbarui.' : 'Review berhasil terkirim. Terima kasih!';
+            this.publicId = j.public_id;
+            this.done = true;
             this.sending = false;
+            this.$nextTick(() => this.$refs.success?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
         },
     };
 }

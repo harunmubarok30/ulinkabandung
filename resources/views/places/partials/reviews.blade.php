@@ -32,9 +32,12 @@
             <p class="mt-3 whitespace-pre-line text-sm text-ink-soft">{{ $review->body }}</p>
         @endif
 
-        @if ($review->wifi_speed || $review->price_from)
+        @if ($review->wifi_speed || $review->price_from || $review->has_socket !== null)
             <div class="mt-3 flex flex-wrap gap-1.5">
                 <x-wifi-badge :speed="$review->wifi_speed" />
+                @if ($review->has_socket !== null)
+                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $review->has_socket ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $review->has_socket ? '🔌 Ada colokan' : '🚫 Tidak ada colokan' }}</span>
+                @endif
                 <x-price-badge :amount="$review->price_from" prefix="Harga mulai" />
             </div>
         @endif
@@ -55,7 +58,7 @@
             <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
                 <span>👍 {{ $review->helpful_count }} orang terbantu</span>
                 <span>{{ \App\Policies\ReviewPolicy::OWNER_CANNOT_MARK_HELPFUL }}</span>
-                <a href="{{ route('owner.dashboard') }}" class="text-ink-soft underline hover:text-ink">Laporkan ke Admin lewat Dasbor Pemilik</a>
+                <a href="{{ route('owner.dashboard') }}" class="inline-flex min-h-9 items-center text-ink-soft underline hover:text-ink">Laporkan ke Admin lewat Dasbor Pemilik</a>
             </div>
         @else
             <div class="mt-3 flex flex-wrap items-center gap-3 text-xs"
@@ -78,11 +81,11 @@
                         }
                     } }">
                 <button type="button" @click="vote()" :disabled="busy || voted" :aria-pressed="voted.toString()"
-                    class="rounded-full border px-3 py-1 font-medium disabled:cursor-default"
+                    class="inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1.5 font-medium disabled:cursor-default"
                     :class="voted ? 'border-amber-300 bg-amber-50 text-brand' : 'border-line/70 hover:bg-surface-low'">
                     👍 <span x-text="voted ? 'Membantu' : 'Tandai membantu'">Tandai membantu</span> · <span x-text="count">{{ (int) $review->helpful_count }}</span>
                 </button>
-                <button type="button" @click="openReportReview('{{ route('reviews.report', $review) }}')" class="text-ink-muted underline hover:text-red-700">Laporkan</button>
+                <button type="button" @click="openReportReview('{{ route('reviews.report', $review) }}')" class="inline-flex min-h-9 items-center px-1 text-ink-muted underline hover:text-red-700">Laporkan</button>
                 <p x-show="error" x-cloak x-text="error" role="alert" class="basis-full text-red-700"></p>
             </div>
         @endif

@@ -98,9 +98,15 @@ class PlaceSubmissionController extends Controller
 
     public function index(Request $request): View
     {
+        $user = $request->user();
+        // Waktu kunjungan sebelumnya dipakai untuk menandai keputusan yang "Baru", lalu pemberitahuan dianggap sudah dibaca.
+        $seenBefore = $user->submissions_seen_at;
+        $user->forceFill(['submissions_seen_at' => now()])->saveQuietly();
+
         return view('submissions.index', [
-            'submissions' => PlaceSubmission::where('submitted_by', $request->user()->id)
+            'submissions' => PlaceSubmission::where('submitted_by', $user->id)
                 ->with(['category', 'district', 'place'])->latest('id')->paginate(15),
+            'seenBefore' => $seenBefore,
         ]);
     }
 }

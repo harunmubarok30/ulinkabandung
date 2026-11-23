@@ -10,7 +10,7 @@
         $duplicateCheck = ! empty($adminCreate);
     @endphp
     <div class="mx-auto flex max-w-3xl flex-col gap-5">
-        <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline pointer-coarse:py-3">&larr; Kembali</a>
+        <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline py-2.5">&larr; Kembali</a>
         <div>
             <h1 class="text-2xl font-bold">{{ $title }}</h1>
             @if ($report)
@@ -32,7 +32,7 @@
                     <button name="status" value="{{ $value }}" class="rounded-xl border border-line/70 px-3 py-1.5 text-sm font-semibold hover:bg-surface-low">{{ $label }}</button>
                 @endforeach
                 @if ($adminStatus->value === 'ACTIVE')
-                    <a href="{{ route('places.show', $place) }}" class="ml-auto text-sm text-brand underline pointer-coarse:py-3">Lihat halaman publik</a>
+                    <a href="{{ route('places.show', $place) }}" class="ml-auto text-sm text-brand underline py-2.5">Lihat halaman publik</a>
                 @endif
             </form>
         @endisset
@@ -77,7 +77,7 @@
                 <div class="mt-4">
                     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <p class="text-sm font-medium">Lokasi: geser pin atau ketuk peta</p>
-                        <button type="button" @click="locate()" class="rounded-xl border border-line/70 px-3 py-1 text-sm hover:bg-surface-low">Gunakan lokasi saya</button>
+                        <button type="button" @click="locate()" class="rounded-xl border border-line/70 px-3 py-2 text-sm hover:bg-surface-low">Gunakan lokasi saya</button>
                     </div>
                     <div id="pin-map" data-lat="{{ $lat }}" data-lng="{{ $lng }}" class="z-0 h-64 w-full overflow-hidden rounded-xl border border-line/40"></div>
                     <p class="mt-2 text-sm" x-cloak>
@@ -115,7 +115,7 @@
                 <section class="rounded-2xl border border-line/40 bg-white p-5">
                     <div class="mb-3 flex items-center justify-between">
                         <h2 class="text-lg font-bold">Menu</h2>
-                        <button type="button" @click="addMenu()" class="rounded-xl border border-line/70 px-3 py-1 text-sm hover:bg-surface-low">+ Tambah menu</button>
+                        <button type="button" @click="addMenu()" class="rounded-xl border border-line/70 px-3 py-2 text-sm hover:bg-surface-low">+ Tambah menu</button>
                     </div>
                     <p x-show="!menu.length" class="text-sm text-ink-muted">Belum ada menu.</p>
                     <div class="flex flex-col gap-2">
@@ -124,7 +124,7 @@
                                 <input type="text" :name="'menu[' + i + '][name]'" x-model="m.name" maxlength="100" placeholder="Nama menu" class="min-w-0 grow rounded-xl border border-line/70 px-3 py-2 text-sm">
                                 <input type="number" :name="'menu[' + i + '][price]'" x-model="m.price" min="0" step="500" placeholder="Harga" class="w-28 rounded-xl border border-line/70 px-3 py-2 text-sm">
                                 <label class="flex items-center gap-1 text-xs"><input type="hidden" :name="'menu[' + i + '][is_signature]'" value="0"><input type="checkbox" :name="'menu[' + i + '][is_signature]'" value="1" x-model="m.is_signature" class="size-4"> Andalan</label>
-                                <button type="button" @click="removeMenu(i)" class="text-sm text-red-600" aria-label="Hapus menu">Hapus</button>
+                                <button type="button" @click="removeMenu(i)" class="min-h-10 px-2 text-sm text-red-600" aria-label="Hapus menu">Hapus</button>
                             </div>
                         </template>
                     </div>
@@ -135,7 +135,7 @@
             <section class="rounded-2xl border border-line/40 bg-white p-5">
                 <div class="mb-3 flex items-center justify-between">
                     <h2 class="text-lg font-bold">Jam buka (WIB)</h2>
-                    <button type="button" @click="addHour()" class="rounded-xl border border-line/70 px-3 py-1 text-sm hover:bg-surface-low">+ Tambah rentang</button>
+                    <button type="button" @click="addHour()" class="rounded-xl border border-line/70 px-3 py-2 text-sm hover:bg-surface-low">+ Tambah rentang</button>
                 </div>
                 <p class="mb-2 text-xs text-ink-muted">Satu hari boleh punya lebih dari satu rentang. Jam tutup lebih awal dari jam buka berarti melewati tengah malam.</p>
                 <p x-show="!hours.length" class="text-sm text-ink-muted">Belum ada jam buka.</p>
@@ -158,7 +158,7 @@
                             </template>
                             <span x-show="h.all" class="text-sm text-ink-soft">24 jam</span>
                             <label class="flex items-center gap-1 text-xs"><input type="checkbox" x-model="h.all" class="size-4"> 24 jam</label>
-                            <button type="button" @click="removeHour(i)" class="text-sm text-red-600">Hapus</button>
+                            <button type="button" @click="removeHour(i)" class="min-h-10 px-2 text-sm text-red-600">Hapus</button>
                         </div>
                     </template>
                 </div>
@@ -187,7 +187,7 @@
 
             <div class="flex items-center gap-3">
                 <button type="submit" :disabled="!inCity" class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-50">{{ $submitLabel }}</button>
-                <a href="{{ $backUrl }}" class="inline-block text-sm hover:underline pointer-coarse:py-3">Batal</a>
+                <a href="{{ $backUrl }}" class="inline-block text-sm hover:underline py-2.5">Batal</a>
             </div>
         </form>
     </div>

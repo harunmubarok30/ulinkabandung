@@ -19,7 +19,12 @@
             <article class="rounded-2xl border border-line/40 bg-white p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-semibold">{{ $s->name }}</h2>
-                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $badge[$s->status->value][1] }}">{{ $badge[$s->status->value][0] }}</span>
+                    <span class="flex items-center gap-1.5">
+                        @if ($s->status !== \App\Enums\SubmissionStatus::PENDING && $s->reviewed_at && ($seenBefore === null || $s->reviewed_at->gt($seenBefore)))
+                            <span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Baru</span>
+                        @endif
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $badge[$s->status->value][1] }}">{{ $badge[$s->status->value][0] }}</span>
+                    </span>
                 </div>
                 <p class="mt-1 text-sm text-ink-muted">{{ $s->category->name }} &middot; {{ $s->district->name }} &middot; diajukan {{ $s->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</p>
                 @if ($s->review_rating !== null)

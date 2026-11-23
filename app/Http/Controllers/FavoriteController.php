@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PlaceStatus;
+use App\Models\Collection;
 use App\Models\Place;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -15,14 +16,20 @@ class FavoriteController extends Controller
 {
     public function index(Request $request): View
     {
-        $places = $request->user()->favoritePlaces()
+        $user = $request->user();
+        $tab = $request->query('tab') === 'koleksi' ? 'koleksi' : 'semua';
+
+        $places = $user->favoritePlaces()
             ->where('places.status', '!=', PlaceStatus::DRAFT->value)
             ->withCoordinates()
             ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->orderByDesc('favorites.created_at')
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('places.favorites', ['places' => $places]);
+        $collections = Collection::where('user_id', $user->id)->withCount('places')->orderBy('name')->get();
+
+        return view('places.favorites', ['places' => $places, 'tab' => $tab, 'collections' => $collections]);
     }
 
     /** Simpan bila belum ada, hapus bila sudah ada. INSERT … ON CONFLICT DO NOTHING membuat ketukan ganda aman. */

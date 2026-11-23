@@ -2,7 +2,7 @@
 {{-- Kartu reputasi kontribusi (poin, level, progres, lencana). $bonus = poin yang akan didapat bila usulan ini disetujui. --}}
 <section {{ $attributes->class(['rounded-2xl bg-white p-6 shadow-sm']) }} aria-labelledby="judul-reputasi">
     <div class="mb-4 flex items-center justify-between gap-2">
-        <h2 id="judul-reputasi" class="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Reputasi wargi</h2>
+        <h2 id="judul-reputasi" class="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Reputasi warga</h2>
         <span class="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand-container">★ Lv. {{ $summary['level']['number'] }} {{ $summary['level']['name'] }}</span>
     </div>
 

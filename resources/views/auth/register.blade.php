@@ -33,6 +33,7 @@
                 <input type="password" name="password_confirmation" required autocomplete="new-password"
                     class="rounded-xl border border-line/70 px-3 py-2">
             </label>
+            <p class="text-xs text-ink-muted">Dengan mendaftar, Anda menyetujui <a href="{{ route('terms') }}" class="font-semibold text-brand underline">Syarat Penggunaan</a> dan <a href="{{ route('privacy') }}" class="font-semibold text-brand underline">Kebijakan Privasi</a>.</p>
             <button class="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-strong">Daftar</button>
         </form>
 

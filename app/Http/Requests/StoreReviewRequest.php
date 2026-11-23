@@ -27,6 +27,7 @@ class StoreReviewRequest extends FormRequest
             'body' => is_string($body) && trim($body) === '' ? null : (is_string($body) ? trim($body) : $body),
             'wifi_speed' => $this->filled('wifi_speed') ? $this->input('wifi_speed') : null,
             'price_from' => self::normalizePrice($this->input('price_from')),
+            'has_socket' => $this->input('has_socket') === null || $this->input('has_socket') === '' ? null : $this->input('has_socket'),
         ]);
     }
 
@@ -54,6 +55,7 @@ class StoreReviewRequest extends FormRequest
             'suitability' => ['sometimes', 'array', 'max:4'],
             'suitability.*' => ['string', 'distinct', Rule::in(array_column(SuitabilityTag::cases(), 'value'))],
             'wifi_speed' => ['nullable', Rule::enum(WifiSpeed::class)],
+            'has_socket' => ['nullable', 'boolean'],
             'price_from' => ['nullable', 'integer', 'between:1000,10000000'],
             'photo_tokens' => ['sometimes', 'array', 'max:5'],
             'photo_tokens.*' => ['string', 'distinct', 'regex:/^[A-Za-z0-9]{40}$/'],
@@ -92,6 +94,7 @@ class StoreReviewRequest extends FormRequest
             submissionKey: $v['submission_key'],
             wifiSpeed: isset($v['wifi_speed']) ? WifiSpeed::from($v['wifi_speed']) : null,
             priceFrom: isset($v['price_from']) ? (int) $v['price_from'] : null,
+            hasSocket: isset($v['has_socket']) ? filter_var($v['has_socket'], FILTER_VALIDATE_BOOLEAN) : null,
         );
     }
 }

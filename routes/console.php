@@ -11,3 +11,6 @@ Schedule::command('photos:purge-staged')->hourly();
 
 // Review yang dihapus moderasi: dihapus permanen setelah masa informasi "Dihapus" (3 jam) berakhir.
 Schedule::command('reviews:purge-deleted')->everyFiveMinutes()->withoutOverlapping();
+
+// Catatan audit disimpan 3 bulan (audit_retention_days), lalu dihapus supaya tabel tidak terus membesar.
+Schedule::command('audit:prune')->dailyAt('02:30')->withoutOverlapping();

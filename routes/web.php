@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminPlaceController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordAuthController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\ModerationController;
@@ -37,8 +38,13 @@ use Illuminate\Support\Facades\Route;
 // FC-2 · cari & filter (beranda dan hasil memakai controller yang sama)
 Route::get('/', [PlaceSearchController::class, 'index'])->name('home');
 Route::get('/cari', [PlaceSearchController::class, 'index'])->middleware('throttle:60,1,search')->name('search');
+Route::get('/cari/pratinjau', [PlaceSearchController::class, 'preview'])->middleware('throttle:120,1,search-preview')->name('search.preview');
+Route::view('/bantuan', 'help')->name('help');
+Route::view('/privasi', 'legal.privacy')->name('privacy');
+Route::view('/syarat', 'legal.terms')->name('terms');
 
 // Terdekat (Near Me): butuh izin lokasi peramban; koordinat dikirim lewat query dan tidak disimpan
+Route::view('/jelajah', 'places.explore')->name('explore');
 Route::get('/terdekat', NearbyPlaceController::class)->middleware('throttle:60,1,nearby')->name('nearby');
 
 // Titik sebaran tempat untuk peta beranda (hanya tempat ACTIVE; di-cache)
@@ -76,6 +82,12 @@ Route::middleware('auth')->group(function () {
     // FC-3D · favorit & laporan info tempat
     Route::get('/favorit', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/tempat/{place:slug}/favorit', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+    Route::post('/koleksi', [CollectionController::class, 'store'])->middleware('throttle:30,1,collections.store')->name('collections.store');
+    Route::get('/koleksi/{collection}', [CollectionController::class, 'show'])->name('collections.show');
+    Route::put('/koleksi/{collection}', [CollectionController::class, 'update'])->name('collections.update');
+    Route::delete('/koleksi/{collection}', [CollectionController::class, 'destroy'])->name('collections.destroy');
+    Route::post('/koleksi/{collection}/tempat/{place:slug}', [CollectionController::class, 'addPlace'])->withoutScopedBindings()->name('collections.places.add');
+    Route::delete('/koleksi/{collection}/tempat/{place:slug}', [CollectionController::class, 'removePlace'])->withoutScopedBindings()->name('collections.places.remove');
     Route::post('/tempat/{place:slug}/laporan-info', [PlaceReportController::class, 'store'])->middleware('throttle:10,60,place-reports.store')->name('place-reports.store');
 
     // FC-9 · usulan tempat baru

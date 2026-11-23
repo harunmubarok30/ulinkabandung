@@ -38,7 +38,7 @@ class HomeLayoutTest extends TestCase
         $place = $this->place(['name' => 'Kopi Pojok']);
 
         $this->get('/')->assertOk()
-            ->assertSee('Mau ulin ke mana di Bandung hari ini?')
+            ->assertSee('Mau jalan-jalan ke mana di Bandung hari ini?')
             ->assertSee('Populer di Bandung')
             ->assertSee('Kategori pilihan')
             ->assertSee('Jelajah per kecamatan')
@@ -86,7 +86,7 @@ class HomeLayoutTest extends TestCase
     public function test_bottom_navigation_is_on_public_pages_but_not_in_the_admin_panel(): void
     {
         $this->get('/')->assertOk()->assertSee('aria-label="Navigasi utama"', false)
-            ->assertSee('Jelajah')->assertSee('Terdekat')->assertSee('Usulkan')->assertSee('Favorit')->assertSee('Masuk');
+            ->assertSee('Beranda')->assertSee('Jelajah')->assertSee('Usulkan')->assertSee('Tersimpan')->assertSee('Masuk');
         $this->get('/cari?q=kopi')->assertOk()->assertSee('aria-label="Navigasi utama"', false);
 
         $user = User::factory()->create();
@@ -133,7 +133,7 @@ class HomeLayoutTest extends TestCase
     public function test_account_button_signals_that_it_opens_a_menu(): void
     {
         $html = $this->actingAs(User::factory()->create(['name' => 'Faisal']))->get('/')->assertOk()->getContent();
-        $button = substr($html, strpos($html, 'aria-haspopup="menu"') - 200, 1400);
+        $button = substr($html, strpos($html, 'aria-haspopup="menu"') - 200, 2000);
 
         $this->assertStringContainsString('aria-controls="menu-akun"', $button);
         $this->assertStringContainsString('aria-label="Menu akun Faisal"', $button);

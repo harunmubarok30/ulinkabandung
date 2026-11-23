@@ -27,10 +27,10 @@
                                 @if ($d->bps_code === config('ulinkabandung.nearby_zone_code'))
                                     <span class="whitespace-normal text-right text-xs text-ink-muted">Zona otomatis (dihitung dari kecamatan lain)</span>
                                 @else
-                                    <a href="{{ route('admin.districts.edit', $d) }}" class="text-brand underline">Ubah</a>
+                                    <a href="{{ route('admin.districts.edit', $d) }}" class="inline-flex min-h-10 items-center px-1 text-brand underline">Ubah</a>
                                     <form method="POST" action="{{ route('admin.districts.destroy', $d) }}" onsubmit="return confirm('Hapus kecamatan {{ e($d->name) }}?')">
                                         @csrf @method('DELETE')
-                                        <button class="text-red-700 underline">Hapus</button>
+                                        <button class="inline-flex min-h-10 items-center px-1 text-red-700 underline">Hapus</button>
                                     </form>
                                 @endif
                             </div></td>

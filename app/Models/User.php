@@ -35,6 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'role' => UserRole::class,
             'password' => 'hashed',
             'last_login_at' => 'datetime',
+            'submissions_seen_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'anonymized_at' => 'datetime',
         ];
@@ -85,6 +86,15 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /** Pemilik Tempat: mengelola dan memantau review tempat yang klaimnya disetujui Admin. */
+    /** Jumlah usulan yang sudah diputuskan Admin sejak pengguna terakhir membuka "Usulan saya" (pemberitahuan). */
+    public function unseenSubmissionDecisions(): int
+    {
+        return $this->submissions()
+            ->whereIn('status', ['APPROVED', 'REJECTED'])
+            ->when($this->submissions_seen_at, fn ($q, $seen) => $q->where('reviewed_at', '>', $seen))
+            ->count();
+    }
+
     public function isPlaceOwner(): bool
     {
         return $this->role === UserRole::OWNER;

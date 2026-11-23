@@ -32,6 +32,7 @@ class AccountService
             $files = $this->collectFilePaths($user, $deleteReviews);
 
             DB::table('favorites')->where('user_id', $user->id)->delete();
+            DB::table('collections')->where('user_id', $user->id)->delete();
             DB::table('place_ownerships')->where('user_id', $user->id)->delete();
             DB::table('place_submissions')
                 ->where('submitted_by', $user->id)

@@ -5,21 +5,27 @@
 @section('content')
     <div class="flex flex-col gap-8">
         {{-- Hero: judul + pencarian --}}
-        <section class="relative overflow-hidden rounded-3xl border border-line/40 bg-gradient-to-br from-amber-50/90 via-surface to-orange-50/60 p-6 shadow-sm md:p-10">
+        <section class="relative overflow-hidden rounded-3xl border border-line/40 bg-gradient-to-br from-amber-50/90 via-surface to-orange-50/60 p-4 shadow-sm sm:p-6 md:p-10">
             <div class="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-amber-300/20 blur-3xl" aria-hidden="true"></div>
             <div class="relative">
                 <h1 class="max-w-2xl text-2xl font-extrabold leading-tight tracking-tight md:text-4xl">
-                    Mau ulin ke mana di Bandung hari ini?
+                    Mau jalan-jalan ke mana di Bandung hari ini?
                 </h1>
                 <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
                     Cari kafe, kuliner, dan tempat wisata. Lihat harga, jam buka, dan review dari pengunjung sebelum berangkat.
                 </p>
                 <div class="mt-5 max-w-3xl">
                     @include('places.partials.home-search')
-                    <a href="{{ route('nearby') }}" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-200 bg-white px-3.5 text-xs font-semibold text-brand shadow-xs transition-colors hover:border-amber-300 hover:bg-amber-50/40">
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a href="{{ route('nearby') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-200 bg-white px-3.5 text-xs font-semibold text-brand shadow-xs transition-colors hover:border-amber-300 hover:bg-amber-50/40">
                         <svg class="size-4 text-brand-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
                         Tempat terdekat dari saya
                     </a>
+                    <button type="button" x-data @click="$dispatch('open-preferences')" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-3.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-brand-strong">
+                        <span aria-hidden="true">✦</span> Bantu pilihkan tempat
+                    </button>
+                    </div>
+                    <p class="mt-3 text-xs text-ink-soft">Baru di UlinKaBandung? <a href="{{ route('help') }}" class="inline-flex min-h-9 items-center font-semibold text-brand underline-offset-2 hover:underline">Lihat panduan &amp; FAQ</a></p>
                 </div>
             </div>
         </section>
@@ -35,9 +41,9 @@
                 <div class="mb-3 flex items-end justify-between gap-3">
                     <div>
                         <h2 id="judul-populer" class="text-xl font-bold">Populer di Bandung</h2>
-                        <p class="text-xs text-ink-soft md:text-sm">Review terbanyak dan data paling lengkap lebih dulu; geser untuk melihat yang lain.</p>
+                        <p class="text-xs text-ink-soft md:text-sm">Review terbanyak dan data paling lengkap lebih dulu; geser ke samping untuk melihat yang lain.</p>
                     </div>
-                    <div class="flex shrink-0 gap-2">
+                    <div class="hidden shrink-0 gap-2 sm:flex">
                         <button type="button" @click="geser(-1)" :disabled="atStart" aria-label="Geser ke kiri"
                             class="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-white text-ink-soft shadow-2xs transition-colors hover:bg-amber-50 hover:text-brand disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-ink-soft sm:size-9">&larr;</button>
                         <button type="button" @click="geser(1)" :disabled="atEnd" aria-label="Geser ke kanan"
@@ -49,7 +55,7 @@
                         Belum ada tempat. <a href="{{ route('submissions.create') }}" class="text-brand underline">Usulkan tempat pertama</a>.
                     </p>
                 @else
-                    <div x-ref="row" @scroll.passive.debounce.80ms="sync()" class="-mx-4 flex scroll-pl-4 snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar px-4 pb-3 sm:mx-0 sm:scroll-pl-0 sm:px-0">
+                    <div x-ref="row" @scroll.passive.debounce.80ms="sync()" data-drag-scroll class="-mx-4 flex scroll-pl-4 snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar px-4 pb-3 sm:mx-0 sm:scroll-pl-0 sm:px-0">
                         @foreach ($popular as $place)
                             <x-place-tile :place="$place" :color="$categoryColors[$place->category_id] ?? '#57534e'" />
                         @endforeach
@@ -172,4 +178,6 @@
         </section>
 
     </div>
+
+    @include('places.partials.preference-popup', ['autoOpen' => true])
 @endsection

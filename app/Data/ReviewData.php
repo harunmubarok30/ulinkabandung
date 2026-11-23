@@ -13,6 +13,7 @@ final readonly class ReviewData
      * @param  list<int>  $keepPhotoIds  id foto lama yang dipertahankan (mode perbarui)
      * @param  ?WifiSpeed  $wifiSpeed  koneksi Wi-Fi menurut penulis; null = tidak diisi
      * @param  ?int  $priceFrom  harga mulai dari (Rp per orang); null = tidak diisi
+     * @param  ?bool  $hasSocket  ada colokan menurut penulis; null = tidak dijawab
      */
     public function __construct(
         public int $rating,
@@ -23,5 +24,6 @@ final readonly class ReviewData
         public string $submissionKey,
         public ?WifiSpeed $wifiSpeed = null,
         public ?int $priceFrom = null,
+        public ?bool $hasSocket = null,
     ) {}
 }

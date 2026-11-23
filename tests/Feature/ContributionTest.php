@@ -34,7 +34,7 @@ class ContributionTest extends TestCase
         $this->assertSame(0, $s['points']);
         $this->assertSame(['number' => 1, 'name' => 'Warga Baru'], $s['level']);
         $this->assertSame(0, $s['progress']);
-        $this->assertSame(['name' => 'Wargi Lokal', 'at' => 100, 'left' => 100], $s['next']);
+        $this->assertSame(['name' => 'Warga Lokal', 'at' => 100, 'left' => 100], $s['next']);
         $this->assertSame([], $s['badges']);
         $this->assertSame('Penyumbang Pertama', $s['nextBadge']['name']);
     }
@@ -55,7 +55,7 @@ class ContributionTest extends TestCase
         $this->assertSame(2, $s['approved']);
         $this->assertSame(1, $s['reviews']);
         $this->assertSame(1, $s['pending']);
-        $this->assertSame(['number' => 2, 'name' => 'Wargi Lokal'], $s['level']);
+        $this->assertSame(['number' => 2, 'name' => 'Warga Lokal'], $s['level']);
         $this->assertSame(['name' => 'Penjelajah Aktif', 'at' => 500, 'left' => 390], $s['next']);
         $this->assertSame(3, $s['progress']); // (110 - 100) / (500 - 100) = 2,5% dibulatkan
         $this->assertSame(['penyumbang-pertama'], array_column($s['badges'], 'code'));
@@ -85,7 +85,7 @@ class ContributionTest extends TestCase
         $user = User::factory()->create();
         $this->submission($user, 'APPROVED');
 
-        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Reputasi wargi')->assertSee('Lv. 1 Warga Baru')->assertSee('50 poin')->assertSee('Penyumbang Pertama');
+        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Reputasi warga')->assertSee('Lv. 1 Warga Baru')->assertSee('50 poin')->assertSee('Penyumbang Pertama');
 
         $id = DB::table('place_submissions')->where('submitted_by', $user->id)->value('id');
         DB::table('place_submissions')->where('id', $id)->update(['status' => 'PENDING', 'place_id' => null, 'reviewed_by' => null, 'reviewed_at' => null]);

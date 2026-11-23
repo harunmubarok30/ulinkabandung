@@ -10,9 +10,25 @@ Tampilan mengikuti project Stitch "UlinKaBandung Design System": token warna, hu
 
 Sampul kartu tempat memakai ilustrasi generik per kategori di `public/images/stitch/{code}.jpg` (dibuat di Stitch, tanpa papan nama usaha; `Category::coverUrl()`), bertanda "Ilustrasi kategori" dan bukan foto tempat tertentu. Foto asli berasal dari review pengunjung. Bila berkasnya dihapus, kartu kembali memakai warna kategori dan huruf awal nama.
 
+**Koleksi pribadi** (`collections`, `collection_places`; maks. 20 koleksi per pengguna): di halaman Tersimpan & koleksi, pengguna mengelompokkan tempat; hanya pemilik koleksi yang dapat melihat dan mengubahnya.
+
+**Pop-up preferensi** (Beranda: muncul sekali; halaman hasil, Bantuan: tombol "Atur preferensi"/"Bantu pilihkan tempat"): kategori, cocok untuk, dan kebutuhan penting (Wi-Fi, colokan, parkir, buka sekarang; pilihan tanpa data ditandai "belum ada data" dan tidak bisa dipilih) dengan jumlah tempat cocok secara langsung dari `GET /cari/pratinjau` (kriteria dan urutan sama dengan `/cari`). Preferensi yang diingat disimpan di `localStorage` perangkat, bukan di server. Filter kebutuhan juga tersedia di `/cari` sebagai `needs[]=wifi|colokan|parkir`: Wi-Fi = fasilitas AVAILABLE atau Wi-Fi dari review; colokan = jawaban review "Ada colokan?" (suara terbanyak, `places.socket_available`) atau fasilitas colokan AVAILABLE; parkir = fasilitas parkir/parkir mobil AVAILABLE.
+
+**Bantuan & FAQ** (`/bantuan`): panduan singkat 5 langkah dan FAQ untuk tamu dan pengguna baru; angka aturan (poin, batas usulan) diambil dari config.
+
+**Pencarian kawasan**: kata kunci cocok dengan nama tempat, alamat, atau nama kecamatan ("Dago", "Coblong"); kecocokan nama tampil lebih dulu.
+
+**Pemberitahuan usulan**: keputusan Admin atas usulan setelah `users.submissions_seen_at` tampil sebagai titik di tombol akun dan menu Akun (navigasi bawah), angka di menu "Usulan saya", serta label "Baru"; membuka "Usulan saya" menandainya sudah dibaca.
+
+**Kebijakan Privasi** (`/privasi`) dan **Syarat Penggunaan** (`/syarat`) ditautkan di footer dan formulir daftar. Navigasi bawah HP berisi 5 menu (Beranda, Jelajah, Usulkan, Tersimpan, Akun); Terdekat ada di Jelajah, Beranda, dan pintasan Akun. Nomor halaman memakai `resources/views/vendor/pagination/tailwind.blade.php`.
+
+**Jelajah peta** (`/jelajah`): peta penuh dengan pencarian, penyaring kategori, dan kartu tempat terpilih. Hasil pencarian (`/cari`) memakai ubin kategori, kartu hasil, dan peta samping.
+
+**Retensi audit log**: `audit:prune` (terjadwal harian 02.30) menghapus catatan lebih tua dari `audit_retention_days` (90 hari, sekitar 3 bulan); `--dry-run` hanya menghitung.
+
 **Foto resmi tempat** (`place_photos`, maks. 8 per tempat; posisi 1 = sampul) diunggah pemilik terverifikasi atau Admin di editor tempat (bagian "Foto tempat"; `PlacePolicy::managePhotos`). Fotonya melewati pemeriksaan isi berkas, penghapusan EXIF/GPS, kompresi, dan thumbnail yang sama dengan foto review (`PhotoService`), lalu tampil sebagai galeri di halaman tempat, sampul kartu (menggantikan ilustrasi kategori), dan foto pertama di jendela peta. Foto ikut pindah saat `places:merge`, berkasnya dihapus saat foto atau tempat dihapus, dan `places:trim` tidak pernah menghapus tempat yang punya foto resmi.
 
-**Poin, level, dan lencana kontribusi** dihitung dari data yang ada (`ContributionService`, aturan di `config/ulinkabandung.php` bagian `contribution`): usulan DISETUJUI 50 poin, review tayang 10 poin; level Warga Baru (0), Wargi Lokal (100), Penjelajah Aktif (500); lencana Penyumbang Pertama, Kurator Lokal, dan Kritikus Aktif. Tampil di halaman Akun dan di halaman konfirmasi usulan terkirim (`/usulan-saya/{id}/terkirim`). Tidak ada tabel poin terpisah, jadi angkanya selalu sama dengan data aslinya.
+**Poin, level, dan lencana kontribusi** dihitung dari data yang ada (`ContributionService`, aturan di `config/ulinkabandung.php` bagian `contribution`): usulan DISETUJUI 50 poin, review tayang 10 poin; level Warga Baru (0), Warga Lokal (100), Penjelajah Aktif (500); lencana Penyumbang Pertama, Kurator Lokal, dan Kritikus Aktif. Tampil di halaman Akun dan di halaman konfirmasi usulan terkirim (`/usulan-saya/{id}/terkirim`). Tidak ada tabel poin terpisah, jadi angkanya selalu sama dengan data aslinya.
 
 Aplikasi ini mengikuti dokumen rancangan **PRD / Perancangan / ERD V.4** (31 kebutuhan, 24 flowchart, 22 tabel). Nomor FC-x di
 komentar kode merujuk ke flowchart pada dokumen Perancangan.

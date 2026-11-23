@@ -4,7 +4,21 @@
 
 @section('content')
     <div class="mx-auto flex max-w-2xl flex-col gap-6">
+        @php($unseenDecisions = $user->unseenSubmissionDecisions())
         <h1 class="text-2xl font-bold">Akun saya</h1>
+
+        @if ($unseenDecisions > 0)
+            <a href="{{ route('submissions.index') }}" class="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm hover:bg-amber-100">
+                <span><strong>{{ $unseenDecisions }} usulan tempat Anda sudah diputuskan Admin.</strong> Lihat hasilnya di Usulan saya.</span>
+                <span class="shrink-0 font-semibold text-brand" aria-hidden="true">&rarr;</span>
+            </a>
+        @endif
+
+        <nav class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4" aria-label="Pintasan akun">
+            @foreach ([['submissions.index', 'Usulan saya'], ['favorites.index', 'Tersimpan'], ['nearby', 'Terdekat'], ['help', 'Bantuan']] as [$shortcutRoute, $shortcutLabel])
+                <a href="{{ route($shortcutRoute) }}" class="flex min-h-11 items-center justify-center rounded-xl border border-line/40 bg-white px-3 font-semibold hover:border-brand-container/60 hover:text-brand">{{ $shortcutLabel }}</a>
+            @endforeach
+        </nav>
 
         <section class="flex items-center gap-4 rounded-2xl border border-line/40 bg-white p-5">
             @if ($user->avatar_url)

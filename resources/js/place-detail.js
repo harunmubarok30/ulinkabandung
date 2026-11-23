@@ -1,3 +1,4 @@
+import { attachDragScroll } from './drag-scroll';
 /**
  * Jendela detail tempat saat titik peta diketuk (beranda dan halaman cari). Data diambil dari route map.place saat
  * dibuka saja, supaya titik peta tetap ringan. Memakai <dialog> bawaan: Esc menutup, fokus terkunci di dalam,
@@ -293,6 +294,7 @@ function render(d) {
 
     if (d.photos?.length > 1) {
         const strip = node('div', 'flex gap-2 overflow-x-auto no-scrollbar');
+        attachDragScroll(strip);
         for (const src of d.photos.slice(1)) {
             const img = node('img', 'size-16 shrink-0 rounded-xl object-cover');
             img.src = src;

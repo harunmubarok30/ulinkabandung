@@ -21,7 +21,7 @@
     <div class="flex flex-col gap-6"
         x-data="placePage({ favorited: {{ $isFavorite ? 'true' : 'false' }}, favoriteUrl: '{{ route('favorites.toggle', $place) }}', loginUrl: '{{ route('login', ['next' => '/tempat/'.$place->slug]) }}', authed: {{ auth()->check() ? 'true' : 'false' }} })">
 
-        <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline pointer-coarse:py-3">&larr; Kembali</a>
+        <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline py-2.5">&larr; Kembali</a>
 
         {{-- Galeri foto resmi tempat (diunggah pemilik/Admin): geser untuk melihat foto lain --}}
         @if ($gallery->isNotEmpty())
@@ -29,7 +29,7 @@
                 x-data="{ i: 0, n: {{ $gallery->count() }},
                     sync() { const r = this.$refs.slider; this.i = Math.round(r.scrollLeft / r.clientWidth); },
                     ke(k) { const r = this.$refs.slider; r.scrollTo({ left: k * r.clientWidth, behavior: 'smooth' }); } }">
-                <div x-ref="slider" @scroll.passive.debounce.60ms="sync()" tabindex="0" aria-label="Galeri foto"
+                <div x-ref="slider" data-drag-scroll @scroll.passive.debounce.60ms="sync()" tabindex="0" aria-label="Galeri foto"
                     class="no-scrollbar flex h-72 snap-x snap-mandatory overflow-x-auto scroll-smooth sm:h-96">
                     @foreach ($gallery as $photo)
                         <a href="{{ $photo->url() }}" target="_blank" rel="noopener" class="relative block h-full w-full shrink-0 snap-start">
@@ -114,6 +114,17 @@
                         @endif
                     </dd>
                 </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Colokan</dt>
+                    <dd class="mt-1 text-sm">
+                        @if ($place->socket_votes > 0)
+                            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold {{ $place->socket_available ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $place->socket_available ? '🔌 Ada colokan' : '🚫 Tidak ada colokan' }}</span>
+                            <span class="mt-1 block text-xs text-ink-muted">Menurut {{ $place->socket_votes }} pengunjung</span>
+                        @else
+                            <span class="text-ink-muted">Belum ada jawaban. Beri tahu saat menulis review.</span>
+                        @endif
+                    </dd>
+                </div>
             </dl>
 
             {{-- FC-3D · aksi tempat --}}
@@ -177,8 +188,8 @@
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 class="text-lg font-bold">Review</h2>
                         <div class="inline-flex overflow-hidden rounded-xl border border-line/70 text-sm" role="group" aria-label="Urutan review">
-                            <a href="{{ route('places.show', $place) }}#review" class="px-3 py-1.5 pointer-coarse:py-3 {{ $order === 'helpful' ? 'bg-brand text-white' : 'hover:bg-surface-low' }}">Paling membantu</a>
-                            <a href="{{ route('places.show', [$place, 'urut' => 'terbaru']) }}#review" class="px-3 py-1.5 pointer-coarse:py-3 {{ $order === 'terbaru' ? 'bg-brand text-white' : 'hover:bg-surface-low' }}">Terbaru</a>
+                            <a href="{{ route('places.show', $place) }}#review" class="px-3 py-1.5 py-2.5 {{ $order === 'helpful' ? 'bg-brand text-white' : 'hover:bg-surface-low' }}">Paling membantu</a>
+                            <a href="{{ route('places.show', [$place, 'urut' => 'terbaru']) }}#review" class="px-3 py-1.5 py-2.5 {{ $order === 'terbaru' ? 'bg-brand text-white' : 'hover:bg-surface-low' }}">Terbaru</a>
                         </div>
                     </div>
 

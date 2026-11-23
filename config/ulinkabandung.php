@@ -32,6 +32,12 @@ return [
     // Batas kontribusi (FC-9)
     'max_pending_submissions' => 5,
 
+    // Masa simpan catatan audit (hari); yang lebih tua dihapus harian oleh audit:prune.
+    'audit_retention_days' => 90,
+
+    // Jumlah koleksi pribadi maksimal per pengguna.
+    'max_collections' => 20,
+
     // Foto resmi tempat (sampul + galeri) per tempat
     'max_place_photos' => 8,
 
@@ -39,7 +45,7 @@ return [
     'contribution' => [
         'points' => ['submission_approved' => 50, 'review_published' => 10],
         // [batas poin minimum, nama level]; level 1 selalu mulai dari 0.
-        'levels' => [[0, 'Warga Baru'], [100, 'Wargi Lokal'], [500, 'Penjelajah Aktif']],
+        'levels' => [[0, 'Warga Baru'], [100, 'Warga Lokal'], [500, 'Penjelajah Aktif']],
         // Lencana: kode => [nama, kunci hitungan (approved|reviews), minimum]
         'badges' => [
             'penyumbang-pertama' => ['Penyumbang Pertama', 'approved', 1],

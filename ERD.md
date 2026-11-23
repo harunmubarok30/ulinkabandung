@@ -14,11 +14,13 @@ Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 | `places` | PK id, UQ slug, UQ (osm_type,osm_id) | `slug` untuk `/tempat/{slug}`; `source OSM/KOMUNITAS/ADMIN`; `rating_sum/review_count` dari review PUBLISHED; `status DRAFT/ACTIVE/CLOSED`; `location Point`; `osm_aliases jsonb` = referensi OSM kembaran yang sudah digabung (`places:merge`), dilewati saat impor OSM; `wifi_speed/wifi_votes` (pilihan Wi-Fi terbanyak) dan `price_from/price_votes` (median harga mulai dari, dibulatkan Rp500) diringkas dari review PUBLISHED; harga resmi `place_prices` diutamakan saat tampil |
 | `place_prices` | PK/FK place_id | 0..1 per tempat; `min_price<=max_price`; label "Perlu diperbarui" jika `updated_at > 90 hari` |
 | `menu_items` | PK id, UQ (place_id,name) | `price>=0`, `is_signature` andalan |
-| `facilities` + `place_facilities` | master UQ code + pivot (place_id,facility_id) | `group UMUM/AKSES`; status `AVAILABLE/UNAVAILABLE/UNKNOWN` |
+| `facilities` + `place_facilities` | master UQ code + pivot (place_id,facility_id) | `group UMUM/AKSES`; status `AVAILABLE/UNAVAILABLE/UNKNOWN`; 9 fasilitas termasuk `colokan` (migrasi 2026_11_24_000002), tiap tempat punya 1 baris per fasilitas |
 | `opening_hours` | PK id, UQ (place_id,weekday,opens_at) | `weekday` ISO 1=Senin..7=Minggu; `closes_at<opens_at` = lewat tengah malam |
 | `place_suitabilities` | PK (place_id,tag) | `tag KELUARGA/NUGAS/ROMBONGAN/PASANGAN`, `vote_count` dihitung ulang dari review PUBLISHED |
 | `favorites` | PK (user_id,place_id) | favorit pribadi, terbaru di atas |
 | `place_photos` | PK id, UQ (place_id,position) | foto resmi tempat (sampul + galeri) dari pemilik terverifikasi/Admin; `position>=1`, 1 = sampul; maks. 8 per tempat (config `max_place_photos`); `mime jpg/png/webp`, `size 1..5MB`; `uploaded_by` SET NULL; CASCADE dari places. Berkas di `photos/places/{id}/`. |
+| `collections` | PK id, FK user_id (CASCADE), UQ (user_id, lower(name)) | koleksi tempat pribadi pengguna; nama 1–60 karakter |
+| `collection_places` | PK (collection_id, place_id), FK keduanya CASCADE | isi koleksi; `added_at` default now() |
 | `osm_exclusions` | PK (osm_type,osm_id) | titik OSM yang sengaja dihapus (`reason DELETED` oleh Admin / `TRIMMED` oleh `places:trim`); impor OSM melewatinya. Tanpa FK ke `places`. |
 
 ## 2. Kontribusi Tempat (ERD-2)
@@ -33,10 +35,10 @@ Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 
 | Tabel | Aturan |
 |---|---|
-| `users` | Login Google (`google_sub` UQ, boleh NULL) dan/atau email + kata sandi (`password` hash, NULL = hanya Google); email UNIQUE `lower(email)` di antara akun aktif; akun aktif wajib punya salah satu kredensial. `email_verified_at` NULL = email belum diverifikasi (akun kata sandi belum boleh masuk). Dihapus = dianonimkan (`anonymized_at`, email/google_sub/password NULL, role paksa USER). Role `USER/MODERATOR/ADMIN`. |
-| `reviews` | 1 user×1 place UQ; `public_id UUIDv7`, `submission_key` idempoten; `rating 1-5` wajib; `body>=20` atau NULL (rating saja); `status PUBLISHED/UNDER_MODERATION/HIDDEN`; `helpful_count` cache; `version_no` increment; opsional `wifi_speed FAST/GOOD/SLOW` (Ngebut/Cukup/Lemot) dan `price_from` (Rp1.000–Rp10.000.000 per orang). Index `reviews_published_order (place_id, helpful_count DESC, published_at DESC) WHERE PUBLISHED`. |
+| `users` | Login Google (`google_sub` UQ, boleh NULL) dan/atau email + kata sandi (`password` hash, NULL = hanya Google); email UNIQUE `lower(email)` di antara akun aktif; akun aktif wajib punya salah satu kredensial. `email_verified_at` NULL = email belum diverifikasi (akun kata sandi belum boleh masuk). Dihapus = dianonimkan (`anonymized_at`, email/google_sub/password NULL, role paksa USER). Role `USER/MODERATOR/ADMIN`. ; `submissions_seen_at` (pemberitahuan keputusan usulan, migrasi 2026_11_24_000004) |
+| `reviews` | 1 user×1 place UQ; `has_socket boolean NULL` (Ada colokan? opsional, migrasi 2026_11_24_000003; ringkasan di `places.socket_available` + `socket_votes`, suara terbanyak, CHECK konsisten); `public_id UUIDv7`, `submission_key` idempoten; `rating 1-5` wajib; `body>=20` atau NULL (rating saja); `status PUBLISHED/UNDER_MODERATION/HIDDEN`; `helpful_count` cache; `version_no` increment; opsional `wifi_speed FAST/GOOD/SLOW` (Ngebut/Cukup/Lemot) dan `price_from` (Rp1.000–Rp10.000.000 per orang). Index `reviews_published_order (place_id, helpful_count DESC, published_at DESC) WHERE PUBLISHED`. |
 | `review_photos` | Maks 5 per review, UQ (review_id,position 1..5); `mime jpg/png/webp`, `size 1..5MB`. |
-| `review_versions` | Arsip sebelum update, UQ (review_id,version_no); ikut menyimpan `wifi_speed` dan `price_from` versi lama. |
+| `review_versions` | Arsip sebelum update, UQ (review_id,version_no); ikut menyimpan `wifi_speed`, `price_from`, dan `has_socket` versi lama. |
 | `review_suitabilities` | 0..4 chip per review, PK (review_id,tag). |
 | `helpful_votes` | PK (review_id,user_id). Bukan penulis & bukan pemilik tempat (Policy). |
 | `review_reports` | 1 user×1 review UQ; `reason SPAM/SARA/FAKE/OTHER` (+note wajib OTHER); `case_id` NULL = belum dihimpun. |

@@ -11,16 +11,17 @@
     @stack('head')
 </head>
 @php($showBottomNav = ! request()->routeIs('admin.*'))
+@php($unseenDecisions = auth()->user()?->unseenSubmissionDecisions() ?? 0)
 <body class="flex min-h-full flex-col bg-surface text-ink antialiased selection:bg-amber-100 selection:text-amber-900 {{ $showBottomNav ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0' : '' }}">
     <header class="sticky top-0 z-30 border-b border-line/40 bg-surface/90 backdrop-blur-md">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:px-8">
             <a href="{{ route('home') }}" class="group inline-flex min-h-11 items-center gap-2">
                 <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand to-brand-container text-lg font-extrabold text-white shadow-sm" aria-hidden="true">U</span>
-                <span class="font-heading text-xl font-bold tracking-tight text-ink transition-colors group-hover:text-brand">Ulin<span class="text-brand-container">KaBandung</span></span>
+                <span class="font-heading text-lg font-bold tracking-tight min-[380px]:text-xl text-ink transition-colors group-hover:text-brand">Ulin<span class="text-brand-container">KaBandung</span></span>
             </a>
 
             <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
-                @foreach ([['home', 'Beranda', 'home'], ['search', 'Jelajah', 'search'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
+                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
                     <a href="{{ route($navRoute) }}" @if (request()->routeIs($navActive)) aria-current="page" @endif
                         class="hidden rounded-full px-3.5 py-1.5 transition-colors sm:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
                 @endforeach
@@ -55,17 +56,24 @@
                                 </span>
                             @endif
                             <span class="hidden max-w-32 truncate text-sm font-medium sm:inline">{{ auth()->user()->name }}</span>
+                            @if ($unseenDecisions > 0)
+                                <span class="size-2.5 rounded-full bg-brand ring-2 ring-white" title="{{ $unseenDecisions }} keputusan usulan baru"></span>
+                                <span class="sr-only">{{ $unseenDecisions }} keputusan usulan baru</span>
+                            @endif
                             <span class="text-sm font-semibold sm:hidden" aria-hidden="true">Menu</span>
                             <svg class="size-4 text-stone-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                         <div id="menu-akun" x-show="open" x-cloak x-transition
                             class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line/60 bg-white py-1 shadow-lg">
                             <a href="{{ route('home') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Beranda</a>
-                            <a href="{{ route('search') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Jelajah</a>
+                            <a href="{{ route('explore') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Jelajah</a>
                             <a href="{{ route('submissions.create') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Usulkan tempat</a>
-                            <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Favorit saya</a>
-                            <a href="{{ route('submissions.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Usulan saya</a>
+                            <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Tersimpan &amp; koleksi</a>
+                            <a href="{{ route('submissions.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Usulan saya
+                                @if ($unseenDecisions > 0)<span class="rounded-full bg-brand px-1.5 text-xs font-semibold text-white" aria-label="{{ $unseenDecisions }} keputusan usulan baru">{{ $unseenDecisions }}</span>@endif
+                            </a>
                             <a href="{{ route('account.show') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Akun</a>
+                            <a href="{{ route('help') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Bantuan &amp; FAQ</a>
                             @if (auth()->user()->isPlaceOwner())
                                 <div class="my-1 border-t border-stone-100 lg:hidden"></div>
                                 <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low lg:hidden">Tempat saya</a>
@@ -87,9 +95,12 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('register') }}" class="inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-ink-soft transition-colors hover:bg-white/60 hover:text-ink">Daftar</a>
+                    <a href="{{ route('help') }}" @if (request()->routeIs('help')) aria-current="page" @endif class="hidden size-10 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white/60 hover:text-brand sm:inline-flex" aria-label="Bantuan & FAQ" title="Bantuan & FAQ">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>
+                    </a>
+                    <a href="{{ route('register') }}" class="inline-flex min-h-10 items-center rounded-full px-2.5 py-1.5 text-ink-soft sm:px-3.5 transition-colors hover:bg-white/60 hover:text-ink">Daftar</a>
                     <a href="{{ route('login', ['next' => '/'.ltrim(request()->path(), '/')]) }}"
-                        class="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-5 py-1.5 font-bold text-white shadow-sm transition-colors hover:bg-brand-strong">
+                        class="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 py-1.5 sm:px-5 font-bold text-white shadow-sm transition-colors hover:bg-brand-strong">
                         Masuk
                     </a>
                 @endauth
@@ -123,6 +134,9 @@
             <p class="flex flex-wrap items-center justify-center gap-x-2 font-medium">
                 <span class="font-bold text-ink">UlinKaBandung</span>
                 <span>&mdash; Panduan kurasi ruang dan rasa Kota Bandung &copy; {{ date('Y') }}</span>
+                <a href="{{ route('help') }}" class="inline-flex min-h-9 items-center font-semibold text-brand hover:underline">Bantuan &amp; FAQ</a>
+                <a href="{{ route('privacy') }}" class="inline-flex min-h-9 items-center hover:text-brand hover:underline">Privasi</a>
+                <a href="{{ route('terms') }}" class="inline-flex min-h-9 items-center hover:text-brand hover:underline">Syarat</a>
             </p>
             <p class="text-center sm:text-right">
                 Peta &amp; data tempat awal &copy;

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ReviewStatus;
+use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChangeRoleRequest;
@@ -12,6 +14,7 @@ use App\Services\UserAdminService;
 use App\Services\UserRoleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /** FC-12B · atur peran pengguna oleh Admin; perluasan: buat akun email + kata sandi dan hapus (anonimkan) akun. */
@@ -20,15 +23,32 @@ class AdminUserController extends Controller
     public function index(Request $request): View
     {
         $term = trim($request->string('q')->toString());
+        $role = UserRole::tryFrom($request->string('role')->toString());
+
+        $published = ReviewStatus::PUBLISHED->value;
+        $approved = SubmissionStatus::APPROVED->value;
 
         $users = User::query()
             ->whereNull('anonymized_at')
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'ilike', "%{$term}%")->orWhere('email', 'ilike', "%{$term}%")))
+            ->when($role, fn ($q) => $q->where('role', $role->value))
+            ->selectRaw('users.*, (SELECT count(*) FROM reviews r WHERE r.user_id = users.id AND r.status = ?) AS published_reviews, (SELECT count(*) FROM place_submissions s WHERE s.submitted_by = users.id AND s.status = ?) AS approved_submissions', [$published, $approved])
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.users.index', ['users' => $users, 'term' => $term, 'roles' => UserRole::cases()]);
+        $active = User::query()->whereNull('anonymized_at');
+        $stats = [
+            'total' => (clone $active)->count(),
+            'new30' => (clone $active)->where('created_at', '>=', now()->subDays(30))->count(),
+            'admins' => (clone $active)->where('role', UserRole::ADMIN->value)->count(),
+            'owners' => (clone $active)->where('role', UserRole::OWNER->value)->count(),
+            'contributors' => (int) DB::table('users')->whereNull('anonymized_at')->where(fn ($q) => $q
+                ->whereExists(fn ($r) => $r->from('reviews')->whereColumn('reviews.user_id', 'users.id')->where('status', $published))
+                ->orWhereExists(fn ($r) => $r->from('place_submissions')->whereColumn('place_submissions.submitted_by', 'users.id')->where('status', $approved)))->count(),
+        ];
+
+        return view('admin.users.index', ['users' => $users, 'term' => $term, 'roleFilter' => $role, 'roles' => UserRole::cases(), 'stats' => $stats]);
     }
 
     public function create(): View

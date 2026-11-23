@@ -34,6 +34,8 @@ class Place extends Model
             'osm_aliases' => 'array',
             'wifi_speed' => WifiSpeed::class,
             'wifi_votes' => 'integer',
+            'socket_available' => 'boolean',
+            'socket_votes' => 'integer',
             'price_from' => 'integer',
             'price_votes' => 'integer',
         ];
