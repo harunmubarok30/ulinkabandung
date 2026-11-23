@@ -107,7 +107,7 @@
                             </select>
                             <svg class="pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </label>
-                        <noscript><button type="submit" class="min-h-12 rounded-xl bg-brand px-4 text-sm font-semibold text-white">Lihat</button></noscript>
+                        <noscript><button type="submit" class="min-h-12 rounded-full bg-brand px-4 text-sm font-semibold text-white">Lihat</button></noscript>
                     </form>
                 </section>
             @endif

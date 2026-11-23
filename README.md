@@ -6,6 +6,8 @@ usulkan tempat baru. Proyek kuliah Pemrograman Web Lanjut, Universitas Widyatama
 Seluruh tumpukan teknologi bersifat sumber terbuka dan berjalan gratis di komputer sendiri:
 **Laravel 13 · PHP 8.5 · PostgreSQL 18 + PostGIS + pg_trgm · Leaflet + OpenStreetMap · Tailwind CSS 4 · Alpine.js**.
 
+Tampilan mengikuti project Stitch "UlinKaBandung Design System": token warna, huruf (Plus Jakarta Sans untuk judul, Inter untuk teks), dan sudut ada di `resources/css/app.css` (`@theme`), fontnya diatur di `vite.config.js`. Pakai kelas token (`bg-surface`, `text-ink`, `border-line/40`, `bg-brand`) dan bukan warna `stone`/`amber` langsung.
+
 Aplikasi ini mengikuti dokumen rancangan **PRD / Perancangan / ERD V.4** (31 kebutuhan, 24 flowchart, 22 tabel). Nomor FC-x di
 komentar kode merujuk ke flowchart pada dokumen Perancangan.
 
