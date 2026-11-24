@@ -134,6 +134,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:OWNER')->group(function () {
         Route::get('/pemilik', OwnerDashboardController::class)->name('owner.dashboard');
         Route::post('/pemilik/review/{review:public_id}/laporkan', OwnerReviewReportController::class)->middleware('throttle:20,60,owner.reviews.report')->name('owner.reviews.report');
+        Route::post('/pemilik/kabar/{post:public_id}/laporkan', [PostReportController::class, 'owner'])->whereUuid('post')->middleware('throttle:20,60,owner.posts.report')->name('owner.posts.report');
         Route::get('/moderasi', [ModerationController::class, 'index'])->name('moderation.index');
         Route::post('/moderasi/kasus/{moderationCase}/keputusan', [ModerationController::class, 'resolve'])->name('moderation.resolve');
     });

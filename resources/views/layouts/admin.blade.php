@@ -12,9 +12,9 @@
             ],
             'Pengguna' => [['admin.users.index', 'Pengguna & peran', 'admin.users.*']],
             'Moderasi' => [
-                ['moderation.index', 'Moderasi review', 'moderation.*'],
+                ['moderation.index', 'Laporan Penilaian Tempat', 'moderation.*'],
                 ['queue.index', 'Antrean tempat', 'queue.*'],
-                ['posts.moderation.index', 'Moderasi ulasan', 'posts.moderation.*'],
+                ['posts.moderation.index', 'Laporan Postingan Komunitas', 'posts.moderation.*'],
             ],
             'Sistem' => [['admin.audit.index', 'Audit log', 'admin.audit.*']],
         ];

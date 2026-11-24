@@ -6,6 +6,8 @@ use App\Enums\CaseStatus;
 use App\Enums\OwnershipStatus;
 use App\Models\ModerationCase;
 use App\Models\Place;
+use App\Models\Post;
+use App\Models\PostReport;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +66,19 @@ class OwnerDashboardController extends Controller
             ->limit(10)
             ->get();
 
+        // Postingan Komunitas tentang tempat-tempat ini dan laporan pemilik ke Admin (menunggu take down / diputus).
+        $communityPosts = Post::published()->whereIn('place_id', $scopeIds)
+            ->where('user_id', '<>', $request->user()->id)
+            ->with(['user:id,name,avatar_url,anonymized_at', 'photos', 'place:id,name,slug'])
+            ->latestFirst()->limit(6)->get();
+        $postReports = PostReport::where('reporter_id', $request->user()->id)->where('from_owner', true)
+            ->with(['post' => fn ($q) => $q->with(['photos', 'place:id,name,slug'])])
+            ->orderByDesc('created_at')->limit(20)->get();
+
         return view('owner.dashboard', [
+            'communityPosts' => $communityPosts,
+            'postReports' => $postReports,
+            'reportedPostIds' => $postReports->pluck('post_id')->all(),
             'places' => $places,
             'selected' => $selected,
             'stars' => $filters['bintang'] ?? null,

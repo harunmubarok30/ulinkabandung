@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Moderasi review')
+@section('title', 'Laporan Penilaian Tempat')
 
 @section('content')
     @php
@@ -8,7 +8,7 @@
     @endphp
     <div class="flex flex-col gap-5">
         <div>
-            <h1 class="text-2xl font-bold">{{ auth()->user()->isAdmin() ? 'Moderasi review' : 'Laporan review' }}</h1>
+            <h1 class="text-2xl font-bold">Laporan Penilaian Tempat</h1>
             <p class="mt-1 text-sm text-ink-muted">
                 @if (auth()->user()->isAdmin())
                     Kasus terbuka dari tenggat terdekat. Target tinjauan 24 jam. Keputusan bersifat final.

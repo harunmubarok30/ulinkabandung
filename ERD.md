@@ -45,7 +45,7 @@ Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 | `moderation_cases` | Max 1 OPEN per review (partial unique). Dibuka saat laporan ke-3 tanpa case; `due_at=opened_at+24jam`; `decision RESTORE/TAKEDOWN`. |
 | `audit_logs` | Append-only, tanpa update. `actor_id` NULL = sistem; `action` mis. `review.created, case.resolved, osm.imported`; `subject_type/id` polimorfik tanpa FK; `payload` jsonb old→new tanpa identitas. |
 
-## 4. Kabar Wargi (migrasi 2026_11_24_000005)
+## 4. Postingan Komunitas / Kabar Wargi (migrasi 2026_11_24_000005, 2026_11_24_000006)
 
 Linimasa postingan berfoto dari pengguna terdaftar. Postingan langsung tayang; laporan diputus Admin. Jumlah suka/komentar dihitung langsung dari tabelnya (tanpa kolom penghitung).
 
@@ -55,7 +55,7 @@ Linimasa postingan berfoto dari pengguna terdaftar. Postingan langsung tayang; l
 | `post_photos` | PK id, UQ (post_id, position), UQ storage_path | `position 1..5`, `size_bytes > 0`; CASCADE dari posts. Berkas `photos/posts/{post_id}/<uuid>.jpg` + `.thumb.jpg` (EXIF/GPS dibuang lewat PhotoService). |
 | `post_likes` | PK (post_id, user_id) | satu suka per pengguna per postingan; keduanya CASCADE. |
 | `post_comments` | PK id, UQ (id, post_id) | `body` 1–500 karakter; `status PUBLISHED/HIDDEN` + CHECK `hidden_at`; `post_id`, `user_id` CASCADE; `hidden_by` SET NULL. UQ (id, post_id) menjadi sasaran FK komposit laporan. |
-| `post_reports` | PK id, UQ (reporter_id, post_id, COALESCE(comment_id,0)) | `reason SPAM/SARA/FAKE/OTHER` (+note wajib OTHER, ≤300); `status OPEN/RESOLVED`, `decision HIDDEN/DISMISSED`, CHECK `RESOLVED ⇔ decision & resolved_at terisi`; FK komposit `(comment_id, post_id) → post_comments(id, post_id)` CASCADE menjamin komentar yang dilaporkan milik postingan yang sama; `resolved_by` SET NULL. |
+| `post_reports` | PK id, UQ (reporter_id, post_id, COALESCE(comment_id,0)) | `reason SPAM/SARA/FAKE/OTHER` (+note wajib OTHER, ≤300); `from_owner boolean` (migrasi 2026_11_24_000006) = laporan Pemilik Tempat terverifikasi atas postingan yang menautkan tempatnya (catatan wajib ≥10 karakter, postingan tetap tayang sampai Admin menyetujui take down); `status OPEN/RESOLVED`, `decision HIDDEN/DISMISSED`, CHECK `RESOLVED ⇔ decision & resolved_at terisi`; FK komposit `(comment_id, post_id) → post_comments(id, post_id)` CASCADE menjamin komentar yang dilaporkan milik postingan yang sama; `resolved_by` SET NULL. |
 
 Sinkronisasi dengan tabel lain:
 
@@ -66,6 +66,8 @@ Sinkronisasi dengan tabel lain:
 * **Akun dihapus (anonim)**: postingan (beserta foto, suka, komentar, dan laporan atasnya), komentar, suka, dan laporan milik akun itu dihapus; berkas foto dibersihkan `PurgeUserFilesJob`.
 
 Data demo: `php artisan db:seed --class=KabarDemoSeeder` (4 akun `kabar-demo-*@example.test` dengan kata sandi acak, 10 postingan, 11 foto dari desain Stitch di `database/seeders/kabar/`); hapus dengan `php artisan kabar:hapus-demo`.
+
+Audit relasi (24 Nov 2026): 30 dari 32 tabel punya FK. Dua yang sengaja tanpa FK: `migrations` (catatan internal Laravel) dan `osm_exclusions` (ID titik OSM dari tempat yang sudah dihapus, jadi baris `places`-nya memang tidak ada). `audit_logs.subject_type/subject_id` polimorfik tanpa FK agar catatan tetap ada setelah datanya dihapus.
 
 ## Relasi penting (ON DELETE)
 

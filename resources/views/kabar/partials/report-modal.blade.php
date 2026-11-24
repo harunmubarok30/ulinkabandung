@@ -9,7 +9,10 @@
             <div class="mx-auto h-1 w-10 rounded-full bg-line/70 sm:hidden" aria-hidden="true"></div>
             <div>
                 <h2 id="lapor-judul" class="text-lg font-bold">Laporkan <span x-text="label"></span></h2>
-                <p class="mt-1 text-sm text-ink-soft">Laporan dirahasiakan dan ditinjau Admin. Penulis tidak tahu siapa yang melapor.</p>
+                <p x-show="!owner" class="mt-1 text-sm text-ink-soft">Laporan dirahasiakan dan ditinjau Admin. Penulis tidak tahu siapa yang melapor.</p>
+                <p x-show="owner" x-cloak class="mt-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-brand-container ring-1 ring-inset ring-amber-200">
+                    <span class="font-bold">Laporan Pemilik Tempat.</span> Postingan tetap tayang sampai Admin menyetujui take down. Status laporan bisa dipantau di menu <span class="font-semibold">Tempat saya</span>.
+                </p>
             </div>
             <fieldset class="flex flex-col gap-2">
                 <legend class="sr-only">Alasan</legend>
@@ -22,7 +25,7 @@
                 @endforeach
             </fieldset>
             <label class="flex flex-col gap-1 text-sm">
-                <span class="font-semibold">Catatan <span class="font-normal text-ink-muted" x-text="reason === 'OTHER' ? '(wajib)' : '(opsional)'"></span></span>
+                <span class="font-semibold">Catatan <span class="font-normal text-ink-muted" x-text="owner ? '(wajib, min. 10 karakter)' : (reason === 'OTHER' ? '(wajib)' : '(opsional)')"></span></span>
                 <textarea x-model="note" rows="3" maxlength="300" class="rounded-xl border border-line/70 px-3 py-2 text-base focus:border-brand-container focus:outline-none focus:ring-2 focus:ring-brand-container/20 sm:text-sm" placeholder="Jelaskan singkat apa yang salah"></textarea>
             </label>
             <div class="flex gap-2">

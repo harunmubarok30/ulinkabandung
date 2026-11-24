@@ -165,6 +165,42 @@ class PostService
     }
 
     /**
+     * Pemilik Tempat terverifikasi melaporkan postingan yang menautkan tempatnya ke Admin. Postingan tetap tayang
+     * sampai Admin menyetujui take down. Bila pemilik pernah melaporkannya sebagai pengguna biasa dan laporan itu masih
+     * terbuka, laporan itu dinaikkan menjadi laporan pemilik (indeks unik hanya mengizinkan satu laporan per pelapor).
+     */
+    public function reportAsOwner(Post $post, User $owner, ReportReason $reason, string $note): PostReport
+    {
+        if ($post->place === null || ! $post->place->isManagedBy($owner)) {
+            throw new DomainRuleException('Hanya pemilik terverifikasi tempat yang ditautkan postingan ini yang dapat melaporkannya ke Admin.');
+        }
+        if ($post->user_id === $owner->id) {
+            throw new DomainRuleException('Anda tidak dapat melaporkan postingan sendiri.');
+        }
+        if ($post->status !== PostStatus::PUBLISHED) {
+            throw new DomainRuleException('Postingan ini sudah diturunkan.');
+        }
+
+        return DB::transaction(function () use ($post, $owner, $reason, $note): PostReport {
+            $existing = PostReport::where('post_id', $post->id)->whereNull('comment_id')->where('reporter_id', $owner->id)->lockForUpdate()->first();
+            if ($existing?->status === CaseStatus::RESOLVED) {
+                throw new DomainRuleException('Laporan Anda atas postingan ini sudah diputus Admin.');
+            }
+            if ($existing?->from_owner) {
+                throw new DomainRuleException('Postingan ini sudah Anda laporkan dan sedang menunggu keputusan Admin.');
+            }
+
+            $values = ['reason' => $reason, 'note' => trim($note), 'from_owner' => true];
+            $report = $existing
+                ? tap($existing)->update($values)
+                : PostReport::create($values + ['post_id' => $post->id, 'reporter_id' => $owner->id, 'status' => CaseStatus::OPEN]);
+            $this->audit->log('post.owner_reported', $post, ['reason' => $reason->value, 'place_id' => $post->place_id], $owner);
+
+            return $report;
+        });
+    }
+
+    /**
      * Keputusan Admin. Semua laporan terbuka untuk sasaran yang sama (postingan atau komentar yang sama) ikut
      * diputus dengan keputusan yang sama, jadi Admin cukup memutus satu kali.
      */

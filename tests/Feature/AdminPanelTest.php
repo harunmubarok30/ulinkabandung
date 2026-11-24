@@ -35,9 +35,9 @@ class AdminPanelTest extends TestCase
 
     public function test_menu_differs_per_role(): void
     {
-        $this->actingAs(User::factory()->owner()->create())->get('/')->assertSee('Tempat saya')->assertSee('Laporan review')->assertDontSee('Antrean tempat')->assertDontSee('Panel admin');
-        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Panel admin')->assertDontSee('Moderasi review')->assertDontSee('Tempat saya');
-        $this->actingAs($this->admin())->get('/')->assertSee('Moderasi review')->assertSee('Panel admin');
+        $this->actingAs(User::factory()->owner()->create())->get('/')->assertSee('Tempat saya')->assertSee('Laporan Penilaian Tempat')->assertDontSee('Antrean tempat')->assertDontSee('Panel admin');
+        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Panel admin')->assertDontSee('Laporan Penilaian Tempat')->assertDontSee('Tempat saya');
+        $this->actingAs($this->admin())->get('/')->assertSee('Laporan Penilaian Tempat')->assertSee('Laporan Postingan Komunitas')->assertSee('Panel admin');
     }
 
     public function test_admin_has_a_panel_admin_link_in_the_navbar_that_lights_up_on_admin_and_moderation_pages(): void

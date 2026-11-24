@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Laporan atas postingan (comment_id NULL) atau atas satu komentarnya. Diputus Admin. */
-#[Fillable(['post_id', 'comment_id', 'reporter_id', 'reason', 'note', 'status', 'decision', 'resolved_by', 'resolved_at'])]
+/** Laporan atas postingan (comment_id NULL) atau atas satu komentarnya. Diputus Admin. from_owner = laporan Pemilik Tempat (menunggu take down). */
+#[Fillable(['post_id', 'comment_id', 'reporter_id', 'reason', 'note', 'from_owner', 'status', 'decision', 'resolved_by', 'resolved_at'])]
 class PostReport extends Model
 {
     public const UPDATED_AT = null;
@@ -26,6 +26,7 @@ class PostReport extends Model
             'status' => CaseStatus::class,
             'decision' => PostReportDecision::class,
             'resolved_at' => 'datetime',
+            'from_owner' => 'boolean',
         ];
     }
 

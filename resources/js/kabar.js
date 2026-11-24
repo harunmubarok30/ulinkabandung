@@ -79,7 +79,7 @@ export function kabarPost(cfg) {
         },
 
         async toggleLike() {
-            if (!cfg.authed) { this.needLogin('Masuk dulu untuk menyukai ulasan ini.'); return; }
+            if (!cfg.authed) { this.needLogin('Masuk dulu untuk menyukai postingan ini.'); return; }
             if (this.liking) { return; }
             this.liking = true;
             const before = { liked: this.liked, likes: this.likes };
@@ -126,7 +126,7 @@ export function kabarPost(cfg) {
             try {
                 if (navigator.share) { await navigator.share(data); return; }
                 await navigator.clipboard.writeText(cfg.shareUrl);
-                toast('Tautan ulasan disalin.');
+                toast('Tautan postingan disalin.');
             } catch (e) {
                 if (e?.name !== 'AbortError') { toast('Tautan: ' + cfg.shareUrl, 'info'); }
             }
@@ -310,23 +310,26 @@ export function reportDialog() {
         url: '',
         commentId: null,
         label: '',
+        owner: false,
         reason: '',
         note: '',
         sending: false,
 
         show(detail) {
-            Object.assign(this, { url: detail.url, commentId: detail.commentId ?? null, label: detail.label ?? 'ulasan ini', reason: '', note: '', open: true });
+            Object.assign(this, { url: detail.url, commentId: detail.commentId ?? null, label: detail.label ?? 'postingan ini', owner: Boolean(detail.owner), reason: '', note: '', open: true });
             this.$nextTick(() => this.$refs.dialog?.focus());
         },
 
         async send() {
             if (!this.reason) { toast('Pilih alasan laporan.', 'error'); return; }
+            if (this.owner && this.note.trim().length < 10) { toast('Jelaskan kepada Admin minimal 10 karakter.', 'error'); return; }
             if (this.reason === 'OTHER' && !this.note.trim()) { toast('Jelaskan alasan Anda pada kolom catatan.', 'error'); return; }
             this.sending = true;
             try {
                 const j = await postJson(this.url, { reason: this.reason, note: this.note, comment_id: this.commentId });
                 this.open = false;
                 toast(j.message);
+                if (this.owner) { setTimeout(() => window.location.reload(), 1400); }
             } catch (e) {
                 toast(e.message, 'error');
             }

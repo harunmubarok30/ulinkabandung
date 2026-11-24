@@ -21,17 +21,17 @@
             </a>
 
             <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
-                {{-- Di bawah 1024 px menu ini digantikan navigasi bawah (Beranda, Jelajah, Ulasan, Tersimpan, Akun); Usulkan ada di menu akun. --}}
-                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', 'Ulasan', ['posts.index', 'posts.show', 'posts.create']], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
+                {{-- Di bawah 1024 px menu ini digantikan navigasi bawah (Beranda, Jelajah, Komunitas, Tersimpan, Akun); Usulkan ada di menu akun. --}}
+                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', '<span class="hidden xl:inline">Postingan </span>Komunitas', ['posts.index', 'posts.show', 'posts.create']], ['submissions.create', 'Usulkan<span class="hidden xl:inline"> tempat</span>', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
                     <a href="{{ route($navRoute) }}" @if (request()->routeIs($navActive)) aria-current="page" @endif
-                        class="hidden rounded-full px-3.5 py-1.5 transition-colors lg:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
+                        class="hidden whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors lg:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{!! $navLabel !!}</a>
                 @endforeach
 
                 {{-- Khusus ADMIN: pintasan ke panel admin (dashboard, data master, pengguna, moderasi, audit log). --}}
                 @if (auth()->user()?->isAdmin())
                     @php($adminActive = request()->routeIs('admin.*', 'moderation.*', 'queue.*', 'posts.moderation.*'))
                     <a href="{{ route('admin.dashboard') }}" @if ($adminActive) aria-current="page" @endif
-                        class="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ $adminActive ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
+                        class="hidden items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ $adminActive ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg>
                         Panel admin
                     </a>
@@ -42,10 +42,10 @@
                     {{-- Bentuk @php(...) satu baris: file ini sudah memakainya, dan Blade tidak bisa mencampurnya dengan blok @php. --}}
                     @php($ownerOpenReports = \App\Models\ModerationCase::where('status', \App\Enums\CaseStatus::OPEN->value)->whereNull('owner_reporter_id')->whereHas('review.place.ownerships', fn ($q) => $q->where('user_id', auth()->id())->where('status', \App\Enums\OwnershipStatus::VERIFIED->value))->count())
                     <a href="{{ route('owner.dashboard') }}" @if (request()->routeIs('owner.dashboard')) aria-current="page" @endif
-                        class="hidden rounded-full px-3.5 py-1.5 transition-colors xl:inline-flex {{ request()->routeIs('owner.dashboard') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">Tempat saya</a>
+                        class="hidden whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors xl:inline-flex {{ request()->routeIs('owner.dashboard') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">Tempat saya</a>
                     <a href="{{ route('moderation.index') }}" @if (request()->routeIs('moderation.*')) aria-current="page" @endif
-                        class="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors xl:inline-flex {{ request()->routeIs('moderation.*') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
-                        Laporan review
+                        class="hidden items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors xl:inline-flex {{ request()->routeIs('moderation.*') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
+                        Laporan penilaian
                         @if ($ownerOpenReports > 0)
                             <span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $ownerOpenReports }} laporan terbuka">{{ $ownerOpenReports }}</span>
                         @endif
@@ -77,7 +77,7 @@
                         <div id="menu-akun" x-show="open" x-cloak x-transition
                             class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line/60 bg-white py-1 shadow-lg">
                             <a href="{{ route('submissions.create') }}" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand hover:bg-surface-low lg:hidden"><span aria-hidden="true">+</span> Usulkan tempat</a>
-                            <a href="{{ route('posts.index', ['saya' => 1]) }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Ulasan saya</a>
+                            <a href="{{ route('posts.index', ['saya' => 1]) }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Postingan saya</a>
                             <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Tersimpan &amp; koleksi</a>
                             <a href="{{ route('submissions.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Usulan saya
                                 @if ($unseenDecisions > 0)<span class="rounded-full bg-brand px-1.5 text-xs font-semibold text-white" aria-label="{{ $unseenDecisions }} keputusan usulan baru">{{ $unseenDecisions }}</span>@endif
@@ -87,15 +87,15 @@
                             @if (auth()->user()->isPlaceOwner())
                                 <div class="my-1 border-t border-stone-100 xl:hidden"></div>
                                 <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low xl:hidden">Tempat saya</a>
-                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low xl:hidden">Laporan review</a>
+                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low xl:hidden">Laporan Penilaian Tempat</a>
                             @endif
                             @if (auth()->user()->isAdmin())
                                 <div class="my-1 border-t border-stone-100"></div>
-                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Moderasi review</a>
+                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Laporan Penilaian Tempat</a>
                                 <a href="{{ route('queue.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Antrean tempat</a>
                                 @php($openPostReports = \App\Models\PostReport::open()->count())
-                                <a href="{{ route('posts.moderation.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Moderasi ulasan
-                                    @if ($openPostReports > 0)<span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $openPostReports }} laporan ulasan terbuka">{{ $openPostReports }}</span>@endif
+                                <a href="{{ route('posts.moderation.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Laporan Postingan Komunitas
+                                    @if ($openPostReports > 0)<span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $openPostReports }} laporan postingan terbuka">{{ $openPostReports }}</span>@endif
                                 </a>
                             @endif
                             @if (auth()->user()->isAdmin())

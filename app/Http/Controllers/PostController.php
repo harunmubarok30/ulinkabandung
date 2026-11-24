@@ -57,6 +57,7 @@ class PostController extends Controller
             'totalPosts' => Post::published()->count(),
             'trending' => $this->trendingPlaces(),
             'favoritePlaceIds' => $this->favoritePlaceIds($user, $posts->getCollection()),
+            'owner' => $this->ownerContext($user, $posts->getCollection()),
         ]);
     }
 
@@ -83,6 +84,7 @@ class PostController extends Controller
             'hiddenCommentCount' => $user === null ? max(0, $comments->count() - 1) : 0,
             'related' => $related,
             'favoritePlaceIds' => $this->favoritePlaceIds($user, collect([$post])),
+            'owner' => $this->ownerContext($user, collect([$post])),
             'categoryColors' => CategoryPalette::for(Category::orderBy('id')->get()),
         ]);
     }
@@ -115,7 +117,7 @@ class PostController extends Controller
             $request->photoTokens(),
         );
 
-        return redirect()->route('posts.show', $post)->with('status', 'Ulasan Anda sudah tayang di linimasa. Terima kasih sudah berbagi!');
+        return redirect()->route('posts.show', $post)->with('status', 'Postingan Anda sudah tayang di Postingan Komunitas. Terima kasih sudah berbagi!');
     }
 
     public function destroy(Request $request, Post $post, PostService $posts): JsonResponse|RedirectResponse
@@ -211,6 +213,25 @@ class PostController extends Controller
             ->each(fn (Place $p) => $p->setAttribute('post_total', (int) ($talked[$p->id] ?? 0)))
             ->sortByDesc('post_total')
             ->values();
+    }
+
+    /**
+     * Untuk Pemilik Tempat: tempat yang ia kelola (VERIFIED) dan status laporan pemiliknya atas postingan di halaman ini,
+     * sehingga kartu bisa menampilkan "Laporkan ke Admin" atau "Menunggu keputusan Admin" tanpa kueri per kartu.
+     *
+     * @return array{places: list<int>, reports: array<int, string>}
+     */
+    private function ownerContext(?User $user, Collection $posts): array
+    {
+        if ($user === null || ! $user->isPlaceOwner()) {
+            return ['places' => [], 'reports' => []];
+        }
+
+        return [
+            'places' => DB::table('place_ownerships')->where('user_id', $user->id)->where('status', 'VERIFIED')->pluck('place_id')->map(fn ($id) => (int) $id)->all(),
+            'reports' => DB::table('post_reports')->where('reporter_id', $user->id)->where('from_owner', true)->whereNull('comment_id')
+                ->whereIn('post_id', $posts->pluck('id'))->pluck('status', 'post_id')->all(),
+        ];
     }
 
     /** @return list<int> tempat (dari postingan di halaman ini) yang sudah disimpan pengguna */

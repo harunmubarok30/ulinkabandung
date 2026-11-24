@@ -22,10 +22,12 @@ class PostModerationController extends Controller
     public function index(): View
     {
         $open = PostReport::open()
-            ->with(['post.user:id,name,anonymized_at', 'post.photos', 'post.category:id,name', 'comment.user:id,name,anonymized_at', 'reporter:id,name'])
+            ->with(['post.user:id,name,anonymized_at', 'post.photos', 'post.category:id,name', 'post.place:id,name,slug', 'comment.user:id,name,anonymized_at', 'reporter:id,name'])
             ->orderBy('created_at')
             ->get()
             ->groupBy(fn (PostReport $r) => $r->post_id.':'.($r->comment_id ?? 0))
+            // Laporan Pemilik Tempat (menunggu persetujuan take down) tampil paling atas.
+            ->sortByDesc(fn ($reports) => $reports->contains('from_owner', true))
             ->values();
 
         return view('kabar.moderation', [
@@ -38,11 +40,17 @@ class PostModerationController extends Controller
     public function resolve(ResolvePostReportRequest $request, PostReport $report, PostService $posts): RedirectResponse
     {
         $decision = PostReportDecision::from($request->validated('decision'));
+        $fromOwner = PostReport::where('post_id', $report->post_id)
+            ->when($report->comment_id === null, fn ($q) => $q->whereNull('comment_id'), fn ($q) => $q->where('comment_id', $report->comment_id))
+            ->where('status', 'OPEN')->where('from_owner', true)->exists();
         $count = $posts->resolve($report, $decision, $request->user());
 
-        return back()->with('status', $decision === PostReportDecision::HIDDEN
-            ? "Tulisan disembunyikan; {$count} laporan ditutup."
-            : "Laporan diabaikan; {$count} laporan ditutup.");
+        return back()->with('status', match (true) {
+            $decision === PostReportDecision::HIDDEN && $fromOwner => "Take down disetujui: postingan diturunkan dan Pemilik Tempat melihat statusnya; {$count} laporan ditutup.",
+            $decision === PostReportDecision::HIDDEN => "Tulisan disembunyikan; {$count} laporan ditutup.",
+            $fromOwner => "Laporan Pemilik Tempat ditolak: postingan tetap tayang; {$count} laporan ditutup.",
+            default => "Laporan diabaikan; {$count} laporan ditutup.",
+        });
     }
 
     public function hide(Request $request, Post $post, PostService $posts): RedirectResponse

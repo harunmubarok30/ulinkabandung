@@ -171,11 +171,11 @@
                 <section class="rounded-2xl border border-line/40 bg-white p-5" id="kabar">
                     <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
                         <div>
-                            <h2 class="text-lg font-bold">Ulasan wargi</h2>
+                            <h2 class="text-lg font-bold">Postingan komunitas</h2>
                             <p class="text-xs text-ink-muted">Cerita dan foto pengunjung tentang {{ $place->name }}.</p>
                         </div>
                         @if ($kabarTotal > 0)
-                            <a href="{{ route('posts.index', ['tempat' => $place->slug]) }}" class="inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">Lihat {{ $kabarTotal }} ulasan</a>
+                            <a href="{{ route('posts.index', ['tempat' => $place->slug]) }}" class="inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">Lihat {{ $kabarTotal }} postingan</a>
                         @endif
                     </div>
                     @if ($kabar->isNotEmpty())
@@ -193,10 +193,10 @@
                             @endforeach
                         </div>
                     @else
-                        <p class="rounded-xl border border-dashed border-line/70 p-5 text-center text-sm text-ink-muted">Belum ada ulasan tentang tempat ini.</p>
+                        <p class="rounded-xl border border-dashed border-line/70 p-5 text-center text-sm text-ink-muted">Belum ada postingan tentang tempat ini.</p>
                     @endif
                     <a href="{{ route('posts.create', ['tempat' => $place->slug]) }}" class="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand/30 px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/60">
-                        <span aria-hidden="true">+</span> Bagikan ulasan tentang tempat ini
+                        <span aria-hidden="true">+</span> Buat postingan tentang tempat ini
                     </a>
                 </section>
 

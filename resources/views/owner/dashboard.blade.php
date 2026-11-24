@@ -22,7 +22,7 @@
             </div>
             <a href="{{ route('moderation.index') }}"
                 class="inline-flex min-h-11 items-center gap-2 rounded-2xl border px-4 text-sm font-semibold {{ $openCases > 0 ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-line/70 bg-white' }}">
-                Laporan review
+                Laporan Penilaian Tempat
                 <span class="rounded-full px-2 py-0.5 text-xs {{ $openCases > 0 ? 'bg-amber-500 text-white' : 'bg-surface-container text-ink-muted' }}">{{ $openCases }}</span>
             </a>
         </div>
@@ -69,6 +69,63 @@
                         </article>
                     @endforeach
                 </div>
+            </section>
+
+            {{-- Postingan Komunitas tentang tempat yang dikelola: pemilik dapat melaporkannya ke Admin (menunggu take down). --}}
+            <section aria-labelledby="judul-komunitas" x-data class="flex flex-col gap-3 rounded-2xl border border-line/40 bg-white p-4 sm:p-5">
+                <div class="flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                        <h2 id="judul-komunitas" class="text-lg font-bold">Postingan komunitas tentang tempat Anda</h2>
+                        <p class="text-xs text-ink-muted">Postingan yang tidak sesuai bisa dilaporkan ke Admin. Postingan tetap tayang sampai Admin menyetujui take down.</p>
+                    </div>
+                    @if ($selected)
+                        <a href="{{ route('posts.index', ['tempat' => $selected->slug]) }}" class="inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">Lihat semua</a>
+                    @endif
+                </div>
+                @if ($communityPosts->isEmpty())
+                    <p class="rounded-xl border border-dashed border-line/70 p-5 text-center text-sm text-ink-muted">Belum ada postingan komunitas tentang tempat Anda.</p>
+                @else
+                    <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        @foreach ($communityPosts as $communityPost)
+                            <li class="flex min-w-0 gap-3 rounded-xl bg-surface-low p-3">
+                                @if ($communityPost->photos->first())
+                                    <img src="{{ $communityPost->photos->first()->thumbUrl() }}" alt="" loading="lazy" class="size-16 shrink-0 rounded-lg object-cover">
+                                @endif
+                                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                                    <p class="line-clamp-2 text-sm leading-snug">{{ $communityPost->body }}</p>
+                                    <p class="truncate text-xs text-ink-muted">{{ $communityPost->user?->isAnonymized() ? 'Pengguna terhapus' : $communityPost->user?->name }} &middot; {{ $communityPost->place?->name }} &middot; {{ $communityPost->created_at->locale('id')->diffForHumans() }}</p>
+                                    <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                        <a href="{{ route('posts.show', $communityPost) }}" class="inline-flex min-h-8 items-center font-semibold text-brand hover:underline">Lihat</a>
+                                        @if (in_array($communityPost->id, $reportedPostIds, true))
+                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-brand-container">Sudah dilaporkan</span>
+                                        @else
+                                            <button type="button" class="inline-flex min-h-8 items-center font-semibold text-red-700 hover:underline"
+                                                @click="$dispatch('open-report', { url: @js(route('owner.posts.report', $communityPost)), label: 'postingan ini ke Admin', owner: true })">Laporkan ke Admin</button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($postReports->isNotEmpty())
+                    <div class="border-t border-line/30 pt-3">
+                        <h3 class="mb-2 text-sm font-bold">Laporan postingan Anda ke Admin</h3>
+                        <ul class="flex flex-col divide-y divide-line/30 text-sm">
+                            @foreach ($postReports as $postReport)
+                                @php([$reportLabel, $reportTone] = ['OPEN' => ['Menunggu persetujuan Admin', 'bg-amber-100 text-brand-container'], 'HIDDEN' => ['Disetujui · postingan diturunkan', 'bg-emerald-100 text-emerald-800'], 'DISMISSED' => ['Ditolak Admin · postingan tetap tayang', 'bg-surface-container text-ink-soft']][$postReport->status->value === 'OPEN' ? 'OPEN' : ($postReport->decision?->value ?? 'DISMISSED')])
+                                <li class="flex flex-col items-start gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                                    <div class="w-full min-w-0 sm:flex-1">
+                                        <p class="truncate">{{ $postReport->post ? \Illuminate\Support\Str::limit($postReport->post->body, 90) : 'Postingan sudah dihapus' }}</p>
+                                        <p class="text-xs text-ink-muted">{{ $postReport->post?->place?->name }} &middot; dilaporkan {{ $postReport->created_at->locale('id')->diffForHumans() }}@if ($postReport->resolved_at) &middot; diputus {{ $postReport->resolved_at->locale('id')->diffForHumans() }}@endif</p>
+                                    </div>
+                                    <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $reportTone }}">{{ $reportLabel }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             </section>
 
             <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -187,4 +244,5 @@
             </div>
         @endif
     </div>
+    @include('kabar.partials.report-modal')
 @endsection

@@ -63,10 +63,10 @@ class KabarWargiTest extends TestCase
             app(PostService::class)->comment($post, User::factory()->create(), $text);
         }
 
-        $this->get('/kabar')->assertOk()->assertSee('<h1', false)->assertSee('Ulasan')->assertSee('Mode tamu')->assertSee('Rina Penulis')
+        $this->get('/kabar')->assertOk()->assertSee('Postingan Komunitas')->assertSee('Mode tamu')->assertSee('Rina Penulis')
             ->assertSee('<span class="font-semibold text-brand">#KopiBandung</span>', false)
-            ->assertSee('Masuk untuk menyukai dan menanggapi ulasan ini.')->assertSee('Kopi Kabar')
-            ->assertDontSee('Tulis ulasan</a>', false);
+            ->assertSee('Masuk untuk menyukai dan menanggapi postingan ini.')->assertSee('Kopi Kabar')
+            ->assertDontSee('Tulis postingan</a>', false);
 
         $this->get(route('posts.show', $post))->assertOk()->assertSee('Komentar ketiga')->assertDontSee('Komentar pertama')
             ->assertSee('Masuk untuk membaca 2 komentar lainnya');
@@ -103,7 +103,7 @@ class KabarWargiTest extends TestCase
             ->assertSessionHas('error');
 
         $this->get('/kabar')->assertSee('Suasana sore yang teduh.');
-        $this->get(route('places.show', $this->cafe))->assertSee('Ulasan wargi')->assertSee('Suasana sore yang teduh.')->assertSee('Lihat 1 ulasan');
+        $this->get(route('places.show', $this->cafe))->assertSee('Postingan komunitas')->assertSee('Suasana sore yang teduh.')->assertSee('Lihat 1 postingan');
         $this->actingAs($user)->getJson(route('posts.places', ['q' => 'kopi kab']))->assertOk()
             ->assertJsonPath('places.0.slug', $this->cafe->slug)->assertJsonPath('places.0.category', 'cafe');
     }
@@ -282,6 +282,63 @@ class KabarWargiTest extends TestCase
         Queue::assertPushed(PurgeUserFilesJob::class, fn ($job) => in_array($path, $job->photoPaths, true));
     }
 
+    private function ownerOfCafe(): User
+    {
+        $owner = User::factory()->owner()->create(['name' => 'Pemilik Kopi Kabar']);
+        DB::table('place_ownerships')->insert(['place_id' => $this->cafe->id, 'user_id' => $owner->id, 'status' => 'VERIFIED', 'evidence_path' => 'e.pdf', 'reviewed_by' => $owner->id, 'reviewed_at' => now()]);
+
+        return $owner;
+    }
+
+    public function test_place_owner_reports_a_post_about_their_place_and_it_stays_live_until_admin_approves_take_down(): void
+    {
+        $owner = $this->ownerOfCafe();
+        $post = $this->makePost(User::factory()->create(), ['body' => 'Tempat ini katanya tutup selamanya', 'place' => $this->cafe->slug]);
+        $elsewhere = $this->makePost(User::factory()->create(), ['body' => 'Postingan tempat lain', 'place' => $this->place(['name' => 'Kedai Lain'])->slug]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($owner)->get('/kabar')->assertSee('Laporkan ke Admin')->assertSee(trim(json_encode(route('owner.posts.report', $post)), '"'), false)
+            ->assertDontSee(trim(json_encode(route('owner.posts.report', $elsewhere)), '"'), false);
+        $this->actingAs($owner)->get('/pemilik')->assertOk()->assertSee('Postingan komunitas tentang tempat Anda')->assertSee('Tempat ini katanya tutup selamanya');
+
+        $this->actingAs($owner)->postJson(route('owner.posts.report', $post), ['reason' => 'FAKE', 'note' => 'pendek'])->assertUnprocessable()->assertJsonValidationErrors('note');
+        $this->actingAs($owner)->postJson(route('owner.posts.report', $post), ['reason' => 'FAKE', 'note' => 'Informasi tidak benar, kami masih buka setiap hari.'])->assertCreated();
+        $this->actingAs($owner)->postJson(route('owner.posts.report', $post), ['reason' => 'FAKE', 'note' => 'Mengulang laporan yang sama.'])->assertUnprocessable();
+        $this->actingAs($owner)->postJson(route('owner.posts.report', $elsewhere), ['reason' => 'FAKE', 'note' => 'Bukan tempat saya sendiri.'])->assertUnprocessable();
+        $this->actingAs(User::factory()->create())->postJson(route('owner.posts.report', $post), ['reason' => 'FAKE', 'note' => 'Pengguna biasa mencoba.'])->assertForbidden();
+
+        $report = DB::table('post_reports')->where('reporter_id', $owner->id)->sole();
+        $this->assertTrue((bool) $report->from_owner);
+        $this->assertSame('OPEN', $report->status);
+        $this->assertTrue($post->fresh()->isPublished()); // tetap tayang sampai Admin memutus
+        $this->assertDatabaseHas('audit_logs', ['action' => 'post.owner_reported', 'actor_id' => $owner->id]);
+        $this->actingAs($owner)->get('/kabar')->assertSee('Sudah dilaporkan ke Admin');
+        $this->actingAs($owner)->get('/pemilik')->assertSee('Menunggu persetujuan Admin');
+
+        $this->actingAs($admin)->get(route('posts.moderation.index'))->assertSee('Laporan Pemilik Tempat')->assertSee('Setujui take down')->assertSee('(Pemilik Tempat)');
+        $this->actingAs($admin)->post(route('posts.moderation.resolve', $report->id), ['decision' => 'HIDDEN'])->assertRedirect();
+        $this->assertFalse($post->fresh()->isPublished());
+        $this->actingAs($owner)->get('/pemilik')->assertSee('Disetujui · postingan diturunkan');
+        $this->get('/kabar')->assertDontSee('Tempat ini katanya tutup selamanya');
+    }
+
+    public function test_owner_report_upgrades_an_earlier_user_report_and_a_rejected_one_stays_live(): void
+    {
+        $owner = $this->ownerOfCafe();
+        $post = $this->makePost(User::factory()->create(), ['body' => 'Ulasan yang ditolak laporannya', 'place' => $this->cafe->slug]);
+
+        $this->actingAs($owner)->postJson(route('posts.report', $post), ['reason' => 'SPAM'])->assertCreated();
+        $this->actingAs($owner)->postJson(route('owner.posts.report', $post), ['reason' => 'SARA', 'note' => 'Komentar kasar terhadap karyawan kami.'])->assertCreated();
+        $report = DB::table('post_reports')->where('reporter_id', $owner->id)->sole(); // satu baris, dinaikkan menjadi laporan pemilik
+        $this->assertTrue((bool) $report->from_owner);
+        $this->assertSame('SARA', $report->reason);
+
+        $this->actingAs(User::factory()->admin()->create())->post(route('posts.moderation.resolve', $report->id), ['decision' => 'DISMISSED'])->assertRedirect();
+        $this->assertTrue($post->fresh()->isPublished());
+        $this->actingAs($owner)->get('/pemilik')->assertSee('Ditolak Admin · postingan tetap tayang');
+        $this->actingAs($owner)->postJson(route('owner.posts.report', $post), ['reason' => 'SARA', 'note' => 'Mencoba melapor lagi setelah ditolak.'])->assertUnprocessable();
+    }
+
     public function test_trim_keeps_places_that_are_talked_about_in_kabar_or_saved_in_a_collection(): void
     {
         $talked = $this->place(['name' => 'Dibahas Wargi']);
@@ -308,11 +365,11 @@ class KabarWargiTest extends TestCase
         $this->assertStringNotContainsString('href="'.route('submissions.create').'"', substr($bottom, 0, strpos($bottom, '</nav>')));
 
         $header = substr($html, 0, strpos($html, '</header>'));
-        $this->assertStringContainsString('>Ulasan</a>', $header);
+        $this->assertStringContainsString('Postingan </span>Komunitas</a>', $header);
 
         $user = User::factory()->create();
-        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Ulasan saya')->assertSee('Usulkan tempat');
-        $this->actingAs(User::factory()->admin()->create())->get('/')->assertSee('Moderasi ulasan');
+        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Postingan saya')->assertSee('Usulkan tempat');
+        $this->actingAs(User::factory()->admin()->create())->get('/')->assertSee('Laporan Postingan Komunitas');
     }
 
     public function test_demo_seeder_installs_linked_posts_and_the_command_removes_them(): void
