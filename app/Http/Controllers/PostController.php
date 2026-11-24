@@ -115,7 +115,7 @@ class PostController extends Controller
             $request->photoTokens(),
         );
 
-        return redirect()->route('posts.show', $post)->with('status', 'Kabar Anda sudah tayang di linimasa. Terima kasih sudah berbagi!');
+        return redirect()->route('posts.show', $post)->with('status', 'Ulasan Anda sudah tayang di linimasa. Terima kasih sudah berbagi!');
     }
 
     public function destroy(Request $request, Post $post, PostService $posts): JsonResponse|RedirectResponse

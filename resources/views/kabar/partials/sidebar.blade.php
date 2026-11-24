@@ -3,9 +3,9 @@
 <section class="rounded-2xl border border-line/40 bg-white p-5 shadow-2xs">
     <h2 class="flex items-center gap-2 text-base font-bold">
         <svg class="size-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-        Tentang Kabar Wargi
+        Tentang Ulasan Wargi
     </h2>
-    <p class="mt-2 text-sm leading-relaxed text-ink-soft">Ruang berbagi cerita, foto, dan kabar terbaru seputar tempat main di Bandung langsung dari wargi yang datang ke sana.</p>
+    <p class="mt-2 text-sm leading-relaxed text-ink-soft">Ruang berbagi cerita, foto, dan ulasan terbaru seputar tempat main di Bandung langsung dari wargi yang datang ke sana.</p>
     <ul class="mt-3 flex flex-col gap-2 text-sm text-ink-soft">
         @foreach (['Foto asli milik sendiri, tanpa suntingan berlebihan', 'Informasi jujur, santun, dan bebas SARA', 'Tanpa promosi berbayar terselubung'] as $rule)
             <li class="flex items-start gap-2">
@@ -32,7 +32,7 @@
                             <span class="block truncate text-sm font-bold text-ink group-hover:text-brand">{{ $hot->name }}</span>
                             <span class="block truncate text-xs text-ink-muted">{{ $hot->category?->name }} &middot; {{ $hot->district?->name }}</span>
                             <span class="text-xs font-semibold text-open">
-                                @if ($hot->post_total > 0){{ $hot->post_total }} kabar bulan ini @elseif ($hot->averageRating() !== null)★ {{ number_format($hot->averageRating(), 1, ',', '.') }} &middot; {{ $hot->review_count }} review @else Populer @endif
+                                @if ($hot->post_total > 0){{ $hot->post_total }} ulasan bulan ini @elseif ($hot->averageRating() !== null)★ {{ number_format($hot->averageRating(), 1, ',', '.') }} &middot; {{ $hot->review_count }} review @else Populer @endif
                             </span>
                         </span>
                     </a>
@@ -49,7 +49,7 @@
     <div class="mt-4 flex flex-col gap-2">
         <a href="{{ route('submissions.create') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-strong">Usulkan tempat</a>
         @auth
-            <a href="{{ route('posts.create') }}" class="inline-flex min-h-10 items-center justify-center rounded-xl bg-white/80 px-4 text-sm font-semibold text-brand transition-colors hover:bg-white">Tulis kabar</a>
+            <a href="{{ route('posts.create') }}" class="inline-flex min-h-10 items-center justify-center rounded-xl bg-white/80 px-4 text-sm font-semibold text-brand transition-colors hover:bg-white">Tulis ulasan</a>
         @endauth
     </div>
 </section>

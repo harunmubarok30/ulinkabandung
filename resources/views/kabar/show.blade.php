@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kabar dari '.(($post->user === null || $post->user->isAnonymized()) ? 'Pengguna terhapus' : $post->user->name))
+@section('title', 'Ulasan dari '.(($post->user === null || $post->user->isAnonymized()) ? 'Pengguna terhapus' : $post->user->name))
 
 @section('content')
     @php
@@ -10,7 +10,7 @@
     @endphp
     <div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div class="flex min-w-0 flex-col gap-4">
-            <a href="{{ route('posts.index') }}" class="inline-flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-brand hover:underline">&larr; Kabar Wargi</a>
+            <a href="{{ route('posts.index') }}" class="inline-flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-brand hover:underline">&larr; Ulasan Wargi</a>
 
             @include('kabar.partials.post-card', ['post' => $post, 'detail' => true])
 
@@ -51,7 +51,7 @@
                             @if ($hiddenCommentCount > 0)
                                 Masuk untuk membaca {{ $hiddenCommentCount }} komentar lainnya dan ikut menanggapi.
                             @else
-                                Masuk untuk ikut menanggapi kabar ini.
+                                Masuk untuk ikut menanggapi ulasan ini.
                             @endif
                         </p>
                         <a href="{{ $loginUrl }}" class="inline-flex min-h-10 items-center rounded-full bg-ink px-5 text-sm font-bold text-white hover:bg-brand-strong">Masuk</a>
@@ -74,14 +74,14 @@
                         <x-place-meta :place="$place" />
                         <div class="mt-1 flex gap-2">
                             <a href="{{ route('places.show', $place) }}" class="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-strong">Lihat tempat</a>
-                            <a href="{{ route('posts.index', ['tempat' => $place->slug]) }}" class="inline-flex min-h-10 items-center justify-center rounded-xl border border-line/70 px-4 text-sm font-semibold hover:bg-surface-low">Kabar lain</a>
+                            <a href="{{ route('posts.index', ['tempat' => $place->slug]) }}" class="inline-flex min-h-10 items-center justify-center rounded-xl border border-line/70 px-4 text-sm font-semibold hover:bg-surface-low">Ulasan lain</a>
                         </div>
                     </div>
                 </section>
 
                 @if ($related->isNotEmpty())
                     <section class="rounded-2xl border border-line/40 bg-white p-4 shadow-2xs">
-                        <h2 class="mb-3 text-sm font-bold">Kabar lain tentang {{ $place->name }}</h2>
+                        <h2 class="mb-3 text-sm font-bold">Ulasan lain tentang {{ $place->name }}</h2>
                         <div class="grid grid-cols-2 gap-2">
                             @foreach ($related as $item)
                                 <a href="{{ route('posts.show', $item) }}" class="group relative block aspect-square overflow-hidden rounded-xl bg-surface-container">
@@ -90,7 +90,7 @@
                                     @else
                                         <span class="flex size-full items-center p-3 text-xs leading-snug text-ink-soft">{{ \Illuminate\Support\Str::limit($item->body, 90) }}</span>
                                     @endif
-                                    <span class="sr-only">Kabar dari {{ $item->user?->name }}</span>
+                                    <span class="sr-only">Ulasan dari {{ $item->user?->name }}</span>
                                 </a>
                             @endforeach
                         </div>
@@ -102,7 +102,7 @@
                 <h2 class="text-base font-bold">Punya cerita juga?</h2>
                 <p class="mt-1 text-sm text-ink-soft">Bagikan foto dan pengalamanmu tentang tempat main di Bandung.</p>
                 <a href="{{ $viewer ? route('posts.create', array_filter(['tempat' => $place?->slug])) : route('login', ['next' => '/kabar/tulis']) }}" class="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-strong">
-                    {{ $viewer ? 'Tulis kabar' : 'Masuk untuk menulis' }}
+                    {{ $viewer ? 'Tulis ulasan' : 'Masuk untuk menulis' }}
                 </a>
             </section>
         </aside>

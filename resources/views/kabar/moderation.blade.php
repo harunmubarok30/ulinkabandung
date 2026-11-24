@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Moderasi Kabar Wargi')
+@section('title', 'Moderasi Ulasan Wargi')
 
 @section('content')
     @php
@@ -8,7 +8,7 @@
     @endphp
     <div class="mx-auto flex max-w-5xl flex-col gap-6">
         <div>
-            <h1 class="text-2xl font-extrabold md:text-3xl">Moderasi Kabar Wargi</h1>
+            <h1 class="text-2xl font-extrabold md:text-3xl">Moderasi Ulasan Wargi</h1>
             <p class="mt-1 text-sm text-ink-soft">Laporan postingan dan komentar dari pengguna. Satu keputusan berlaku untuk semua laporan atas tulisan yang sama, dan setiap keputusan tercatat di audit log.</p>
         </div>
 

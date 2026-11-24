@@ -42,9 +42,9 @@ class StorePostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'body.required' => 'Tulis cerita atau kabar Anda lebih dulu.',
-            'body.min' => 'Cerita terlalu singkat. Tulis minimal 3 karakter.',
-            'body.max' => 'Cerita maksimal :max karakter.',
+            'body.required' => 'Tulis ulasan Anda lebih dulu.',
+            'body.min' => 'Ulasan terlalu singkat. Tulis minimal 3 karakter.',
+            'body.max' => 'Ulasan maksimal :max karakter.',
             'category.required_without' => 'Pilih kategori postingan, atau tautkan tempat.',
             'category.exists' => 'Kategori tidak dikenal.',
             'photo_tokens.max' => 'Maksimal :max foto per postingan.',

@@ -63,10 +63,10 @@ class KabarWargiTest extends TestCase
             app(PostService::class)->comment($post, User::factory()->create(), $text);
         }
 
-        $this->get('/kabar')->assertOk()->assertSee('Kabar Wargi')->assertSee('Mode tamu')->assertSee('Rina Penulis')
+        $this->get('/kabar')->assertOk()->assertSee('<h1', false)->assertSee('Ulasan')->assertSee('Mode tamu')->assertSee('Rina Penulis')
             ->assertSee('<span class="font-semibold text-brand">#KopiBandung</span>', false)
-            ->assertSee('Masuk untuk menyukai dan menanggapi kabar ini.')->assertSee('Kopi Kabar')
-            ->assertDontSee('Tulis kabar</a>', false);
+            ->assertSee('Masuk untuk menyukai dan menanggapi ulasan ini.')->assertSee('Kopi Kabar')
+            ->assertDontSee('Tulis ulasan</a>', false);
 
         $this->get(route('posts.show', $post))->assertOk()->assertSee('Komentar ketiga')->assertDontSee('Komentar pertama')
             ->assertSee('Masuk untuk membaca 2 komentar lainnya');
@@ -103,7 +103,7 @@ class KabarWargiTest extends TestCase
             ->assertSessionHas('error');
 
         $this->get('/kabar')->assertSee('Suasana sore yang teduh.');
-        $this->get(route('places.show', $this->cafe))->assertSee('Kabar wargi')->assertSee('Suasana sore yang teduh.')->assertSee('Lihat 1 kabar');
+        $this->get(route('places.show', $this->cafe))->assertSee('Ulasan wargi')->assertSee('Suasana sore yang teduh.')->assertSee('Lihat 1 ulasan');
         $this->actingAs($user)->getJson(route('posts.places', ['q' => 'kopi kab']))->assertOk()
             ->assertJsonPath('places.0.slug', $this->cafe->slug)->assertJsonPath('places.0.category', 'cafe');
     }
@@ -308,11 +308,11 @@ class KabarWargiTest extends TestCase
         $this->assertStringNotContainsString('href="'.route('submissions.create').'"', substr($bottom, 0, strpos($bottom, '</nav>')));
 
         $header = substr($html, 0, strpos($html, '</header>'));
-        $this->assertStringContainsString('>Kabar</a>', $header);
+        $this->assertStringContainsString('>Ulasan</a>', $header);
 
         $user = User::factory()->create();
-        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Kabar saya')->assertSee('Usulkan tempat');
-        $this->actingAs(User::factory()->admin()->create())->get('/')->assertSee('Moderasi kabar');
+        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Ulasan saya')->assertSee('Usulkan tempat');
+        $this->actingAs(User::factory()->admin()->create())->get('/')->assertSee('Moderasi ulasan');
     }
 
     public function test_demo_seeder_installs_linked_posts_and_the_command_removes_them(): void

@@ -32,7 +32,7 @@
         'commentUrl' => route('posts.comments.store', $post),
         'saveUrl' => $place ? route('favorites.toggle', $place) : null,
         'shareUrl' => $url,
-        'title' => 'Kabar dari '.$authorName.' di UlinKaBandung',
+        'title' => 'Ulasan dari '.$authorName.' di UlinKaBandung',
     ]))">
 
     {{-- Kepala kartu: penulis, waktu, kategori, dan menu --}}
@@ -66,22 +66,22 @@
         </div>
 
         <div class="relative -mr-2 -mt-1" x-data="{ menu: false }" @keydown.escape.window="menu = false" @click.outside="menu = false">
-            <button type="button" @click="menu = !menu" :aria-expanded="menu" aria-haspopup="menu" aria-label="Pilihan untuk kabar ini"
+            <button type="button" @click="menu = !menu" :aria-expanded="menu" aria-haspopup="menu" aria-label="Pilihan untuk ulasan ini"
                 class="flex size-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-low hover:text-ink">
                 <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
             </button>
             <div x-show="menu" x-cloak x-transition.origin.top.right role="menu"
                 class="absolute right-0 z-20 mt-1 w-52 overflow-hidden rounded-xl border border-line/60 bg-white py-1 text-sm shadow-lg">
                 @unless ($detail)
-                    <a href="{{ $url }}" role="menuitem" class="block px-4 py-2.5 hover:bg-surface-low">Buka kabar</a>
+                    <a href="{{ $url }}" role="menuitem" class="block px-4 py-2.5 hover:bg-surface-low">Buka ulasan</a>
                 @endunless
                 <button type="button" role="menuitem" @click="menu = false; share()" class="block w-full px-4 py-2.5 text-left hover:bg-surface-low">Bagikan / salin tautan</button>
                 @if ($place)
                     <a href="{{ route('places.show', $place) }}" role="menuitem" class="block px-4 py-2.5 hover:bg-surface-low">Lihat {{ \Illuminate\Support\Str::limit($place->name, 22) }}</a>
                 @endif
                 @if ($viewer && ! $mine && $post->isPublished())
-                    <button type="button" role="menuitem" @click="menu = false; $dispatch('open-report', { url: @js(route('posts.report', $post)), label: 'kabar ini' })"
-                        class="block w-full px-4 py-2.5 text-left text-red-700 hover:bg-red-50">Laporkan kabar</button>
+                    <button type="button" role="menuitem" @click="menu = false; $dispatch('open-report', { url: @js(route('posts.report', $post)), label: 'ulasan ini' })"
+                        class="block w-full px-4 py-2.5 text-left text-red-700 hover:bg-red-50">Laporkan ulasan</button>
                 @elseif (! $viewer)
                     <a href="{{ $loginUrl }}" role="menuitem" class="block px-4 py-2.5 text-ink-soft hover:bg-surface-low">Masuk untuk melaporkan</a>
                 @endif
@@ -93,9 +93,9 @@
                     </form>
                 @endif
                 @if ($canDelete)
-                    <form method="POST" action="{{ route('posts.destroy', $post) }}" onsubmit="return confirm('Hapus kabar ini beserta foto, suka, dan komentarnya? Tindakan ini tidak dapat dibatalkan.')">
+                    <form method="POST" action="{{ route('posts.destroy', $post) }}" onsubmit="return confirm('Hapus ulasan ini beserta foto, suka, dan komentarnya? Tindakan ini tidak dapat dibatalkan.')">
                         @csrf @method('DELETE')
-                        <button type="submit" role="menuitem" class="block w-full px-4 py-2.5 text-left text-red-700 hover:bg-red-50">Hapus kabar</button>
+                        <button type="submit" role="menuitem" class="block w-full px-4 py-2.5 text-left text-red-700 hover:bg-red-50">Hapus ulasan</button>
                     </form>
                 @endif
             </div>
@@ -120,10 +120,10 @@
     @if ($photos->isNotEmpty())
         <div class="relative mt-3 select-none bg-surface-container">
             <div x-ref="track" @scroll.passive="onScroll($el)" @click="tapPhoto()"
-                class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain no-scrollbar" aria-roledescription="carousel" aria-label="Foto kabar ({{ $photos->count() }})">
+                class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain no-scrollbar" aria-roledescription="carousel" aria-label="Foto ulasan ({{ $photos->count() }})">
                 @foreach ($photos as $photo)
                     <figure class="relative aspect-square w-full shrink-0 snap-center sm:aspect-[16/10]" aria-roledescription="slide" aria-label="Foto {{ $loop->iteration }} dari {{ $photos->count() }}">
-                        <img src="{{ $photo->url() }}" alt="Foto {{ $loop->iteration }} dari kabar {{ $authorName }}{{ $place ? ' di '.$place->name : '' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false" class="size-full object-cover">
+                        <img src="{{ $photo->url() }}" alt="Foto {{ $loop->iteration }} dari ulasan {{ $authorName }}{{ $place ? ' di '.$place->name : '' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false" class="size-full object-cover">
                     </figure>
                 @endforeach
             </div>
@@ -237,7 +237,7 @@
                 <div class="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line/80 bg-surface-low/70 px-3 py-2.5">
                     <p class="flex min-w-0 items-center gap-2 text-xs text-ink-soft">
                         <svg class="size-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                        <span>Masuk untuk menyukai dan menanggapi kabar ini.</span>
+                        <span>Masuk untuk menyukai dan menanggapi ulasan ini.</span>
                     </p>
                     <a href="{{ $loginUrl }}" class="inline-flex min-h-9 shrink-0 items-center rounded-full bg-ink px-4 text-xs font-bold text-white transition-colors hover:bg-brand-strong">Masuk</a>
                 </div>

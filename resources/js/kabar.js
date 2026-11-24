@@ -79,7 +79,7 @@ export function kabarPost(cfg) {
         },
 
         async toggleLike() {
-            if (!cfg.authed) { this.needLogin('Masuk dulu untuk menyukai kabar ini.'); return; }
+            if (!cfg.authed) { this.needLogin('Masuk dulu untuk menyukai ulasan ini.'); return; }
             if (this.liking) { return; }
             this.liking = true;
             const before = { liked: this.liked, likes: this.likes };
@@ -126,7 +126,7 @@ export function kabarPost(cfg) {
             try {
                 if (navigator.share) { await navigator.share(data); return; }
                 await navigator.clipboard.writeText(cfg.shareUrl);
-                toast('Tautan kabar disalin.');
+                toast('Tautan ulasan disalin.');
             } catch (e) {
                 if (e?.name !== 'AbortError') { toast('Tautan: ' + cfg.shareUrl, 'info'); }
             }
@@ -291,7 +291,7 @@ export function postComposer(cfg) {
         submit(event) {
             this.error = '';
             if (this.uploading) { this.error = 'Tunggu hingga semua foto selesai diunggah.'; }
-            else if (this.body.trim().length < 3) { this.error = 'Tulis cerita Anda minimal 3 karakter.'; }
+            else if (this.body.trim().length < 3) { this.error = 'Tulis ulasan Anda minimal 3 karakter.'; }
             else if (!this.place && !this.category) { this.error = 'Pilih kategori postingan, atau tautkan tempat.'; }
             if (this.error) {
                 event.preventDefault();
@@ -315,7 +315,7 @@ export function reportDialog() {
         sending: false,
 
         show(detail) {
-            Object.assign(this, { url: detail.url, commentId: detail.commentId ?? null, label: detail.label ?? 'kabar ini', reason: '', note: '', open: true });
+            Object.assign(this, { url: detail.url, commentId: detail.commentId ?? null, label: detail.label ?? 'ulasan ini', reason: '', note: '', open: true });
             this.$nextTick(() => this.$refs.dialog?.focus());
         },
 

@@ -21,8 +21,8 @@
             </a>
 
             <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
-                {{-- Di bawah 1024 px menu ini digantikan navigasi bawah (Beranda, Jelajah, Kabar, Tersimpan, Akun); Usulkan ada di menu akun. --}}
-                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', 'Kabar', 'posts.*'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
+                {{-- Di bawah 1024 px menu ini digantikan navigasi bawah (Beranda, Jelajah, Ulasan, Tersimpan, Akun); Usulkan ada di menu akun. --}}
+                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', 'Ulasan', 'posts.*'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
                     <a href="{{ route($navRoute) }}" @if (request()->routeIs($navActive)) aria-current="page" @endif
                         class="hidden rounded-full px-3.5 py-1.5 transition-colors lg:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
                 @endforeach
@@ -67,7 +67,7 @@
                         <div id="menu-akun" x-show="open" x-cloak x-transition
                             class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line/60 bg-white py-1 shadow-lg">
                             <a href="{{ route('submissions.create') }}" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand hover:bg-surface-low lg:hidden"><span aria-hidden="true">+</span> Usulkan tempat</a>
-                            <a href="{{ route('posts.index', ['saya' => 1]) }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Kabar saya</a>
+                            <a href="{{ route('posts.index', ['saya' => 1]) }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Ulasan saya</a>
                             <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Tersimpan &amp; koleksi</a>
                             <a href="{{ route('submissions.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Usulan saya
                                 @if ($unseenDecisions > 0)<span class="rounded-full bg-brand px-1.5 text-xs font-semibold text-white" aria-label="{{ $unseenDecisions }} keputusan usulan baru">{{ $unseenDecisions }}</span>@endif
@@ -84,8 +84,8 @@
                                 <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Moderasi review</a>
                                 <a href="{{ route('queue.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Antrean tempat</a>
                                 @php($openPostReports = \App\Models\PostReport::open()->count())
-                                <a href="{{ route('posts.moderation.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Moderasi kabar
-                                    @if ($openPostReports > 0)<span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $openPostReports }} laporan kabar terbuka">{{ $openPostReports }}</span>@endif
+                                <a href="{{ route('posts.moderation.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Moderasi ulasan
+                                    @if ($openPostReports > 0)<span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $openPostReports }} laporan ulasan terbuka">{{ $openPostReports }}</span>@endif
                                 </a>
                             @endif
                             @if (auth()->user()->isAdmin())

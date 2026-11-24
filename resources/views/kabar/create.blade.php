@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tulis kabar')
+@section('title', 'Tulis ulasan')
 
 @section('content')
     @php
@@ -33,7 +33,7 @@
                 <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('posts.index') }}" class="inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-sm font-semibold text-ink-soft hover:bg-surface-low hover:text-ink">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Batal
                 </a>
-                <h1 class="truncate text-lg font-extrabold md:text-2xl">Tulis kabar</h1>
+                <h1 class="truncate text-lg font-extrabold md:text-2xl">Tulis ulasan</h1>
             </div>
             <button type="submit" :disabled="submitting || uploading" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-strong disabled:opacity-60">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg>
@@ -48,7 +48,7 @@
                     <x-user-avatar :user="$viewer" size="size-12" :ring="$viewer->isAdmin()" />
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-bold">{{ $viewer->name }}</p>
-                        <p class="text-xs text-ink-muted">{{ $viewer->isAdmin() ? 'Tayang sebagai Warta Resmi' : 'Tayang di linimasa Kabar Wargi' }}</p>
+                        <p class="text-xs text-ink-muted">{{ $viewer->isAdmin() ? 'Tayang sebagai Warta Resmi' : 'Tayang di linimasa Ulasan Wargi' }}</p>
                     </div>
                     <span class="inline-flex items-center gap-1 rounded-full bg-surface-container px-3 py-1.5 text-xs font-semibold text-ink-soft">
                         <svg class="size-3.5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> Publik
@@ -117,12 +117,12 @@
                     <div class="flex items-center justify-between">
                         <label for="cerita" class="flex items-center gap-2 text-base font-bold">
                             <svg class="size-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/></svg>
-                            Cerita &amp; kabar
+                            Ulasan
                         </label>
                         <span class="text-xs font-semibold" :class="count > maxBody - 50 ? 'text-brand' : 'text-ink-muted'"><span x-text="count.toLocaleString('id-ID')">0</span> / {{ number_format(\App\Models\Post::MAX_BODY, 0, ',', '.') }}</span>
                     </div>
                     <textarea id="cerita" name="body" x-ref="body" x-model="body" rows="6" maxlength="{{ \App\Models\Post::MAX_BODY }}" required
-                        placeholder="Ceritakan suasananya, menu andalan, harga, atau kabar terbaru tempat ini…"
+                        placeholder="Ceritakan suasananya, menu andalan, harga, atau info terbaru tempat ini…"
                         class="w-full resize-y rounded-xl border border-line/60 bg-surface-low px-4 py-3 text-base leading-relaxed focus:border-brand-container focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-container/20 sm:text-[15px]"></textarea>
                     @error('body')<p class="text-xs text-red-700" role="alert">{{ $message }}</p>@enderror
                     <div>
@@ -175,7 +175,7 @@
                             Tempat belum ditemukan. <a href="{{ route('submissions.create') }}" class="font-semibold text-brand underline">Usulkan tempat baru</a>
                         </p>
                     </div>
-                    <p class="text-xs text-ink-muted">Kabar yang menautkan tempat juga tampil di halaman tempat itu.</p>
+                    <p class="text-xs text-ink-muted">Ulasan yang menautkan tempat juga tampil di halaman tempat itu.</p>
                 </section>
 
                 {{-- Kategori master --}}
@@ -198,7 +198,7 @@
 
                 <div class="flex items-start gap-3 rounded-2xl bg-brand-soft/70 p-4 text-sm">
                     <span class="text-xl" aria-hidden="true">🛡️</span>
-                    <p class="leading-relaxed text-ink-soft"><span class="font-bold text-ink">Pedoman komunitas:</span> bagikan informasi jujur dan foto milik sendiri, hindari SARA dan promosi terselubung. Kabar yang dilaporkan dapat disembunyikan Admin.</p>
+                    <p class="leading-relaxed text-ink-soft"><span class="font-bold text-ink">Pedoman komunitas:</span> bagikan informasi jujur dan foto milik sendiri, hindari SARA dan promosi terselubung. Ulasan yang dilaporkan dapat disembunyikan Admin.</p>
                 </div>
 
                 <button type="submit" :disabled="submitting || uploading" class="hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-strong disabled:opacity-60 lg:inline-flex">
@@ -212,7 +212,7 @@
             <button type="submit" :disabled="submitting || uploading" class="flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-strong disabled:opacity-60">
                 <span x-text="submitting ? 'Menerbitkan…' : 'Terbitkan ke linimasa'">Terbitkan ke linimasa</span>
             </button>
-            <p class="mt-2 text-center text-xs text-ink-muted">Kabar langsung tayang dan bisa diapresiasi wargi lain.</p>
+            <p class="mt-2 text-center text-xs text-ink-muted">Ulasan langsung tayang dan bisa diapresiasi wargi lain.</p>
         </div>
     </form>
 @endsection
