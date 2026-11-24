@@ -22,10 +22,20 @@
 
             <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
                 {{-- Di bawah 1024 px menu ini digantikan navigasi bawah (Beranda, Jelajah, Ulasan, Tersimpan, Akun); Usulkan ada di menu akun. --}}
-                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', 'Ulasan', 'posts.*'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
+                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', 'Ulasan', ['posts.index', 'posts.show', 'posts.create']], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
                     <a href="{{ route($navRoute) }}" @if (request()->routeIs($navActive)) aria-current="page" @endif
                         class="hidden rounded-full px-3.5 py-1.5 transition-colors lg:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
                 @endforeach
+
+                {{-- Khusus ADMIN: pintasan ke panel admin (dashboard, data master, pengguna, moderasi, audit log). --}}
+                @if (auth()->user()?->isAdmin())
+                    @php($adminActive = request()->routeIs('admin.*', 'moderation.*', 'queue.*', 'posts.moderation.*'))
+                    <a href="{{ route('admin.dashboard') }}" @if ($adminActive) aria-current="page" @endif
+                        class="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ $adminActive ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg>
+                        Panel admin
+                    </a>
+                @endif
 
                 {{-- Khusus Pemilik Tempat. Di bawah 1280 px tautan ini ada di menu akun agar navbar tidak meluap. --}}
                 @if (auth()->user()?->isPlaceOwner())

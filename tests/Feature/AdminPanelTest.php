@@ -40,6 +40,27 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin())->get('/')->assertSee('Moderasi review')->assertSee('Panel admin');
     }
 
+    public function test_admin_has_a_panel_admin_link_in_the_navbar_that_lights_up_on_admin_and_moderation_pages(): void
+    {
+        $nav = function (string $html): string {
+            $start = strpos($html, '<nav');
+
+            return substr($html, $start, strpos($html, 'id="menu-akun"') - $start);
+        };
+        $link = 'href="'.route('admin.dashboard').'" ';
+        $admin = $this->admin();
+
+        $this->assertStringContainsString($link, $nav($this->actingAs($admin)->get('/')->getContent()));
+        $this->assertStringNotContainsString($link, $nav($this->actingAs(User::factory()->owner()->create())->get('/')->getContent()));
+        $this->assertStringNotContainsString($link, $nav($this->actingAs(User::factory()->create())->get('/')->getContent()));
+
+        foreach (['/admin', '/moderasi', '/moderasi/tempat', '/moderasi/kabar'] as $url) {
+            $html = $nav($this->actingAs($admin)->get($url)->assertOk()->getContent());
+            $this->assertSame(1, substr_count($html, 'aria-current="page"'), $url);
+            $this->assertMatchesRegularExpression('#'.preg_quote($link, '#').'\s*aria-current="page"#', $html, $url);
+        }
+    }
+
     public function test_category_crud_with_audit_and_in_use_guard(): void
     {
         $admin = $this->admin();

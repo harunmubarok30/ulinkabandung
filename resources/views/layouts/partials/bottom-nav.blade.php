@@ -16,7 +16,7 @@
             // Ulasan (Kabar Wargi) di tengah (desain Stitch). Usulkan tempat pindah ke menu akun, Beranda, dan kolom samping Kabar.
             'label' => 'Ulasan',
             'href' => route('posts.index'),
-            'active' => request()->routeIs('posts.*'),
+            'active' => request()->routeIs('posts.index', 'posts.show', 'posts.create'),
             'icon' => '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/>',
         ],
         [
