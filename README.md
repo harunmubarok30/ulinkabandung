@@ -20,7 +20,9 @@ Sampul kartu tempat memakai ilustrasi generik per kategori di `public/images/sti
 
 **Pemberitahuan usulan**: keputusan Admin atas usulan setelah `users.submissions_seen_at` tampil sebagai titik di tombol akun dan menu Akun (navigasi bawah), angka di menu "Usulan saya", serta label "Baru"; membuka "Usulan saya" menandainya sudah dibaca.
 
-**Kebijakan Privasi** (`/privasi`) dan **Syarat Penggunaan** (`/syarat`) ditautkan di footer dan formulir daftar. Navigasi bawah HP berisi 5 menu (Beranda, Jelajah, Usulkan, Tersimpan, Akun); Terdekat ada di Jelajah, Beranda, dan pintasan Akun. Nomor halaman memakai `resources/views/vendor/pagination/tailwind.blade.php`.
+**Kebijakan Privasi** (`/privasi`) dan **Syarat Penggunaan** (`/syarat`) ditautkan di footer dan formulir daftar. Navigasi bawah HP berisi 5 menu (Beranda, Jelajah, Kabar, Tersimpan, Akun); Usulkan tempat ada di menu akun, pintasan Akun, Beranda, dan kolom samping Kabar; Terdekat ada di Jelajah, Beranda, dan pintasan Akun. Navbar desktop (≥ 1024 px): Beranda, Jelajah, Kabar, Usulkan tempat; tautan Pemilik Tempat tampil di navbar mulai 1280 px (di bawahnya lewat menu akun). Nomor halaman memakai `resources/views/vendor/pagination/tailwind.blade.php`.
+
+**Kabar Wargi** (`/kabar`; tabel `posts`, `post_photos`, `post_likes`, `post_comments`, `post_reports`, rincian di `ERD.md` bagian 4): linimasa cerita dan foto pengunjung. Pengguna terdaftar menulis kabar (`/kabar/tulis`) dengan 0–5 foto (diunggah satu per satu lewat `POST /foto`, diperkecil di perangkat bila besar, lalu diproses `PhotoService`), cerita ≤ 1.000 karakter dengan tagar, kategori master wajib (Cafe, Kuliner, Wisata, Tempat Nongkrong), dan tautan tempat opsional (kategori lalu mengikuti tempat). Kabar langsung tayang; kartu bisa disukai (termasuk ketuk dua kali pada foto), dikomentari langsung dari linimasa, dibagikan, dan tempatnya disimpan ke Tersimpan. **Tamu hanya membaca**: suka, komentar, laporan, dan menulis terkunci dengan ajakan masuk; di halaman detail tamu hanya melihat 1 komentar terbaru. Filter topik (`?kategori=`), tempat (`?tempat=`), dan "Kabar saya" (`?saya=1`, termasuk yang disembunyikan); muat lanjutan otomatis (cursor). Halaman tempat menampilkan 3 kabar terbaru tentangnya. Postingan Admin bertanda "Warta Resmi". Laporan (sekali per pengguna per tulisan) diputus Admin di `/moderasi/kabar`: sembunyikan atau abaikan, sekali untuk semua laporan atas tulisan yang sama, bisa ditayangkan kembali, dan tercatat di audit log. Data demo: `php artisan db:seed --class=KabarDemoSeeder`, hapus dengan `php artisan kabar:hapus-demo`.
 
 **Jelajah peta** (`/jelajah`): peta penuh dengan pencarian, penyaring kategori, dan kartu tempat terpilih. Hasil pencarian (`/cari`) memakai ubin kategori, kartu hasil, dan peta samping.
 
@@ -158,7 +160,7 @@ Pin tempat dinilai dari tabel `districts` (poligon batas), dalam tiga tingkat:
 - Pemetaan kategori impor OSM: `amenity=cafe` → Cafe; restoran, fast food, food court → Kuliner; atraksi, museum, viewpoint, kebun binatang, taman hiburan, galeri → Wisata; **taman (`leisure=park`) → Tempat Nongkrong**. Taman yang sudah terlanjur diimpor sebagai Wisata (259 tempat) dipindahkan ke Tempat Nongkrong; daftar id-nya disimpan untuk pengembalian bila perlu.
 - `places:import-osm` hanya mengimpor tempat di kecamatan Kota Bandung (kode BPS berawalan `3273`, diatur `osm_import_bps_prefix` di `config/ulinkabandung.php`). Cimahi, Kabupaten Bandung, dan zona sekitar hanya terisi lewat usulan pengguna.
 - Impor OSM melewati elemen yang namanya sama dengan tempat lain dalam 30 m (`osm_duplicate_radius_m`; OSM sering memetakan satu tempat sebagai titik dan bangunan) serta elemen yang pernah digabung lewat `places:merge` (`places.osm_aliases`), jadi tempat ganda yang sudah dibersihkan tidak muncul lagi.
-- `places:trim` memangkas jumlah tempat per kategori. Tempat dengan data pengguna (review, favorit, pemilik, usulan, laporan, harga, menu) atau bukan dari OSM selalu dipertahankan; sisanya diurutkan dari yang punya jam buka dan alamat, lalu bergiliran per kecamatan agar sebaran peta tetap merata. Titik OSM yang dihapus (lewat `places:trim` atau hapus tempat di panel Admin) dicatat di `osm_exclusions` dan dilewati impor ulang; hapus barisnya untuk mengizinkan titik itu masuk lagi. Pemangkasan 22 Nov 2026: 2.073 → 470 tempat (Cafe 200, Kuliner 100, Tempat Nongkrong 100, Wisata 70).
+- `places:trim` memangkas jumlah tempat per kategori. Tempat dengan data pengguna (review, favorit, koleksi, kabar, pemilik, usulan, laporan, harga, menu, foto resmi) atau bukan dari OSM selalu dipertahankan; sisanya diurutkan dari yang punya jam buka dan alamat, lalu bergiliran per kecamatan agar sebaran peta tetap merata. Titik OSM yang dihapus (lewat `places:trim` atau hapus tempat di panel Admin) dicatat di `osm_exclusions` dan dilewati impor ulang; hapus barisnya untuk mengizinkan titik itu masuk lagi. Pemangkasan 22 Nov 2026: 2.073 → 470 tempat (Cafe 200, Kuliner 100, Tempat Nongkrong 100, Wisata 70).
 
 ## Pengujian
 
@@ -183,11 +185,11 @@ php artisan test
 ```
 app/Http/Controllers   controller tipis: menerjemahkan HTTP
 app/Http/Requests      validasi (FormRequest) dan DTO tervalidasi
-app/Policies           otorisasi (ReviewPolicy, PlacePolicy, PlaceSubmissionPolicy, UserPolicy)
-app/Services           logika bisnis + transaksi (Review, Moderation, PlaceInfo, PlaceSubmission, PlaceReport, PlaceAdmin, Account, UserRole, UserAdmin, MasterDataAdmin, PhotoService, OsmImport)
-app/Console/Commands   places:import-osm, places:merge, places:trim, user:role, user:verify, photos:purge-staged
+app/Policies           otorisasi (ReviewPolicy, PlacePolicy, PlaceSubmissionPolicy, UserPolicy, PostPolicy, PostCommentPolicy)
+app/Services           logika bisnis + transaksi (Review, Moderation, PlaceInfo, PlaceSubmission, PlaceReport, PlaceAdmin, Account, UserRole, UserAdmin, MasterDataAdmin, PhotoService, OsmImport, Post untuk Kabar Wargi)
+app/Console/Commands   places:import-osm, places:merge, places:trim, user:role, user:verify, photos:purge-staged, audit:prune (+ kabar:hapus-demo di routes/console.php)
 database/migrations    15 migrasi (13 dibangkitkan dari 01_schema.sql oleh gen_migrations.ps1 di proyek dokumen; 2026_11_04 menambah login kata sandi, 2026_11_05 verifikasi email)
-resources/js           map.js (Leaflet), place.js (halaman tempat & review), editor.js (editor & usulan)
+resources/js           map.js (Leaflet), place.js (halaman tempat & review), editor.js (editor & usulan), kabar.js (Kabar Wargi & toast), preferences.js, drag-scroll.js
 config/ulinkabandung.php  angka-angka rancangan (ambang laporan 3, SLA 24 jam, radius 100 m / 5 km, dst.)
 ```
 

@@ -26,6 +26,10 @@ use App\Http\Controllers\PlaceQueueController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PlaceSearchController;
 use App\Http\Controllers\PlaceSubmissionController;
+use App\Http\Controllers\PostCommentController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\PostModerationController;
+use App\Http\Controllers\PostReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewReportController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +58,10 @@ Route::get('/peta/tempat/{place:slug}', [PlaceMapController::class, 'summary'])-
 // FC-3 · detail tempat
 Route::get('/tempat/{place:slug}', [PlaceController::class, 'show'])->name('places.show');
 Route::get('/tempat/{place:slug}/review', [PlaceController::class, 'reviews'])->name('places.reviews');
+
+// Kabar Wargi · linimasa dan detail postingan terbuka untuk tamu (baca saja); aksi lain wajib masuk.
+Route::get('/kabar', [PostController::class, 'index'])->name('posts.index');
+Route::get('/kabar/{post:public_id}', [PostController::class, 'show'])->whereUuid('post')->name('posts.show');
 
 // Berkas foto (disk bisa lokal atau S3; tanpa symlink storage:link)
 Route::get('/media/{path}', [MediaController::class, 'show'])->where('path', '.*')->name('media');
@@ -89,6 +97,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/koleksi/{collection}/tempat/{place:slug}', [CollectionController::class, 'addPlace'])->withoutScopedBindings()->name('collections.places.add');
     Route::delete('/koleksi/{collection}/tempat/{place:slug}', [CollectionController::class, 'removePlace'])->withoutScopedBindings()->name('collections.places.remove');
     Route::post('/tempat/{place:slug}/laporan-info', [PlaceReportController::class, 'store'])->middleware('throttle:10,60,place-reports.store')->name('place-reports.store');
+
+    // Kabar Wargi · tulis, hapus, suka, komentar, dan laporan
+    Route::get('/kabar/tulis', [PostController::class, 'create'])->name('posts.create');
+    Route::get('/kabar/cari-tempat', [PostController::class, 'places'])->middleware('throttle:60,1,posts.places')->name('posts.places');
+    Route::post('/kabar', [PostController::class, 'store'])->middleware('throttle:10,60,posts.store')->name('posts.store');
+    Route::delete('/kabar/{post:public_id}', [PostController::class, 'destroy'])->whereUuid('post')->name('posts.destroy');
+    Route::post('/kabar/{post:public_id}/suka', [PostController::class, 'like'])->whereUuid('post')->middleware('throttle:120,1,posts.like')->name('posts.like');
+    Route::post('/kabar/{post:public_id}/komentar', [PostCommentController::class, 'store'])->whereUuid('post')->middleware('throttle:20,1,posts.comments')->name('posts.comments.store');
+    Route::delete('/kabar/komentar/{comment}', [PostCommentController::class, 'destroy'])->whereNumber('comment')->name('posts.comments.destroy');
+    Route::post('/kabar/{post:public_id}/laporan', [PostReportController::class, 'store'])->whereUuid('post')->middleware('throttle:10,60,posts.report')->name('posts.report');
 
     // FC-9 · usulan tempat baru
     Route::get('/usulkan', [PlaceSubmissionController::class, 'create'])->name('submissions.create');
@@ -129,6 +147,14 @@ Route::middleware('auth')->group(function () {
         Route::put('/laporan-info/{report}/perbaiki', [PlaceQueueController::class, 'fixReport'])->name('queue.reports.fix.update');
         Route::post('/klaim/{ownership}/keputusan', [PlaceQueueController::class, 'verifyClaim'])->name('queue.claims.verify');
         Route::get('/bukti/{kind}/{id}', [PlaceQueueController::class, 'evidence'])->name('queue.evidence');
+
+        // Kabar Wargi · laporan postingan/komentar diputus Admin; tulisan tersembunyi bisa ditayangkan kembali.
+        Route::get('/kabar', [PostModerationController::class, 'index'])->name('posts.moderation.index');
+        Route::post('/kabar/laporan/{report}/keputusan', [PostModerationController::class, 'resolve'])->whereNumber('report')->name('posts.moderation.resolve');
+        Route::post('/kabar/{post:public_id}/sembunyikan', [PostModerationController::class, 'hide'])->whereUuid('post')->name('posts.moderation.hide');
+        Route::post('/kabar/{post:public_id}/tayangkan', [PostModerationController::class, 'restore'])->whereUuid('post')->name('posts.moderation.restore');
+        Route::post('/kabar/komentar/{comment}/sembunyikan', [PostModerationController::class, 'hideComment'])->whereNumber('comment')->name('posts.moderation.comments.hide');
+        Route::post('/kabar/komentar/{comment}/tayangkan', [PostModerationController::class, 'restoreComment'])->whereNumber('comment')->name('posts.moderation.comments.restore');
     });
 
     // FC-12A · FC-12B · admin. /admin/tempat/baru didaftarkan sebelum /admin/tempat/{slug}.

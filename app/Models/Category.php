@@ -26,4 +26,9 @@ class Category extends Model
     {
         return $this->hasMany(Place::class);
     }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
 }

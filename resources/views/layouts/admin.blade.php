@@ -14,6 +14,7 @@
             'Moderasi' => [
                 ['moderation.index', 'Moderasi review', 'moderation.*'],
                 ['queue.index', 'Antrean tempat', 'queue.*'],
+                ['posts.moderation.index', 'Moderasi kabar', 'posts.moderation.*'],
             ],
             'Sistem' => [['admin.audit.index', 'Audit log', 'admin.audit.*']],
         ];

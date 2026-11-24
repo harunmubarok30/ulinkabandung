@@ -151,4 +151,31 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(ModerationCase::class, 'moderator_id');
     }
+
+    public function collections(): HasMany
+    {
+        return $this->hasMany(Collection::class);
+    }
+
+    /** Postingan Kabar Wargi milik pengguna ini. */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function postComments(): HasMany
+    {
+        return $this->hasMany(PostComment::class);
+    }
+
+    /** Postingan yang disukai (tabel asosiatif post_likes). */
+    public function likedPosts(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class, 'post_likes')->withPivot('created_at');
+    }
+
+    public function postReports(): HasMany
+    {
+        return $this->hasMany(PostReport::class, 'reporter_id');
+    }
 }

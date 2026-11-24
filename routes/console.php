@@ -1,7 +1,15 @@
 <?php
 
 use App\Jobs\CheckModerationSlaJob;
+use Database\Seeders\KabarDemoSeeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+
+// Kabar Wargi: hapus akun demo (kabar-demo-*@example.test) beserta postingan, foto, suka, dan komentarnya.
+Artisan::command('kabar:hapus-demo', function (): void {
+    $removed = KabarDemoSeeder::remove();
+    $this->info($removed > 0 ? "{$removed} akun demo Kabar Wargi beserta isinya sudah dihapus." : 'Tidak ada data demo Kabar Wargi.');
+})->purpose('Menghapus data demo Kabar Wargi (akun demo dan postingannya)');
 
 // FC-7B · tandai kasus moderasi yang melewati tenggat 24 jam.
 Schedule::job(new CheckModerationSlaJob)->everyFifteenMinutes();

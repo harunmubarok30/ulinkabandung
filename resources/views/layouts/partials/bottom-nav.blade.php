@@ -13,19 +13,20 @@
             'icon' => '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
         ],
         [
-            'label' => 'Usulkan',
-            'href' => route('submissions.create'),
-            'active' => request()->routeIs('submissions.*'),
-            'icon' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+            // Kabar Wargi di tengah (desain Stitch). Usulkan tempat pindah ke menu akun, Beranda, dan kolom samping Kabar.
+            'label' => 'Kabar',
+            'href' => route('posts.index'),
+            'active' => request()->routeIs('posts.*'),
+            'icon' => '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/>',
         ],
         [
             'label' => 'Tersimpan',
             'href' => route('favorites.index'),
-            'active' => request()->routeIs('favorites.*'),
+            'active' => request()->routeIs('favorites.*', 'collections.*'),
             'icon' => '<path d="M12 20.5s-8-5-8-10.5A4.5 4.5 0 0 1 12 7.2 4.5 4.5 0 0 1 20 10c0 5.5-8 10.5-8 10.5Z"/>',
         ],
         auth()->check()
-            ? ['label' => 'Akun', 'href' => route('account.show'), 'active' => request()->routeIs('account.*', 'submissions.index'), 'badge' => $unseenDecisions ?? 0,
+            ? ['label' => 'Akun', 'href' => route('account.show'), 'active' => request()->routeIs('account.*', 'submissions.*'), 'badge' => $unseenDecisions ?? 0,
                 'icon' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
             : ['label' => 'Masuk', 'href' => route('login'), 'active' => request()->routeIs('login', 'register'),
                 'icon' => '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="m10 16 4-4-4-4M14 12H4"/>'],

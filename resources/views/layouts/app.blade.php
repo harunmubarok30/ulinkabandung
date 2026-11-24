@@ -21,19 +21,20 @@
             </a>
 
             <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
-                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
+                {{-- Di bawah 1024 px menu ini digantikan navigasi bawah (Beranda, Jelajah, Kabar, Tersimpan, Akun); Usulkan ada di menu akun. --}}
+                @foreach ([['home', 'Beranda', 'home'], ['explore', 'Jelajah', 'explore'], ['posts.index', 'Kabar', 'posts.*'], ['submissions.create', 'Usulkan tempat', 'submissions.create']] as [$navRoute, $navLabel, $navActive])
                     <a href="{{ route($navRoute) }}" @if (request()->routeIs($navActive)) aria-current="page" @endif
-                        class="hidden rounded-full px-3.5 py-1.5 transition-colors sm:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
+                        class="hidden rounded-full px-3.5 py-1.5 transition-colors lg:inline {{ request()->routeIs($navActive) ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">{{ $navLabel }}</a>
                 @endforeach
 
-                {{-- Khusus Pemilik Tempat. Di bawah 1024 px tautan ini ada di menu akun agar navbar tidak meluap. --}}
+                {{-- Khusus Pemilik Tempat. Di bawah 1280 px tautan ini ada di menu akun agar navbar tidak meluap. --}}
                 @if (auth()->user()?->isPlaceOwner())
                     {{-- Bentuk @php(...) satu baris: file ini sudah memakainya, dan Blade tidak bisa mencampurnya dengan blok @php. --}}
                     @php($ownerOpenReports = \App\Models\ModerationCase::where('status', \App\Enums\CaseStatus::OPEN->value)->whereNull('owner_reporter_id')->whereHas('review.place.ownerships', fn ($q) => $q->where('user_id', auth()->id())->where('status', \App\Enums\OwnershipStatus::VERIFIED->value))->count())
                     <a href="{{ route('owner.dashboard') }}" @if (request()->routeIs('owner.dashboard')) aria-current="page" @endif
-                        class="hidden rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ request()->routeIs('owner.dashboard') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">Tempat saya</a>
+                        class="hidden rounded-full px-3.5 py-1.5 transition-colors xl:inline-flex {{ request()->routeIs('owner.dashboard') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">Tempat saya</a>
                     <a href="{{ route('moderation.index') }}" @if (request()->routeIs('moderation.*')) aria-current="page" @endif
-                        class="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors lg:inline-flex {{ request()->routeIs('moderation.*') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
+                        class="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors xl:inline-flex {{ request()->routeIs('moderation.*') ? 'border border-amber-200/60 bg-amber-100/70 font-semibold text-brand' : 'text-ink-soft hover:bg-white/60 hover:text-ink' }}">
                         Laporan review
                         @if ($ownerOpenReports > 0)
                             <span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $ownerOpenReports }} laporan terbuka">{{ $ownerOpenReports }}</span>
@@ -65,9 +66,8 @@
                         </button>
                         <div id="menu-akun" x-show="open" x-cloak x-transition
                             class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line/60 bg-white py-1 shadow-lg">
-                            <a href="{{ route('home') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Beranda</a>
-                            <a href="{{ route('explore') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Jelajah</a>
-                            <a href="{{ route('submissions.create') }}" class="block px-4 py-2 text-sm hover:bg-surface-low sm:hidden">Usulkan tempat</a>
+                            <a href="{{ route('submissions.create') }}" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand hover:bg-surface-low lg:hidden"><span aria-hidden="true">+</span> Usulkan tempat</a>
+                            <a href="{{ route('posts.index', ['saya' => 1]) }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Kabar saya</a>
                             <a href="{{ route('favorites.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Tersimpan &amp; koleksi</a>
                             <a href="{{ route('submissions.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Usulan saya
                                 @if ($unseenDecisions > 0)<span class="rounded-full bg-brand px-1.5 text-xs font-semibold text-white" aria-label="{{ $unseenDecisions }} keputusan usulan baru">{{ $unseenDecisions }}</span>@endif
@@ -75,14 +75,18 @@
                             <a href="{{ route('account.show') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Akun</a>
                             <a href="{{ route('help') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Bantuan &amp; FAQ</a>
                             @if (auth()->user()->isPlaceOwner())
-                                <div class="my-1 border-t border-stone-100 lg:hidden"></div>
-                                <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low lg:hidden">Tempat saya</a>
-                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low lg:hidden">Laporan review</a>
+                                <div class="my-1 border-t border-stone-100 xl:hidden"></div>
+                                <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low xl:hidden">Tempat saya</a>
+                                <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low xl:hidden">Laporan review</a>
                             @endif
                             @if (auth()->user()->isAdmin())
                                 <div class="my-1 border-t border-stone-100"></div>
                                 <a href="{{ route('moderation.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Moderasi review</a>
                                 <a href="{{ route('queue.index') }}" class="block px-4 py-2 text-sm hover:bg-surface-low">Antrean tempat</a>
+                                @php($openPostReports = \App\Models\PostReport::open()->count())
+                                <a href="{{ route('posts.moderation.index') }}" class="flex items-center justify-between px-4 py-2 text-sm hover:bg-surface-low">Moderasi kabar
+                                    @if ($openPostReports > 0)<span class="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" aria-label="{{ $openPostReports }} laporan kabar terbuka">{{ $openPostReports }}</span>@endif
+                                </a>
                             @endif
                             @if (auth()->user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm font-semibold hover:bg-surface-low">Panel admin</a>
@@ -147,6 +151,16 @@
     </footer>
 
     @include('layouts.partials.page-loader')
+
+    {{-- Notifikasi singkat (toast) untuk aksi tanpa pindah halaman, mis. suka, simpan, laporan (resources/js/kabar.js). --}}
+    <div x-data="toaster()" @toast.window="push($event.detail)" aria-live="polite"
+        class="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[1200] flex flex-col items-center gap-2 px-4 lg:bottom-6">
+        <template x-for="item in items" :key="item.id">
+            <p x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-y-2 opacity-0" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
+                class="pointer-events-auto max-w-sm rounded-xl px-4 py-2.5 text-sm font-semibold shadow-lg"
+                :class="item.tone === 'error' ? 'bg-red-700 text-white' : (item.tone === 'info' ? 'bg-ink text-white' : 'bg-open text-white')" x-text="item.message"></p>
+        </template>
+    </div>
 
     @if ($showBottomNav)
         @include('layouts.partials.bottom-nav')

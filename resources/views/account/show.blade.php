@@ -14,9 +14,9 @@
             </a>
         @endif
 
-        <nav class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4" aria-label="Pintasan akun">
-            @foreach ([['submissions.index', 'Usulan saya'], ['favorites.index', 'Tersimpan'], ['nearby', 'Terdekat'], ['help', 'Bantuan']] as [$shortcutRoute, $shortcutLabel])
-                <a href="{{ route($shortcutRoute) }}" class="flex min-h-11 items-center justify-center rounded-xl border border-line/40 bg-white px-3 font-semibold hover:border-brand-container/60 hover:text-brand">{{ $shortcutLabel }}</a>
+        <nav class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:grid-cols-6" aria-label="Pintasan akun">
+            @foreach ([['submissions.create', 'Usulkan tempat', []], ['submissions.index', 'Usulan saya', []], ['posts.index', 'Kabar saya', ['saya' => 1]], ['favorites.index', 'Tersimpan', []], ['nearby', 'Terdekat', []], ['help', 'Bantuan', []]] as [$shortcutRoute, $shortcutLabel, $shortcutQuery])
+                <a href="{{ route($shortcutRoute, $shortcutQuery) }}" class="flex min-h-11 items-center justify-center rounded-xl border border-line/40 bg-white px-3 font-semibold hover:border-brand-container/60 hover:text-brand">{{ $shortcutLabel }}</a>
             @endforeach
         </nav>
 

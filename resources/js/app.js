@@ -5,6 +5,7 @@ import { placeEditor, submissionForm } from './editor';
 import { initDragScroll } from './drag-scroll';
 import { initLoader } from './loader';
 import { preferencePopup } from './preferences';
+import { kabarFeed, kabarPost, postComposer, reportDialog, toaster } from './kabar';
 import { nearMe } from './nearby';
 import { initPasswordToggles } from './password-toggle';
 
@@ -15,6 +16,11 @@ Alpine.data('placeEditor', placeEditor);
 Alpine.data('submissionForm', submissionForm);
 Alpine.data('nearMe', nearMe);
 Alpine.data('preferencePopup', preferencePopup);
+Alpine.data('kabarPost', kabarPost);
+Alpine.data('kabarFeed', kabarFeed);
+Alpine.data('postComposer', postComposer);
+Alpine.data('reportDialog', reportDialog);
+Alpine.data('toaster', toaster);
 Alpine.start();
 initLoader();
 

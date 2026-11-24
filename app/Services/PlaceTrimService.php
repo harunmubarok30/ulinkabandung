@@ -38,6 +38,8 @@ class PlaceTrimService
                         WHEN p.source <> 'OSM'
                           OR EXISTS (SELECT 1 FROM reviews r WHERE r.place_id = p.id)
                           OR EXISTS (SELECT 1 FROM favorites f WHERE f.place_id = p.id)
+                          OR EXISTS (SELECT 1 FROM collection_places cp WHERE cp.place_id = p.id)
+                          OR EXISTS (SELECT 1 FROM posts po WHERE po.place_id = p.id)
                           OR EXISTS (SELECT 1 FROM place_ownerships o WHERE o.place_id = p.id)
                           OR EXISTS (SELECT 1 FROM place_submissions x WHERE x.place_id = p.id)
                           OR EXISTS (SELECT 1 FROM place_reports y WHERE y.place_id = p.id)

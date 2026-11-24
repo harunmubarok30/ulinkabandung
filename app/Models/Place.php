@@ -120,6 +120,12 @@ class Place extends Model
         ];
     }
 
+    /** Postingan Kabar Wargi yang menautkan tempat ini. */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
     public function openingHours(): HasMany
     {
         return $this->hasMany(OpeningHour::class)->orderBy('weekday')->orderBy('opens_at');

@@ -45,11 +45,33 @@ Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 | `moderation_cases` | Max 1 OPEN per review (partial unique). Dibuka saat laporan ke-3 tanpa case; `due_at=opened_at+24jam`; `decision RESTORE/TAKEDOWN`. |
 | `audit_logs` | Append-only, tanpa update. `actor_id` NULL = sistem; `action` mis. `review.created, case.resolved, osm.imported`; `subject_type/id` polimorfik tanpa FK; `payload` jsonb old→new tanpa identitas. |
 
+## 4. Kabar Wargi (migrasi 2026_11_24_000005)
+
+Linimasa postingan berfoto dari pengguna terdaftar. Postingan langsung tayang; laporan diputus Admin. Jumlah suka/komentar dihitung langsung dari tabelnya (tanpa kolom penghitung).
+
+| Tabel | Kunci | Aturan |
+|---|---|---|
+| `posts` | PK id, UQ public_id (UUIDv7, URL `/kabar/{public_id}`) | `user_id` → users CASCADE; `category_id` → categories **RESTRICT** (wajib, kategori master); `place_id` → places **SET NULL** (opsional; bila diisi, kategori mengikuti kategori tempat); `body` 1–1.000 karakter; `status PUBLISHED/HIDDEN`, CHECK `HIDDEN ⇔ hidden_at terisi`; `hidden_by` → users SET NULL. Indeks parsial linimasa `(created_at DESC, id DESC) WHERE PUBLISHED` dan per kategori. |
+| `post_photos` | PK id, UQ (post_id, position), UQ storage_path | `position 1..5`, `size_bytes > 0`; CASCADE dari posts. Berkas `photos/posts/{post_id}/<uuid>.jpg` + `.thumb.jpg` (EXIF/GPS dibuang lewat PhotoService). |
+| `post_likes` | PK (post_id, user_id) | satu suka per pengguna per postingan; keduanya CASCADE. |
+| `post_comments` | PK id, UQ (id, post_id) | `body` 1–500 karakter; `status PUBLISHED/HIDDEN` + CHECK `hidden_at`; `post_id`, `user_id` CASCADE; `hidden_by` SET NULL. UQ (id, post_id) menjadi sasaran FK komposit laporan. |
+| `post_reports` | PK id, UQ (reporter_id, post_id, COALESCE(comment_id,0)) | `reason SPAM/SARA/FAKE/OTHER` (+note wajib OTHER, ≤300); `status OPEN/RESOLVED`, `decision HIDDEN/DISMISSED`, CHECK `RESOLVED ⇔ decision & resolved_at terisi`; FK komposit `(comment_id, post_id) → post_comments(id, post_id)` CASCADE menjamin komentar yang dilaporkan milik postingan yang sama; `resolved_by` SET NULL. |
+
+Sinkronisasi dengan tabel lain:
+
+* **Tempat digabung** (`places:merge`): `posts.place_id` dan isi `collection_places` dipindah ke tempat tujuan (sebelumnya isi koleksi ikut terhapus bersama kembarannya).
+* **Tempat dihapus**: postingan tetap ada, tautan tempatnya menjadi NULL.
+* **`places:trim`**: tempat yang ditautkan postingan atau ada di koleksi tidak pernah dipangkas.
+* **Kategori**: tidak bisa dihapus selama masih dipakai postingan.
+* **Akun dihapus (anonim)**: postingan (beserta foto, suka, komentar, dan laporan atasnya), komentar, suka, dan laporan milik akun itu dihapus; berkas foto dibersihkan `PurgeUserFilesJob`.
+
+Data demo: `php artisan db:seed --class=KabarDemoSeeder` (4 akun `kabar-demo-*@example.test` dengan kata sandi acak, 10 postingan, 11 foto dari desain Stitch di `database/seeders/kabar/`); hapus dengan `php artisan kabar:hapus-demo`.
+
 ## Relasi penting (ON DELETE)
 
-* CASCADE (garis biru ERD): favorites, helpful_votes, menu_items, opening_hours, place_facilities, place_suitabilities, place_ownerships(place), review_photos, review_versions, review_suitabilities, review_reports(review), moderation_cases(review), place_reports(place).
-* RESTRICT: places→reviews, submissions→places/categories/districts, facilities.
-* SET NULL: audit actor, moderation moderator, ownership reviewed_by, report handled_by/case.
+* CASCADE (garis biru ERD): favorites, helpful_votes, menu_items, opening_hours, place_facilities, place_suitabilities, place_ownerships(place), review_photos, review_versions, review_suitabilities, review_reports(review), moderation_cases(review), place_reports(place), collections(user), collection_places, posts(user), post_photos, post_likes, post_comments, post_reports.
+* RESTRICT: places→reviews, submissions→places/categories/districts, facilities, posts→categories.
+* SET NULL: audit actor, moderation moderator, ownership reviewed_by, report handled_by/case, posts.place_id, posts/post_comments.hidden_by, post_reports.resolved_by.
 
 ## Cara restore
 

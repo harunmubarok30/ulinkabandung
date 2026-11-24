@@ -167,6 +167,39 @@
                     @endif
                 </section>
 
+                {{-- Kabar Wargi yang menautkan tempat ini --}}
+                <section class="rounded-2xl border border-line/40 bg-white p-5" id="kabar">
+                    <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+                        <div>
+                            <h2 class="text-lg font-bold">Kabar wargi</h2>
+                            <p class="text-xs text-ink-muted">Cerita dan foto pengunjung tentang {{ $place->name }}.</p>
+                        </div>
+                        @if ($kabarTotal > 0)
+                            <a href="{{ route('posts.index', ['tempat' => $place->slug]) }}" class="inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">Lihat {{ $kabarTotal }} kabar</a>
+                        @endif
+                    </div>
+                    @if ($kabar->isNotEmpty())
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            @foreach ($kabar as $item)
+                                <a href="{{ route('posts.show', $item) }}" class="group flex flex-col overflow-hidden rounded-xl border border-line/40 bg-surface-low transition-shadow hover:shadow-md">
+                                    @if ($item->photos->first())
+                                        <img src="{{ $item->photos->first()->thumbUrl() }}" alt="" loading="lazy" class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                                    @endif
+                                    <span class="flex flex-1 flex-col gap-1 p-3">
+                                        <span class="line-clamp-3 text-sm leading-snug text-ink">{{ $item->body }}</span>
+                                        <span class="mt-auto text-xs text-ink-muted">{{ $item->user?->isAnonymized() ? 'Pengguna terhapus' : $item->user?->name }} &middot; {{ $item->created_at->locale('id')->diffForHumans() }}</span>
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="rounded-xl border border-dashed border-line/70 p-5 text-center text-sm text-ink-muted">Belum ada kabar tentang tempat ini.</p>
+                    @endif
+                    <a href="{{ route('posts.create', ['tempat' => $place->slug]) }}" class="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand/30 px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/60">
+                        <span aria-hidden="true">+</span> Bagikan kabar tentang tempat ini
+                    </a>
+                </section>
+
                 {{-- menu --}}
                 @if ($place->menuItems->isNotEmpty())
                     <section class="rounded-2xl border border-line/40 bg-white p-5">

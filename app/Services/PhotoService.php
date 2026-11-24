@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Exceptions\DomainRuleException;
 use App\Models\Place;
+use App\Models\Post;
+use App\Models\PostPhoto;
 use App\Models\Review;
 use App\Models\ReviewPhoto;
 use App\Models\User;
@@ -108,6 +110,39 @@ class PhotoService
         $disk->move($src.'.thumb.jpg', $dst.'.thumb.jpg');
 
         return $dst;
+    }
+
+    /**
+     * Foto Kabar Wargi: token hasil stage() (unggahan satu per satu lewat POST /foto) dipindah ke photos/posts/{id}/
+     * dengan urutan sesuai kiriman. Token yang sama tidak bisa dipakai dua kali karena berkas sementaranya sudah pindah.
+     *
+     * @param  list<string>  $tokens
+     * @return list<PostPhoto>
+     */
+    public function attachToPost(Post $post, User $user, array $tokens): array
+    {
+        $disk = Storage::disk(config('ulinkabandung.photo_disk'));
+        $photos = [];
+
+        foreach (array_values($tokens) as $i => $token) {
+            $src = $this->stagingPath($user->id, $token);
+            if (! $disk->exists($src)) {
+                throw new DomainRuleException('Salah satu foto sudah kedaluwarsa. Unggah ulang fotonya.');
+            }
+
+            $dst = 'photos/posts/'.$post->id.'/'.Str::uuid().'.jpg';
+            $disk->move($src, $dst);
+            $disk->move($src.'.thumb.jpg', $dst.'.thumb.jpg');
+
+            $photos[] = PostPhoto::create([
+                'post_id' => $post->id,
+                'position' => $i + 1,
+                'storage_path' => $dst,
+                'size_bytes' => max(1, (int) $disk->size($dst)),
+            ]);
+        }
+
+        return $photos;
     }
 
     /** Aturan lifecycle: berkas sementara yang tidak pernah ditautkan dihapus setelah 24 jam. */

@@ -21,7 +21,7 @@ class PlaceMergeService
      * Jumlah baris yang dipindahkan per jenis data. `facilities` = status fasilitas yang diisi dari kembaran;
      * `dropped` = baris kembaran yang tidak dipindahkan karena tempat tujuan sudah punya datanya.
      *
-     * @return array{reviews: int, favorites: int, ownerships: int, opening_hours: int, facilities: int, price: int, menu_items: int, reports: int, submissions: int, dropped: int, photos: int}
+     * @return array{reviews: int, favorites: int, ownerships: int, opening_hours: int, facilities: int, price: int, menu_items: int, reports: int, submissions: int, collections: int, posts: int, dropped: int, photos: int}
      */
     public function merge(Place $keep, Place $duplicate, ?User $actor = null): array
     {
@@ -54,6 +54,9 @@ class PlaceMergeService
                 'menu_items' => DB::update('UPDATE menu_items m SET place_id = ? WHERE m.place_id = ? AND NOT EXISTS (SELECT 1 FROM menu_items x WHERE x.place_id = ? AND lower(x.name) = lower(m.name))', [$k, $d, $k]),
                 'reports' => DB::update("UPDATE place_reports r SET place_id = ? WHERE r.place_id = ? AND (r.status <> 'OPEN' OR NOT EXISTS (SELECT 1 FROM place_reports x WHERE x.place_id = ? AND x.reporter_id = r.reporter_id AND x.status = 'OPEN'))", [$k, $d, $k]),
                 'submissions' => DB::update('UPDATE place_submissions SET place_id = ? WHERE place_id = ?', [$k, $d]),
+                // Isi koleksi pindah ke tempat tujuan (kecuali koleksi yang sudah memuatnya); postingan Kabar ikut menaut tempat tujuan.
+                'collections' => DB::update('UPDATE collection_places c SET place_id = ? WHERE c.place_id = ? AND NOT EXISTS (SELECT 1 FROM collection_places x WHERE x.place_id = ? AND x.collection_id = c.collection_id)', [$k, $d, $k]),
+                'posts' => DB::update('UPDATE posts SET place_id = ?, updated_at = now() WHERE place_id = ?', [$k, $d]),
             ];
 
             // Foto resmi kembaran ikut pindah (yang melebihi batas dibuang bersama berkasnya) sebelum kembarannya dihapus.
@@ -96,8 +99,9 @@ class PlaceMergeService
             'SELECT (SELECT count(*) FROM reviews WHERE place_id = ?) + (SELECT count(*) FROM favorites WHERE place_id = ?)
                   + (SELECT count(*) FROM place_ownerships WHERE place_id = ?) + (SELECT count(*) FROM opening_hours WHERE place_id = ?)
                   + (SELECT count(*) FROM place_prices WHERE place_id = ?) + (SELECT count(*) FROM menu_items WHERE place_id = ?)
-                  + (SELECT count(*) FROM place_reports WHERE place_id = ?) + (SELECT count(*) FROM place_submissions WHERE place_id = ?) AS n',
-            array_fill(0, 8, $placeId),
+                  + (SELECT count(*) FROM place_reports WHERE place_id = ?) + (SELECT count(*) FROM place_submissions WHERE place_id = ?)
+                  + (SELECT count(*) FROM collection_places WHERE place_id = ?) + (SELECT count(*) FROM posts WHERE place_id = ?) AS n',
+            array_fill(0, 10, $placeId),
         )->n;
     }
 }

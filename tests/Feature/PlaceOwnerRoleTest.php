@@ -165,7 +165,7 @@ class PlaceOwnerRoleTest extends TestCase
 
         $html = $this->actingAs($owner)->get('/')->assertOk()->assertSee('1 laporan terbuka')->getContent();
         $nav = substr($html, strpos($html, '<nav'), strpos($html, '</header>') - strpos($html, '<nav'));
-        $this->assertStringContainsString('lg:inline-flex', $nav);
+        $this->assertStringContainsString('xl:inline-flex', $nav); // di bawah 1280 px lewat menu akun agar navbar (kini dengan Kabar) tidak meluap
         $this->assertSame(2, substr_count($nav, 'href="'.route('owner.dashboard').'"')); // navbar + menu akun (HP)
 
         $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Tempat saya')->assertDontSee('Laporan review');
