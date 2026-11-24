@@ -1,4 +1,4 @@
-@props(['place', 'showRating' => true])
+@props(['place', 'showRating' => true, 'showWifi' => true])
 @php
     $status = $place->openStatus();
     $avg = $place->averageRating();
@@ -16,11 +16,13 @@
             {{ $status['open'] ? '● ' : '○ ' }}{{ $status['label'] }}
         </span>
     @endif
-    <x-wifi-badge :speed="$place->wifi_speed" />
+    @if ($showWifi)
+        <x-wifi-badge :speed="$place->wifi_speed" />
+    @endif
     @if ($startPrice)
         <x-price-badge :amount="$startPrice['amount']" :estimated="$startPrice['estimated']" :votes="$startPrice['votes']" />
     @endif
-    @if (($avg === null || ! $showRating) && ! $status && ! $startPrice && ! $place->wifi_speed)
+    @if (($avg === null || ! $showRating) && ! $status && ! $startPrice && ! ($showWifi && $place->wifi_speed))
         <span class="text-ink-muted">Belum ada review</span>
     @endif
 </div>

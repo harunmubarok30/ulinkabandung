@@ -63,13 +63,11 @@
                 <span aria-hidden="true">●</span> Buka sekarang
             </span>
         </label>
-        @foreach ($needsMap as $needValue => $needLabel)
-            <label class="shrink-0 cursor-pointer">
-                <input type="checkbox" name="needs[]" value="{{ $needValue }}" @checked(in_array($needValue, $criteria->needs, true)) class="peer sr-only">
-                <span class="{{ $chip }}">{{ $needLabel }}</span>
-            </label>
-        @endforeach
     </div>
+    {{-- Kebutuhan (Wi-Fi/colokan/parkir) dipilih lewat pop-up preferensi; di sini hanya dibawa agar tidak hilang saat pencarian diperbarui. --}}
+    @foreach ($criteria->needs as $need)
+        <input type="hidden" name="needs[]" value="{{ $need }}">
+    @endforeach
 
     @if (! $criteria->isEmpty())
         <div class="flex flex-wrap items-center gap-2 border-t border-line/30 pt-3 text-xs" aria-label="Filter terpasang">

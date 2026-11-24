@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FacilityStatus;
 use App\Enums\OwnershipStatus;
 use App\Enums\PlaceSource;
 use App\Enums\PlaceStatus;
@@ -86,6 +87,37 @@ class Place extends Model
     {
         return $this->belongsToMany(Facility::class, 'place_facilities', 'place_id', 'facility_id')
             ->withPivot('status', 'updated_at');
+    }
+
+    /** Fasilitas yang diringkas di kartu hasil pencarian: Wi-Fi, colokan, dan parkir (motor/mobil). */
+    public function quickFacilities(): BelongsToMany
+    {
+        return $this->facilities()->whereIn('facilities.code', ['wifi', 'colokan', 'parkir', 'parkir_mobil']);
+    }
+
+    /**
+     * Ringkasan Wi-Fi, colokan, dan parkir untuk kartu hasil, dengan aturan yang sama seperti filter kebutuhan:
+     * jawaban review (kecepatan Wi-Fi, suara colokan) atau fasilitas AVAILABLE berarti ada.
+     *
+     * @return array{wifi: ?bool, colokan: ?bool, parkir: ?bool} true = ada, false = tidak ada, null = belum diketahui
+     */
+    public function amenities(): array
+    {
+        $summary = function (array $codes, ?bool $fromReviews): ?bool {
+            $statuses = $this->quickFacilities->whereIn('code', $codes)->map(fn (Facility $f) => $f->pivot->status)->all();
+
+            return match (true) {
+                $fromReviews === true, in_array(FacilityStatus::AVAILABLE->value, $statuses, true) => true,
+                $fromReviews === false, in_array(FacilityStatus::UNAVAILABLE->value, $statuses, true) => false,
+                default => null,
+            };
+        };
+
+        return [
+            'wifi' => $summary(['wifi'], $this->wifi_speed ? true : null),
+            'colokan' => $summary(['colokan'], $this->socket_available),
+            'parkir' => $summary(['parkir', 'parkir_mobil'], null),
+        ];
     }
 
     public function openingHours(): HasMany

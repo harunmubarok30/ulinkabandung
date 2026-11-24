@@ -37,6 +37,26 @@ class PreferenceAndHelpTest extends TestCase
         $this->get('/cari?needs[]=stopkontak')->assertRedirect();
     }
 
+    public function test_search_form_has_no_need_chips_and_result_cards_summarise_amenities(): void
+    {
+        $this->facilities();
+        $cafe = $this->place(['name' => 'Kopi Lengkap']);
+        $this->facility($cafe->id, 'wifi');
+        $this->facility($cafe->id, 'parkir', 'UNAVAILABLE');
+        DB::table('places')->where('id', $cafe->id)->update(['socket_available' => true, 'socket_votes' => 2]);
+
+        $page = $this->get('/cari?q=Kopi')->assertOk()->assertSee('Kopi Lengkap');
+        $page->assertDontSee('name="needs[]"', false);
+        $page->assertSee('Wi-Fi tersedia')->assertSee('Colokan tersedia')->assertSee('Tidak ada parkir');
+
+        $cafe->refresh()->load('quickFacilities');
+        $this->assertSame(['wifi' => true, 'colokan' => true, 'parkir' => false], $cafe->amenities());
+        $this->assertSame(['wifi' => null, 'colokan' => null, 'parkir' => null], $this->place(['name' => 'Kopi Kosong'])->amenities());
+
+        // Kebutuhan dari pop-up preferensi tetap terbawa saat pencarian diperbarui lewat formulir.
+        $this->get('/cari?needs[]=wifi')->assertOk()->assertSee('<input type="hidden" name="needs[]" value="wifi">', false);
+    }
+
     public function test_colokan_filter_and_popup_marks_needs_without_data(): void
     {
         $this->facilities();

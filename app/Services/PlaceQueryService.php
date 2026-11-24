@@ -26,7 +26,7 @@ class PlaceQueryService
         $query = Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto', 'quickFacilities'])
             ->when($c->q, function (Builder $q, string $term): void {
                 // Kata kunci cocok dengan nama tempat (indeks GIN trigram), alamat, atau nama kecamatan, sehingga
                 // "Dago" atau "Coblong" juga menemukan tempat di kawasan itu. Kecocokan nama tetap diurutkan lebih dulu.
