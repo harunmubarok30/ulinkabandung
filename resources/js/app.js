@@ -3,6 +3,7 @@ import { initHomeMap, initPinPicker, initPlacesMap } from './map';
 import { placePage, reviewForm } from './place';
 import { placeEditor, submissionForm } from './editor';
 import { initDragScroll } from './drag-scroll';
+import { initShrinkInputs } from './image-shrink';
 import { initLoader } from './loader';
 import { preferencePopup } from './preferences';
 import { kabarFeed, kabarPost, postComposer, reportDialog, toaster } from './kabar';
@@ -27,6 +28,7 @@ initLoader();
 document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
     initDragScroll();
+    initShrinkInputs();
 
     const el = document.getElementById('map');
     if (el) {

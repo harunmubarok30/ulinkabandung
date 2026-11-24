@@ -45,8 +45,8 @@
         <form method="POST" action="{{ route('place-photos.store', $place) }}" enctype="multipart/form-data" class="mt-5 flex flex-col gap-3 border-t border-line/30 pt-4">
             @csrf
             <label class="flex flex-col gap-1 text-sm">
-                <span class="font-semibold">Tambah foto <span class="font-normal text-ink-muted">(JPG, PNG, atau WEBP, maks. 5 MB per foto; sisa {{ $roomLeft }})</span></span>
-                <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple required>
+                <span class="font-semibold">Tambah foto <span class="font-normal text-ink-muted">(JPG, PNG, atau WEBP; foto besar diperkecil otomatis; sisa {{ $roomLeft }})</span></span>
+                <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple required data-shrink-images>
             </label>
             @error('photos')<p class="text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
             @error('photos.*')<p class="text-sm text-red-700" role="alert">{{ $message }}</p>@enderror

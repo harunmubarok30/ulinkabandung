@@ -22,7 +22,7 @@
             ],
             'Review dan kontribusi' => [
                 ['Berapa review yang bisa saya tulis untuk satu tempat?', 'Satu review per tempat. Jika Anda mengirim lagi, review lama diperbarui dan versi sebelumnya tetap tersimpan sebagai riwayat.'],
-                ['Apa aturan teks dan foto review?', 'Teks boleh kosong, atau 4 karakter sampai 200 kata. Foto maksimal 5 per review, format JPG, PNG, atau WEBP, masing-masing paling besar 5 MB. Data lokasi di dalam foto dihapus otomatis.'],
+                ['Apa aturan teks dan foto review?', 'Teks boleh kosong, atau 4 karakter sampai 200 kata. Foto maksimal 5 per review, format JPG, PNG, atau WEBP. Foto besar dari HP (mis. iPhone 3–12 MB) diperkecil otomatis sebelum diunggah agar cepat dan hemat kuota; setelah diperkecil, tiap foto paling besar 5 MB. Data lokasi di dalam foto dihapus otomatis.'],
                 ['Bagaimana poin kontribusi dihitung?', 'Setiap usulan tempat yang disetujui bernilai '.$points['submission_approved'].' poin dan setiap review yang tayang bernilai '.$points['review_published'].' poin. Poin menentukan level dan lencana Anda di halaman Akun.'],
                 ['Berapa lama usulan tempat ditinjau?', 'Target tinjauan paling lama 3 hari. Anda bisa memantau statusnya di menu Usulan saya. Maksimal '.config('ulinkabandung.max_pending_submissions').' usulan menunggu tinjauan dalam satu waktu.'],
                 ['Bagaimana jika ada review yang tidak pantas?', 'Tekan "Laporkan" pada review tersebut dan pilih alasannya. Admin meninjau laporan; review yang melanggar disembunyikan dari publik.'],

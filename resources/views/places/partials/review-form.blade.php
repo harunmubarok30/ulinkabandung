@@ -83,7 +83,7 @@
 
             <div class="rounded-2xl bg-white p-4 shadow-2xs">
                 <p class="mb-1 text-base font-bold">Lampirkan foto</p>
-                <p class="mb-1 text-sm font-medium">Foto kunjungan (opsional, maks. 5 foto, JPG/PNG/WEBP ≤ 5 MB)</p>
+                <p class="mb-1 text-sm font-medium">Foto kunjungan (opsional, maks. 5 foto JPG/PNG/WEBP; foto besar dari HP diperkecil otomatis)</p>
                 <p class="mb-2 text-xs text-ink-muted">Review dengan minimal satu foto mendapat label &ldquo;Pengunjung Terverifikasi&rdquo;.</p>
                 <label x-show="keep.length + photos.length < 5" class="mb-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line/70 bg-white px-4 text-sm font-semibold shadow-sm hover:border-amber-400 hover:bg-amber-50 focus-within:ring-2 focus-within:ring-amber-500">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/><path d="M12 4v12M7 9l5-5 5 5"/></svg>

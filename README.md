@@ -91,6 +91,18 @@ php artisan places:merge 1131 518        # gabungkan tempat ganda #518 ke #1131 
 php artisan places:trim cafe=200 kuliner=100   # pratinjau pemangkasan per kategori; tambah --force untuk menghapus
 ```
 
+### Batas unggah foto (php.ini)
+
+Foto HP umumnya 2–12 MB (iPhone 48 MP bisa lebih). Formulir review, Postingan Komunitas, dan foto resmi tempat memperkecil foto di perangkat lebih dulu (sisi terpanjang 2000 px, JPEG 0,86; `resources/js/image-shrink.js`), sehingga yang terkirim biasanya 300 KB–1 MB, lalu server memeriksa dan memperkecilnya lagi ke 1600 px. Sebagai cadangan (peramban lama) dan untuk 8 foto resmi sekaligus, atur PHP di komputer dan server:
+
+```ini
+upload_max_filesize = 8M
+post_max_size = 40M
+memory_limit = 256M   ; memproses foto sampai 40 MP butuh ±160 MB
+```
+
+Aturan aplikasi tetap: tiap foto paling besar 5 MB setelah diperkecil.
+
 ### Menjalankan
 
 ```bash

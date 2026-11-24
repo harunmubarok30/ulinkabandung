@@ -3,11 +3,10 @@
  * linimasa (muat lanjutan otomatis), penyusun postingan (unggah foto bertahap, tautkan tempat), laporan, dan toast.
  * Semua aksi tetap punya jalan cadangan tanpa JavaScript (tautan atau formulir biasa).
  */
+import { MAX_PICK_BYTES, MAX_UPLOAD_BYTES, shrinkImage } from './image-shrink';
+
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 const DOUBLE_TAP_MS = 300;
-const MAX_SIDE = 2000;
-const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
-const MAX_PICK_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export const toast = (message, tone = 'ok') => window.dispatchEvent(new CustomEvent('toast', { detail: { message, tone } }));
@@ -24,25 +23,6 @@ async function postJson(url, body = {}, method = 'POST') {
         throw new Error(first ?? j.message ?? 'Terjadi kesalahan. Coba lagi.');
     }
     return j;
-}
-
-/** Foto besar dari kamera HP diperkecil di perangkat (sisi terpanjang 2000 px, JPEG) agar unggahan cepat dan muat batas server. */
-async function shrink(file) {
-    if (!ALLOWED_TYPES.includes(file.type) || typeof createImageBitmap !== 'function') { return file; }
-    try {
-        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-        const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-        if (scale === 1 && file.size <= SHRINK_ABOVE_BYTES) { bitmap.close?.(); return file; }
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(bitmap.width * scale);
-        canvas.height = Math.round(bitmap.height * scale);
-        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        bitmap.close?.();
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
-        return blob ? new File([blob], 'foto.jpg', { type: 'image/jpeg' }) : file;
-    } catch {
-        return file;
-    }
 }
 
 export function toaster() {
@@ -225,10 +205,11 @@ export function postComposer(cfg) {
                 this.photos.push(item);
                 const slot = this.photos[this.photos.length - 1];
                 if (!ALLOWED_TYPES.includes(original.type)) { slot.state = 'error'; slot.error = 'Format harus JPG, PNG, atau WEBP.'; continue; }
-                if (original.size > MAX_PICK_BYTES) { slot.state = 'error'; slot.error = 'Ukuran foto terlalu besar.'; continue; }
+                if (original.size > MAX_PICK_BYTES) { slot.state = 'error'; slot.error = 'Ukuran foto lebih dari 25 MB.'; continue; }
 
                 slot.url = URL.createObjectURL(original);
-                const file = await shrink(original);
+                const file = await shrinkImage(original);
+                if (file.size > MAX_UPLOAD_BYTES) { slot.state = 'error'; slot.error = 'Foto terlalu besar dan tidak dapat diperkecil. Gunakan foto lain.'; continue; }
                 const fd = new FormData();
                 fd.append('photo', file);
                 try {

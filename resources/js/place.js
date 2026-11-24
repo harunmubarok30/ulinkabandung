@@ -4,13 +4,13 @@
  */
 
 import { actionError } from './place-detail';
+import { MAX_PICK_BYTES, MAX_UPLOAD_BYTES, shrinkImage } from './image-shrink';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 const DRAFT_TTL_MS = 24 * 60 * 60 * 1000; // draf rating disimpan 24 jam (FC-4A)
 const RETRY_DELAYS = [2000, 4000, 8000]; // jeda bertahap kirim ulang (FC-4C)
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_BYTES = 5 * 1024 * 1024;
 
 const storage = {
     get(key) {
@@ -147,14 +147,20 @@ export function reviewForm(cfg) {
                     slot.state = 'error'; slot.error = 'Format harus JPG, PNG, atau WEBP.';
                     continue;
                 }
-                if (file.size > MAX_BYTES) {
-                    slot.state = 'error'; slot.error = 'Ukuran lebih dari 5 MB.';
+                if (file.size > MAX_PICK_BYTES) {
+                    slot.state = 'error'; slot.error = 'Ukuran foto lebih dari 25 MB.';
                     continue;
                 }
 
                 slot.url = URL.createObjectURL(file);
+                // Foto HP (2–12 MB) diperkecil dulu di perangkat (± 300 KB–1 MB) agar unggahan cepat dan muat batas server.
+                const upload = await shrinkImage(file);
+                if (upload.size > MAX_UPLOAD_BYTES) {
+                    slot.state = 'error'; slot.error = 'Foto terlalu besar dan tidak dapat diperkecil. Gunakan foto lain.';
+                    continue;
+                }
                 const fd = new FormData();
-                fd.append('photo', file);
+                fd.append('photo', upload);
                 try {
                     const r = await fetch(this.photoUrl, { method: 'POST', body: fd, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() } });
                     const j = await r.json().catch(() => ({}));
