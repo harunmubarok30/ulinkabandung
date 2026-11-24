@@ -108,7 +108,7 @@ class PreferenceAndHelpTest extends TestCase
         $this->facilities();
         $this->place();
 
-        $this->get('/')->assertOk()->assertSee('Cari tempat yang cocok buatmu')->assertSee('autoOpen: true', false)->assertSee('data-pref-auto', false)->assertSee('Bantu pilihkan tempat')->assertSee('cari\/pratinjau', false);
+        $this->get('/')->assertOk()->assertSee('Cari tempat yang cocok buatmu')->assertSee('autoOpen: true', false)->assertSee('data-pref-auto', false)->assertSee('Pilih Berdasarkan Kategori')->assertDontSee('1. Kategori tempat')->assertSee('Bantu pilihkan tempat')->assertSee('cari\/pratinjau', false);
         $this->get('/cari?category=cafe')->assertOk()->assertSee('autoOpen: false', false)->assertDontSee('data-pref-auto', false)->assertSee('Atur preferensi');
     }
 

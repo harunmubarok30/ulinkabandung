@@ -31,9 +31,11 @@
             </header>
 
             <div class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overflow-x-hidden md:grid-cols-[minmax(0,1fr)_19rem]">
-                <div class="flex min-w-0 flex-col gap-5 px-5 py-4 md:px-6">
+                <div class="flex min-w-0 flex-col gap-3.5 px-5 py-4 md:px-6">
+                    {{-- Satu judul untuk ketiga kelompok pilihan; nama tiap kelompok tetap dibacakan pembaca layar (legend sr-only). --}}
+                    <h3 class="text-sm font-bold">Pilih Berdasarkan Kategori</h3>
                     <fieldset>
-                        <legend class="mb-2 flex w-full items-center justify-between text-sm font-bold">1. Kategori tempat <span class="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Pilih satu</span></legend>
+                        <legend class="sr-only">Kategori tempat</legend>
                         <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
                             @foreach ($categories as $prefCategory)
                                 <button type="button" @click="pick('category', @js($prefCategory->code))" :aria-pressed="category === @js($prefCategory->code)"
@@ -46,7 +48,7 @@
                     </fieldset>
 
                     <fieldset>
-                        <legend class="mb-2 text-sm font-bold">2. Cocok untuk</legend>
+                        <legend class="sr-only">Cocok untuk</legend>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($prefTags as $prefValue => $prefLabel)
                                 <button type="button" @click="pick('suitability', @js($prefValue))" :aria-pressed="suitability === @js($prefValue)"
@@ -56,7 +58,7 @@
                     </fieldset>
 
                     <fieldset>
-                        <legend class="mb-2 text-sm font-bold">3. Kebutuhan penting</legend>
+                        <legend class="sr-only">Kebutuhan penting</legend>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($prefNeeds as $prefValue => $prefLabel)
                                 @if (($prefNeedCounts[$prefValue] ?? 0) === 0)
