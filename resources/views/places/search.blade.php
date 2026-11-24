@@ -22,15 +22,17 @@
         @include('places.partials.search-form')
 
         {{-- Ubin kategori: jumlah tempat aktif; ketuk lagi untuk melepas filter kategori. --}}
-        <nav class="grid grid-cols-4 gap-2 md:gap-3 lg:grid-cols-6" aria-label="Kategori">
+        <nav class="grid grid-cols-4 gap-2 md:gap-3" aria-label="Kategori">
             @foreach ($categories as $category)
                 @php($selected = $criteria->category === $category->code)
                 <a href="{{ route('search', $selected ? array_diff_key($query, ['category' => 1]) : $query + ['category' => $category->code]) }}" @if ($selected) aria-current="true" @endif
-                    class="relative flex min-w-0 flex-col items-center gap-1 rounded-2xl border px-1 py-2.5 text-center transition-all md:gap-1.5 md:p-3 {{ $selected ? 'border-brand bg-brand-soft shadow-sm' : 'border-line/40 bg-white hover:border-brand-container/60 hover:shadow-sm' }}">
+                    class="relative flex min-w-0 flex-col items-center gap-1 lg:flex-row lg:justify-center lg:gap-3 lg:py-4 rounded-2xl border px-1 py-2.5 text-center transition-all md:gap-1.5 md:p-3 {{ $selected ? 'border-brand bg-brand-soft shadow-sm' : 'border-line/40 bg-white hover:border-brand-container/60 hover:shadow-sm' }}">
                     @if ($selected)<span class="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-brand text-[9px] text-white md:size-5 md:text-[10px]" aria-hidden="true">✓</span>@endif
                     <span class="flex size-9 items-center justify-center rounded-xl text-lg md:size-11 md:text-xl" style="background-color: {{ $categoryColors[$category->id] ?? '#57534e' }}22;" aria-hidden="true">{{ $icons[$category->code] ?? '📍' }}</span>
-                    <span class="line-clamp-2 w-full break-words text-xs font-bold leading-tight md:text-sm {{ $selected ? 'text-brand' : '' }}">{{ $category->name }}</span>
-                    <span class="text-[10px] text-ink-muted md:text-[11px]">{{ number_format($categoryCounts[$category->id] ?? 0, 0, ',', '.') }} tempat</span>
+                    <span class="flex w-full min-w-0 flex-col items-center gap-0.5 lg:w-auto lg:items-start lg:text-left">
+                        <span class="line-clamp-2 w-full break-words text-xs font-bold leading-tight md:text-sm {{ $selected ? 'text-brand' : '' }}">{{ $category->name }}</span>
+                        <span class="text-[10px] text-ink-muted md:text-[11px]">{{ number_format($categoryCounts[$category->id] ?? 0, 0, ',', '.') }} tempat</span>
+                    </span>
                 </a>
             @endforeach
         </nav>
@@ -76,7 +78,7 @@
             @if ($nearby->isNotEmpty())
                 <section>
                     <h2 class="mb-3 text-xl font-bold">Tempat terdekat (dalam 5 km)</h2>
-                    <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="grid gap-4 sm:grid-cols-3 2xl:grid-cols-4">
                         @foreach ($nearby as $place)
                             <x-place-card :place="$place" />
                         @endforeach
@@ -91,7 +93,7 @@
                         </div>
                         <a href="{{ route('home') }}" class="shrink-0 text-sm font-semibold text-brand hover:underline">Lihat semua</a>
                     </div>
-                    <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="grid gap-4 sm:grid-cols-3 2xl:grid-cols-4">
                         @foreach ($popularFallback as $place)
                             <x-place-card :place="$place" />
                         @endforeach
@@ -99,12 +101,12 @@
                 </section>
             @endif
         @else
-            <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-                <div class="flex flex-col gap-3 {{ $isMap ? 'hidden lg:flex' : '' }}">
+            <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+                <div class="grid content-start gap-3 2xl:grid-cols-2 {{ $isMap ? 'hidden lg:grid' : '' }}">
                     @foreach ($results as $place)
                         <x-place-result :place="$place" :color="$categoryColors[$place->category_id] ?? '#57534e'" />
                     @endforeach
-                    <div>{{ $results->links() }}</div>
+                    <div class="2xl:col-span-2">{{ $results->links() }}</div>
                 </div>
 
                 <aside class="flex flex-col gap-4 lg:sticky lg:top-20 {{ $isMap ? '' : 'max-lg:hidden' }}">

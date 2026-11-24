@@ -14,7 +14,7 @@
 @php($unseenDecisions = auth()->user()?->unseenSubmissionDecisions() ?? 0)
 <body class="flex min-h-full flex-col bg-surface text-ink antialiased selection:bg-amber-100 selection:text-amber-900 {{ $showBottomNav ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0' : '' }}">
     <header class="sticky top-0 z-30 border-b border-line/40 bg-surface/90 backdrop-blur-md">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:px-8">
+        <div class="mx-auto flex max-w-[100rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-10">
             <a href="{{ route('home') }}" class="group inline-flex min-h-11 items-center gap-2">
                 <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand to-brand-container text-lg font-extrabold text-white shadow-sm" aria-hidden="true">U</span>
                 <span class="font-heading text-lg font-bold tracking-tight min-[380px]:text-xl text-ink transition-colors group-hover:text-brand">Ulin<span class="text-brand-container">KaBandung</span></span>
@@ -108,7 +108,8 @@
         </div>
     </header>
 
-    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-7 lg:px-8">
+    {{-- Halaman ber-@section('fullbleed') (peta Jelajah) memakai seluruh lebar layar; halaman lain dibatasi 1600px agar nyaman dibaca. --}}
+    <main class="{{ View::hasSection('fullbleed') ? 'w-full flex-1' : 'mx-auto w-full max-w-[100rem] flex-1 px-4 py-7 sm:px-6 lg:px-10' }}">
         @if (session('status'))
             <div role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
         @endif
@@ -130,7 +131,7 @@
     </main>
 
     <footer class="mt-8 border-t border-line/40 bg-surface">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs text-ink-muted sm:flex-row lg:px-8">
+        <div class="mx-auto flex max-w-[100rem] flex-col items-center justify-between gap-3 px-4 py-8 sm:px-6 lg:px-10 text-xs text-ink-muted sm:flex-row lg:px-8">
             <p class="flex flex-wrap items-center justify-center gap-x-2 font-medium">
                 <span class="font-bold text-ink">UlinKaBandung</span>
                 <span>&mdash; Panduan kurasi ruang dan rasa Kota Bandung &copy; {{ date('Y') }}</span>

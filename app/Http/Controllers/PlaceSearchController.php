@@ -32,6 +32,8 @@ class PlaceSearchController extends Controller
             'criteria' => $criteria,
             'categories' => $categories,
             'districts' => District::orderBy('name')->get(['id', 'name']),
+            // Jumlah tempat aktif per kategori: ubin kategori di halaman cari dan kolase kategori di beranda.
+            'categoryCounts' => DB::table('places')->where('status', PlaceStatus::ACTIVE->value)->groupBy('category_id')->selectRaw('category_id, count(*) as total')->pluck('total', 'category_id'),
         ];
 
         // Beranda: tanpa kata kunci dan filter, hanya pada alamat "/".
@@ -52,8 +54,7 @@ class PlaceSearchController extends Controller
             'results' => $results,
             // Hasil kosong tetap memberi jalan keluar: ≤ 3 saran terdekat dan ajakan mengusulkan (US1-4).
             'nearby' => $results->isEmpty() ? $places->nearby($criteria) : collect(),
-            // Jumlah tempat aktif per kategori (ubin kategori) dan kecamatan terpadat untuk kategori yang dipilih.
-            'categoryCounts' => DB::table('places')->where('status', PlaceStatus::ACTIVE->value)->groupBy('category_id')->selectRaw('category_id, count(*) as total')->pluck('total', 'category_id'),
+            // Kecamatan terpadat untuk kategori yang dipilih.
             'topDistricts' => $this->topDistricts($criteria->category),
             'categoryColors' => CategoryPalette::for($categories),
             'popularFallback' => $results->isEmpty() ? $places->popular(3) : collect(),

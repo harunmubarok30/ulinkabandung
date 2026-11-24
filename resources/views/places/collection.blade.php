@@ -3,7 +3,7 @@
 @section('title', $collection->name)
 
 @section('content')
-    <div class="mx-auto flex max-w-5xl flex-col gap-5">
+    <div class="flex flex-col gap-5">
         <div>
             <a href="{{ route('favorites.index', ['tab' => 'koleksi']) }}" class="text-sm font-semibold text-brand hover:underline">&larr; Semua koleksi</a>
             <h1 class="mt-2 text-2xl font-extrabold md:text-3xl">{{ $collection->name }}</h1>
@@ -31,7 +31,7 @@
                 Koleksi ini masih kosong. Buka <a href="{{ route('favorites.index') }}" class="text-brand underline">tempat tersimpan</a> lalu pilih &ldquo;Simpan ke koleksi&rdquo;.
             </p>
         @else
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 @foreach ($places as $place)
                     <div class="flex flex-col gap-2">
                         <x-place-card :place="$place" />

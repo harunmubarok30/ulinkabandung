@@ -2,10 +2,12 @@
 
 @section('title', 'Jelajah peta')
 
+@section('fullbleed', '1')
+
 @section('content')
     {{-- Jelajah peta (gaya Stitch): peta penuh dengan pencarian dan penyaring kategori di atas, kartu tempat di bawah.
          Di HP peta memenuhi layar di antara header dan navigasi bawah; di desktop kartu berada di kiri bawah peta. --}}
-    <div class="-mx-4 -my-7 lg:mx-0 lg:my-0"
+    <div
         x-data="{ place: null, loading: false, error: '',
             async select(d) {
                 this.loading = true; this.error = '';
@@ -17,11 +19,11 @@
                 this.loading = false;
             } }"
         @place-selected.window="select($event.detail)">
-        <div class="relative isolate overflow-hidden bg-stone-100 lg:rounded-3xl lg:border lg:border-line/50 lg:shadow-xs">
+        <div class="relative isolate overflow-hidden bg-stone-100">
             <div id="home-map" role="region" aria-label="Peta jelajah tempat di Bandung" data-sheet="1"
                 data-url="{{ route('map.points') }}" data-place-url="{{ route('places.show', ['place' => '__slug__']) }}"
                 data-detail-url="{{ route('map.place', ['place' => '__slug__']) }}"
-                class="z-0 h-[calc(100dvh-9.5rem)] min-h-[28rem] w-full lg:h-[calc(100dvh-10rem)]"></div>
+                class="z-0 h-[calc(100dvh-7.25rem)] min-h-[28rem] w-full lg:h-[calc(100dvh-3.8rem)]"></div>
 
             {{-- Tinggi area atas (kolom cari + chip yang bisa 1-3 baris) disimpan di --explore-top supaya kontrol zoom selalu tepat di bawahnya. --}}
             <div class="pointer-events-none absolute inset-x-0 top-0 z-[900] flex flex-col gap-2 p-3"

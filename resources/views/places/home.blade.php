@@ -7,7 +7,8 @@
         {{-- Hero: judul + pencarian --}}
         <section class="relative overflow-hidden rounded-3xl border border-line/40 bg-gradient-to-br from-amber-50/90 via-surface to-orange-50/60 p-4 shadow-sm sm:p-6 md:p-10">
             <div class="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-amber-300/20 blur-3xl" aria-hidden="true"></div>
-            <div class="relative">
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
+                <div class="min-w-0">
                 <h1 class="max-w-2xl text-2xl font-extrabold leading-tight tracking-tight md:text-4xl">
                     Mau jalan-jalan ke mana di Bandung hari ini?
                 </h1>
@@ -27,6 +28,23 @@
                     </div>
                     <p class="mt-3 text-xs text-ink-soft">Baru di UlinKaBandung? <a href="{{ route('help') }}" class="inline-flex min-h-9 items-center font-semibold text-brand underline-offset-2 hover:underline">Lihat panduan &amp; FAQ</a></p>
                 </div>
+                </div>
+
+                {{-- Layar lebar: kolase kategori mengisi sisi kanan hero sekaligus jadi jalan pintas ke hasil per kategori. --}}
+                <nav class="hidden grid-cols-2 gap-3 lg:grid" aria-label="Jelajah per kategori">
+                    @foreach ($categories->take(4) as $heroCategory)
+                        <a href="{{ route('search', ['category' => $heroCategory->code]) }}" class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-surface-container shadow-sm ring-1 ring-line/30">
+                            @if ($heroCategory->coverUrl())
+                                <img src="{{ $heroCategory->coverUrl() }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @endif
+                            <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden="true"></span>
+                            <span class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white">
+                                <span class="font-heading text-base font-bold leading-tight">{{ $heroCategory->name }}</span>
+                                <span class="shrink-0 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-ink">{{ number_format($categoryCounts[$heroCategory->id] ?? 0, 0, ',', '.') }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </nav>
             </div>
         </section>
 
@@ -152,7 +170,7 @@
                 @if ($recommended->isEmpty())
                     <p class="rounded-2xl border border-dashed border-line bg-white p-6 text-center text-sm text-ink-muted">Rekomendasi akan muncul setelah ada lebih banyak tempat.</p>
                 @else
-                    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                         @foreach ($recommended as $place)
                             <x-place-row :place="$place" :color="$categoryColors[$place->category_id] ?? '#57534e'" />
                         @endforeach

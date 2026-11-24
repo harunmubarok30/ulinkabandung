@@ -6,7 +6,7 @@
     @php
         $tabs = ['semua' => ['Semua tempat', $places->total()], 'koleksi' => ['Koleksi saya', $collections->count()]];
     @endphp
-    <div class="mx-auto flex max-w-5xl flex-col gap-5">
+    <div class="flex flex-col gap-5">
         <div>
             <h1 class="flex items-center gap-2 text-2xl font-extrabold md:text-3xl">
                 <svg class="size-7 text-brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>
@@ -40,7 +40,7 @@
             @if ($collections->isEmpty())
                 @include('places.partials.saved-empty', ['judul' => 'Belum ada koleksi', 'isi' => 'Kelompokkan tempat favorit menjadi koleksi, misalnya "Kopi untuk nugas" atau "Liburan akhir pekan". Buat koleksi pertama Anda lewat kolom di atas.', 'ikon' => 'koleksi'])
             @else
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                     @foreach ($collections as $c)
                         <a href="{{ route('collections.show', $c) }}" class="group flex items-center gap-3 rounded-2xl border border-line/40 bg-white p-4 shadow-2xs transition-all hover:border-brand-container/50 hover:shadow-md">
                             <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden="true">
@@ -57,7 +57,7 @@
         @elseif ($places->isEmpty())
             @include('places.partials.saved-empty', ['judul' => 'Belum ada tempat tersimpan', 'isi' => 'Belum ada tempat ngopi, kuliner, atau wisata Bandung yang Anda simpan. Tandai tempat favorit saat menjelajah supaya mudah dikunjungi nanti.', 'ikon' => 'simpan'])
         @else
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 @foreach ($places as $place)
                     <div class="flex flex-col gap-2">
                         <x-place-card :place="$place" />
