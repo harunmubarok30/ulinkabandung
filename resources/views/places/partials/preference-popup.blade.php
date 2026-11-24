@@ -6,9 +6,9 @@
     $prefTile = 'flex min-h-14 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition-colors';
     $prefChip = 'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors';
 @endphp
-{{-- Pop-up preferensi (gaya Stitch "Pilih Preferensi Hari Ini"). Dibuka otomatis sekali di beranda, atau lewat
+{{-- Pop-up preferensi (gaya Stitch "Pilih Preferensi Hari Ini"). Dibuka otomatis di beranda pada awal setiap sesi browser (lihat preferences.js), atau lewat
      tombol mana pun yang mengirim event "open-preferences". HP: lembar dari bawah; desktop: dialog dengan pratinjau. --}}
-<div x-data="preferencePopup({ autoOpen: {{ ($autoOpen ?? false) ? 'true' : 'false' }}, previewUrl: @js(route('search.preview')), searchUrl: @js(route('search')) })"
+<div @if ($autoOpen ?? false) data-pref-auto @endif x-data="preferencePopup({ autoOpen: {{ ($autoOpen ?? false) ? 'true' : 'false' }}, previewUrl: @js(route('search.preview')), searchUrl: @js(route('search')) })"
     @open-preferences.window="show()" @keydown.escape.window="open && close()">
     <div x-show="open" x-cloak class="fixed inset-0 z-[1100] flex items-end justify-center bg-ink/50 backdrop-blur-sm md:items-center md:p-6"
         x-transition:enter="transition-opacity duration-200" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity duration-150" x-transition:leave-end="opacity-0"

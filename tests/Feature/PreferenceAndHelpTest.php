@@ -108,8 +108,8 @@ class PreferenceAndHelpTest extends TestCase
         $this->facilities();
         $this->place();
 
-        $this->get('/')->assertOk()->assertSee('Cari tempat yang cocok buatmu')->assertSee('autoOpen: true', false)->assertSee('Bantu pilihkan tempat')->assertSee('cari\/pratinjau', false);
-        $this->get('/cari?category=cafe')->assertOk()->assertSee('autoOpen: false', false)->assertSee('Atur preferensi');
+        $this->get('/')->assertOk()->assertSee('Cari tempat yang cocok buatmu')->assertSee('autoOpen: true', false)->assertSee('data-pref-auto', false)->assertSee('Bantu pilihkan tempat')->assertSee('cari\/pratinjau', false);
+        $this->get('/cari?category=cafe')->assertOk()->assertSee('autoOpen: false', false)->assertDontSee('data-pref-auto', false)->assertSee('Atur preferensi');
     }
 
     public function test_help_page_is_public_and_linked_for_guests_and_members(): void

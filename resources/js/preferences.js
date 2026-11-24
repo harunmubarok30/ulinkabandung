@@ -1,10 +1,11 @@
 /**
  * Pop-up "Pilih preferensi hari ini": pengguna memilih kategori, cocok untuk, dan kebutuhan penting, lalu langsung
  * melihat berapa tempat yang cocok (route search.preview, kriteria sama dengan halaman hasil) sebelum membuka hasilnya.
- * Preferensi yang diingat disimpan di perangkat ini saja (localStorage), tidak dikirim ke server.
+ * Preferensi yang diingat disimpan di perangkat ini saja (localStorage), tidak dikirim ke server, dan hanya dipakai
+ * untuk mengisi pilihan awal pop-up.
  */
 const PREF_KEY = 'ulin.pref';
-const SKIP_KEY = 'ulin.pref.skip';
+const SESSION_KEY = 'ulin.pref.session';
 const AUTO_OPEN_DELAY_MS = 900;
 const PREVIEW_DEBOUNCE_MS = 250;
 
@@ -13,6 +14,22 @@ const store = {
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* mode privat: abaikan */ } },
     remove(key) { try { localStorage.removeItem(key); } catch { /* abaikan */ } },
 };
+
+/**
+ * Pop-up muncul sendiri di beranda pada awal setiap sesi browser (tab baru atau browser dibuka ulang), termasuk saat
+ * beranda dimuat ulang, selama pengunjung belum membuka menu lain. Begitu halaman lain dibuka, sesi ditandai "left"
+ * dan pop-up hanya bisa dibuka lewat tombol "Atur preferensi". sessionStorage hilang saat tab/browser ditutup.
+ * Skrip modul berjalan setelah HTML selesai dibaca, jadi penanda beranda [data-pref-auto] sudah bisa dicari di sini.
+ */
+const leftHomeThisSession = (() => {
+    let left = true;
+    try {
+        left = sessionStorage.getItem(SESSION_KEY) === 'left';
+        const onHome = document.querySelector('[data-pref-auto]') !== null;
+        sessionStorage.setItem(SESSION_KEY, onHome && !left ? 'home' : 'left');
+    } catch { /* penyimpanan diblokir: jangan tampilkan otomatis */ }
+    return left;
+})();
 
 export function preferencePopup(cfg) {
     return {
@@ -38,8 +55,8 @@ export function preferencePopup(cfg) {
                 this.needs = Array.isArray(saved.needs) ? saved.needs : [];
                 this.openNow = Boolean(saved.openNow);
             }
-            // Muncul sendiri hanya di beranda, sekali, untuk pengunjung yang belum memilih atau melewatinya.
-            if (cfg.autoOpen && !saved && !store.get(SKIP_KEY)) {
+            // Muncul sendiri hanya di beranda, di awal sesi, sebelum pengunjung membuka menu lain.
+            if (cfg.autoOpen && !leftHomeThisSession) {
                 setTimeout(() => { if (!this.open) { this.show(); } }, AUTO_OPEN_DELAY_MS);
             }
             this.$watch('category', () => this.refresh());
@@ -63,7 +80,6 @@ export function preferencePopup(cfg) {
         },
 
         skip() {
-            store.set(SKIP_KEY, Date.now());
             this.close();
         },
 
@@ -114,7 +130,6 @@ export function preferencePopup(cfg) {
             } else {
                 store.remove(PREF_KEY);
             }
-            store.remove(SKIP_KEY);
             const query = this.params().toString();
             window.location.href = cfg.searchUrl + (query ? '?' + query : '');
         },
