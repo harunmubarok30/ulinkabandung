@@ -10,7 +10,7 @@
     <div class="flex flex-col gap-8" x-data="{ tab: 'usulan' }">
         <div>
             <h1 class="text-2xl font-bold">Antrean tempat</h1>
-            <p class="mt-1 text-sm text-ink-muted">Target tinjauan 3 hari; yang lebih lama ditandai merah. <a href="{{ route('moderation.index') }}" class="text-brand underline">Moderasi review &rarr;</a></p>
+            <p class="mt-1 text-sm text-ink-muted">Target tinjauan 3 hari; yang lebih lama ditandai merah. <a href="{{ route('moderation.index') }}" class="text-brand underline">Laporan Penilaian Tempat &rarr;</a></p>
         </div>
 
         <div class="flex gap-2 border-b border-line/40 text-sm">
