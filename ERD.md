@@ -2,6 +2,7 @@
 
 Sumber: `dump-ulinkabandung-202610151856.sql` (256.151 bytes, `pg_dump -Fc`, PG 18.6, custom-format)
 Dokumen ERD: `dokumen.drawio.pdf` (ERD-0 s/d ERD-3, 22 tabel, 35 relasi)
+ERD terbaru (25-11-2026, dibuat dari skema PostgreSQL): `erd-ulinkabandung.drawio` (buka/ubah di app.diagrams.net) dan `erd-ulinkabandung.pdf` — 31 tabel aplikasi, 240 kolom, 55 relasi; halaman ERD-0 lengkap, ERD-1 Tempat & Data Master, ERD-2 Kontribusi Tempat, ERD-3 Pengguna/Review/Moderasi/Audit, ERD-4 Tersimpan & Koleksi, ERD-5 Postingan Komunitas. Tabel internal Laravel `migrations` tidak digambar.
 
 Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 
