@@ -2,6 +2,7 @@
 
 use App\Jobs\CheckModerationSlaJob;
 use Database\Seeders\KabarDemoSeeder;
+use Database\Seeders\PresentasiDemoSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -10,6 +11,12 @@ Artisan::command('kabar:hapus-demo', function (): void {
     $removed = KabarDemoSeeder::remove();
     $this->info($removed > 0 ? "{$removed} akun demo Kabar Wargi beserta isinya sudah dihapus." : 'Tidak ada data demo Kabar Wargi.');
 })->purpose('Menghapus data demo Kabar Wargi (akun demo dan postingannya)');
+
+// Presentasi: kembalikan data dummy (review demo, status fasilitas, jam buka, kasus moderasi) persis seperti sebelumnya.
+Artisan::command('presentasi:hapus-demo', function (): void {
+    $removed = PresentasiDemoSeeder::remove();
+    $this->info($removed > 0 ? "Data dummy presentasi dihapus ({$removed} akun demo); fasilitas dan jam buka dikembalikan." : 'Tidak ada data dummy presentasi.');
+})->purpose('Menghapus data dummy presentasi dan mengembalikan data seperti sebelumnya');
 
 // FC-7B · tandai kasus moderasi yang melewati tenggat 24 jam.
 Schedule::job(new CheckModerationSlaJob)->everyFifteenMinutes();
