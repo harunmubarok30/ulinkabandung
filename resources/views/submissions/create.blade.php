@@ -2,6 +2,8 @@
 
 @section('title', 'Usulkan tempat')
 
+@section('backWidth', 'max-w-3xl')
+
 @section('content')
     @php($days = \App\Models\Place::dayNames())
     <div class="mx-auto flex max-w-3xl flex-col gap-5">

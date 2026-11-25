@@ -29,6 +29,7 @@
             <div class="pointer-events-none absolute inset-x-0 top-0 z-[900] flex flex-col gap-2 p-3"
                 x-init="const set = () => $el.parentElement.style.setProperty('--explore-top', $el.offsetHeight + 'px'); set(); new ResizeObserver(set).observe($el)">
                 <form method="GET" action="{{ route('search') }}" class="pointer-events-auto flex w-full items-center gap-2 lg:max-w-xl" role="search">
+                    <x-back-link compact :href="\App\Support\BackLink::for(request())" />
                     <label class="relative flex grow items-center">
                         <span class="sr-only">Cari kopi, wisata, atau area</span>
                         <svg class="pointer-events-none absolute left-3.5 size-5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

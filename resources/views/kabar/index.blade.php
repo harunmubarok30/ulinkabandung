@@ -2,6 +2,8 @@
 
 @section('title', $place ? 'Postingan tentang '.$place->name : ($activeCategory ? 'Postingan '.$activeCategory->name : 'Postingan Komunitas'))
 
+@section('backWidth', 'max-w-[84rem]')
+
 @section('content')
     @php
         $viewer = auth()->user();

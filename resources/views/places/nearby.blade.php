@@ -2,6 +2,8 @@
 
 @section('title', 'Terdekat')
 
+@section('backWidth', 'max-w-xl')
+
 @section('content')
     @php
         $base = fn (array $override = []) => array_filter(array_merge([

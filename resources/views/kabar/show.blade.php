@@ -2,6 +2,8 @@
 
 @section('title', 'Postingan dari '.(($post->user === null || $post->user->isAnonymized()) ? 'Pengguna terhapus' : $post->user->name))
 
+@section('backWidth', 'max-w-6xl')
+
 @section('content')
     @php
         $viewer = auth()->user();
@@ -10,8 +12,6 @@
     @endphp
     <div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div class="flex min-w-0 flex-col gap-4">
-            <a href="{{ route('posts.index') }}" class="inline-flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-brand hover:underline">&larr; Postingan Komunitas</a>
-
             @include('kabar.partials.post-card', ['post' => $post, 'detail' => true])
 
             {{-- Komentar --}}

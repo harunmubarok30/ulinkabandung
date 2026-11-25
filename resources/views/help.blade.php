@@ -2,6 +2,8 @@
 
 @section('title', 'Bantuan & FAQ')
 
+@section('backWidth', 'max-w-5xl')
+
 @section('content')
     @php
         $points = config('ulinkabandung.contribution.points');

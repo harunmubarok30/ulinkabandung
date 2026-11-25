@@ -5,8 +5,7 @@
 @section('content')
     <div class="flex flex-col gap-5">
         <div>
-            <a href="{{ route('favorites.index', ['tab' => 'koleksi']) }}" class="text-sm font-semibold text-brand hover:underline">&larr; Semua koleksi</a>
-            <h1 class="mt-2 text-2xl font-extrabold md:text-3xl">{{ $collection->name }}</h1>
+            <h1 class="text-2xl font-extrabold md:text-3xl">{{ $collection->name }}</h1>
             <p class="mt-1 text-sm text-ink-soft">{{ $places->total() }} tempat</p>
         </div>
 

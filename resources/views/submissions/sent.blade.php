@@ -2,6 +2,8 @@
 
 @section('title', 'Status usulan tempat')
 
+@section('backWidth', 'max-w-[1200px]')
+
 @section('content')
     @php
         use App\Enums\SubmissionStatus;
@@ -20,8 +22,6 @@
         {{-- Bilah atas: kembali, judul, kode usulan, dan dua aksi cepat --}}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <a href="{{ route('submissions.index') }}" aria-label="Kembali ke Usulan saya"
-                    class="flex size-10 items-center justify-center rounded-full bg-white text-ink-soft shadow-sm transition-colors hover:text-brand">&larr;</a>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-heading text-lg font-semibold">Status usulan tempat</span>

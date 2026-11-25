@@ -124,6 +124,13 @@
 
     {{-- Halaman ber-@section('fullbleed') (peta Jelajah) memakai seluruh lebar layar; halaman lain dibatasi 1600px agar nyaman dibaca. --}}
     <main class="{{ View::hasSection('fullbleed') ? 'w-full flex-1' : 'mx-auto w-full max-w-[100rem] flex-1 px-4 py-7 sm:px-6 lg:px-10' }}">
+        {{-- Tombol Kembali di setiap halaman kecuali Beranda; halaman dengan kolom tengah menyelaraskannya lewat @section('backWidth'). Jelajah memasangnya sendiri di atas peta. --}}
+        @php($backHref = View::hasSection('fullbleed') ? null : \App\Support\BackLink::for(request()))
+        @if ($backHref)
+            <div class="mx-auto -mt-3 mb-3 flex w-full {{ View::yieldContent('backWidth') }}">
+                <x-back-link :href="$backHref" />
+            </div>
+        @endif
         @if (session('status'))
             <div role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
         @endif

@@ -2,6 +2,8 @@
 
 @section('title', 'Daftar')
 
+@section('backWidth', 'max-w-md')
+
 @section('content')
     <div class="mx-auto flex max-w-md flex-col gap-5">
         <div>

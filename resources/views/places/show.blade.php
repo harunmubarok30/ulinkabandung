@@ -14,14 +14,11 @@
         $marker = [['lat' => $lat, 'lng' => $lng, 'name' => $place->name, 'url' => route('places.show', $place)]];
         $todayIso = now('Asia/Jakarta')->isoWeekday();
         $hoursByDay = $place->openingHours->groupBy('weekday');
-        $backUrl = url()->previous() !== url()->current() ? url()->previous() : route('search');
         $gallery = $place->officialPhotos;
     @endphp
 
     <div class="flex flex-col gap-6"
         x-data="placePage({ favorited: {{ $isFavorite ? 'true' : 'false' }}, favoriteUrl: '{{ route('favorites.toggle', $place) }}', loginUrl: '{{ route('login', ['next' => '/tempat/'.$place->slug]) }}', authed: {{ auth()->check() ? 'true' : 'false' }} })">
-
-        <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline py-2.5">&larr; Kembali</a>
 
         {{-- Galeri foto resmi tempat (diunggah pemilik/Admin): geser untuk melihat foto lain --}}
         @if ($gallery->isNotEmpty())

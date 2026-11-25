@@ -2,6 +2,8 @@
 
 @section('title', 'Akun saya')
 
+@section('backWidth', 'max-w-2xl')
+
 @section('content')
     <div class="mx-auto flex max-w-2xl flex-col gap-6">
         @php($unseenDecisions = $user->unseenSubmissionDecisions())

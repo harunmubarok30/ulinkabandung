@@ -2,6 +2,8 @@
 
 @section('title', 'Tulis postingan')
 
+@section('backWidth', 'max-w-5xl')
+
 @section('content')
     @php
         $viewer = auth()->user();

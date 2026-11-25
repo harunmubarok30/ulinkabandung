@@ -2,6 +2,8 @@
 
 @section('title', $place->name.' (sudah tutup)')
 
+@section('backWidth', 'max-w-xl')
+
 @section('content')
     <div class="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-line/40 bg-white p-8 text-center">
         <p class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">Tempat sudah tutup</p>

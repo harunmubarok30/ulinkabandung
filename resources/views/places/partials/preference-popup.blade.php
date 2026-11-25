@@ -19,12 +19,8 @@
             <div class="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line/70 md:hidden" aria-hidden="true"></div>
             <div class="h-1 shrink-0 bg-gradient-to-r from-brand-container via-amber-500 to-open max-md:hidden" aria-hidden="true"></div>
 
-            <header class="flex shrink-0 items-start justify-between gap-3 border-b border-line/30 px-5 pb-4 pt-3 md:px-6 md:pt-5">
-                <div>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-container">✦ Kurasi cepat UlinKaBandung</span>
-                    <h2 id="pref-judul" class="mt-2 font-heading text-xl font-extrabold md:text-2xl">Cari tempat yang cocok buatmu</h2>
-                    <p class="mt-1 text-sm text-ink-soft">Tiga ketukan cepat untuk menyaring tempat di Bandung sesuai suasana yang Anda inginkan.</p>
-                </div>
+            <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line/30 px-5 pb-4 pt-3 md:px-6 md:pt-5">
+                <h2 id="pref-judul" class="font-heading text-xl font-extrabold md:text-2xl">Cari tempat yang cocok buatmu</h2>
                 <button type="button" @click="close()" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container text-ink-soft hover:bg-brand-soft hover:text-brand" aria-label="Tutup">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>

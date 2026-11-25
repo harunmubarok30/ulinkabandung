@@ -2,6 +2,8 @@
 
 @section('title', 'Laporan Postingan Komunitas')
 
+@section('backWidth', 'max-w-5xl')
+
 @section('content')
     @php
         $reasons = \App\Models\PostReport::REASONS;

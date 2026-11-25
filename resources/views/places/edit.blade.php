@@ -2,6 +2,8 @@
 
 @section('title', $title)
 
+@section('backWidth', 'max-w-3xl')
+
 @section('content')
     @php
         $days = \App\Models\Place::dayNames();
@@ -10,7 +12,6 @@
         $duplicateCheck = ! empty($adminCreate);
     @endphp
     <div class="mx-auto flex max-w-3xl flex-col gap-5">
-        <a href="{{ $backUrl }}" class="inline-block text-sm text-ink-muted hover:underline py-2.5">&larr; Kembali</a>
         <div>
             <h1 class="text-2xl font-bold">{{ $title }}</h1>
             @if ($report)
