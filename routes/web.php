@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminPlaceController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\MediaController;
@@ -77,6 +78,11 @@ Route::post('/daftar', [PasswordAuthController::class, 'register'])->middleware(
 // Verifikasi email: tautan bertanda tangan dari email (tanpa login) dan kirim ulang.
 Route::get('/email/verifikasi/{id}/{hash}', [PasswordAuthController::class, 'verifyEmail'])->whereNumber('id')->middleware(['signed', 'throttle:10,1,verification.verify'])->name('verification.verify');
 Route::post('/email/verifikasi/kirim-ulang', [PasswordAuthController::class, 'resendVerification'])->middleware('throttle:5,10,verification.send')->name('verification.send');
+// Lupa kata sandi: minta tautan lewat email, lalu atur ulang (tautan berlaku 60 menit, sekali pakai).
+Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'create'])->name('password.request');
+Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'store'])->middleware('throttle:5,10,password.email')->name('password.email');
+Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'edit'])->where('token', '[A-Za-z0-9]{20,128}')->name('password.reset');
+Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'update'])->middleware('throttle:10,10,password.update')->name('password.update');
 Route::post('/keluar', [GoogleAuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {

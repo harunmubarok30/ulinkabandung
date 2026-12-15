@@ -10,6 +10,9 @@ return [
     // hanya untuk demo: pendaftar langsung terverifikasi dan masuk. Wajib true bila memakai email sungguhan.
     'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
 
+    // Email pengelola untuk pertanyaan dan permintaan data pribadi (UU PDP), tampil di Kebijakan Privasi dan Syarat Penggunaan.
+    'contact_email' => env('CONTACT_EMAIL') ?: null,
+
     'photo_disk' => env('PHOTO_DISK', 'public'),
     'evidence_disk' => env('EVIDENCE_DISK', 'local'),
 

@@ -20,11 +20,14 @@
                 <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
                     class="rounded-xl border border-line/70 px-3 py-2">
             </label>
-            <label class="flex flex-col gap-1 text-sm">
-                <span class="font-medium">Kata sandi</span>
-                <input type="password" name="password" required autocomplete="current-password"
+            <div class="flex flex-col gap-1 text-sm">
+                <div class="flex items-baseline justify-between gap-3">
+                    <label for="login-password" class="font-medium">Kata sandi</label>
+                    <a href="{{ route('password.request') }}" class="text-xs font-semibold text-brand underline">Lupa kata sandi?</a>
+                </div>
+                <input id="login-password" type="password" name="password" required autocomplete="current-password"
                     class="rounded-xl border border-line/70 px-3 py-2">
-            </label>
+            </div>
             <button class="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-strong">Masuk</button>
         </form>
 

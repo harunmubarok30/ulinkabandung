@@ -29,7 +29,9 @@
             ['Hak Anda', [
                 'Melihat dan mengubah review Anda kapan saja.',
                 'Menghapus akun dari halaman Akun. Identitas Anda dianonimkan, tempat tersimpan dan koleksi ikut terhapus, dan Anda dapat memilih untuk menghapus seluruh review serta foto sekaligus.',
-                'Bertanya atau meminta penghapusan data dengan menghubungi pengelola aplikasi.',
+                config('ulinkabandung.contact_email')
+                    ? 'Bertanya, meminta salinan, atau meminta penghapusan data dengan mengirim email ke pengelola di '.config('ulinkabandung.contact_email').'.'
+                    : 'Bertanya atau meminta penghapusan data dengan menghubungi pengelola aplikasi.',
             ]],
             ['Cookie', [
                 'Kami hanya memakai cookie yang diperlukan agar aplikasi berjalan: cookie sesi login dan cookie keamanan formulir (CSRF). Tidak ada cookie pelacak atau iklan.',

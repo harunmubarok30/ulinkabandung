@@ -2,7 +2,7 @@
 
 Sumber: `dump-ulinkabandung-202610151856.sql` (256.151 bytes, `pg_dump -Fc`, PG 18.6, custom-format)
 Dokumen ERD: `dokumen.drawio.pdf` (ERD-0 s/d ERD-3, 22 tabel, 35 relasi)
-ERD terbaru (25-11-2026, dibuat dari skema PostgreSQL): `erd-ulinkabandung.drawio` (buka/ubah di app.diagrams.net) dan `erd-ulinkabandung.pdf` — 31 tabel aplikasi, 240 kolom, 55 relasi; halaman ERD-0 lengkap, ERD-1 Tempat & Data Master, ERD-2 Kontribusi Tempat, ERD-3 Pengguna/Review/Moderasi/Audit, ERD-4 Tersimpan & Koleksi, ERD-5 Postingan Komunitas. Tabel internal Laravel `migrations` tidak digambar.
+ERD terbaru (25-11-2026, dibuat dari skema PostgreSQL): `erd-ulinkabandung.drawio` (buka/ubah di app.diagrams.net) dan `erd-ulinkabandung.pdf` — 31 tabel aplikasi, 240 kolom, 55 relasi; halaman ERD-0 lengkap, ERD-1 Tempat & Data Master, ERD-2 Kontribusi Tempat, ERD-3 Pengguna/Review/Moderasi/Audit, ERD-4 Tersimpan & Koleksi, ERD-5 Postingan Komunitas. Tabel internal Laravel `migrations` dan `password_reset_tokens` (sejak 15-12-2026) tidak digambar.
 
 Ekstensi wajib: `pg_trgm` (pencarian fuzzy), `postgis` (geografi).
 
@@ -68,7 +68,7 @@ Sinkronisasi dengan tabel lain:
 
 Data demo: `php artisan db:seed --class=KabarDemoSeeder` (4 akun `kabar-demo-*@example.test` dengan kata sandi acak, 10 postingan, 11 foto dari desain Stitch di `database/seeders/kabar/`); hapus dengan `php artisan kabar:hapus-demo`.
 
-Audit relasi (24 Nov 2026): 30 dari 32 tabel punya FK. Dua yang sengaja tanpa FK: `migrations` (catatan internal Laravel) dan `osm_exclusions` (ID titik OSM dari tempat yang sudah dihapus, jadi baris `places`-nya memang tidak ada). `audit_logs.subject_type/subject_id` polimorfik tanpa FK agar catatan tetap ada setelah datanya dihapus.
+Audit relasi (24 Nov 2026): 30 dari 32 tabel punya FK. Dua yang sengaja tanpa FK: `migrations` (catatan internal Laravel) dan `osm_exclusions` (ID titik OSM dari tempat yang sudah dihapus, jadi baris `places`-nya memang tidak ada). `audit_logs.subject_type/subject_id` polimorfik tanpa FK agar catatan tetap ada setelah datanya dihapus. Sejak 15 Des 2026 ada tabel ke-33, `password_reset_tokens`, yang juga sengaja tanpa FK (lihat bagian lupa kata sandi di bawah).
 
 ## Relasi penting (ON DELETE)
 
@@ -104,3 +104,9 @@ Backup `dump-ulinkabandung-202610151856.sql` dibuat **sebelum** login kata sandi
 * menambah `users.email_verified_at timestamptz` (NULL = email belum terbukti milik pendaftar).
 * Akun kata sandi dengan `email_verified_at` NULL tidak boleh masuk. Akun Google (email diverifikasi Google), akun buatan Admin, dan akun yang sudah ada saat migrasi diberi nilai `now()`.
 * Akun kata sandi yang belum terverifikasi tidak pernah punya data, jadi pendaftar berikutnya dengan email yang sama menggantikannya (baris lama dihapus); saat Google menautkan akun seperti itu, kata sandi lamanya dikosongkan.
+
+## Perubahan skema: lupa kata sandi (migrasi 2026_12_15_205044)
+
+* Tabel baru `password_reset_tokens` (`email varchar(255)` PRIMARY KEY, `token varchar(255)` NOT NULL, `created_at timestamptz`), tabel bawaan broker kata sandi Laravel.
+* Token disimpan sebagai **hash bcrypt**, bukan token aslinya, jadi isi tabel tidak bisa dipakai untuk mengatur ulang kata sandi. Satu baris per email, berlaku 60 menit.
+* **Tanpa FK ke `users`**: broker Laravel mencari token lewat email, bukan `users.id`. Baris dihapus saat token dipakai, saat tautan diminta ulang (diganti), dan saat akun dihapus (`AccountService::anonymize`). Tidak ada tabel lain yang berubah.

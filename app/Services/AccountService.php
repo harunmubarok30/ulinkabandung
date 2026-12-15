@@ -54,6 +54,11 @@ class AccountService
                 }
             }
 
+            // Token atur ulang kata sandi milik email ini ikut dihapus (tabel tanpa FK, dicari lewat email).
+            if ($user->email !== null) {
+                DB::table('password_reset_tokens')->whereRaw('lower(email) = ?', [mb_strtolower($user->email)])->delete();
+            }
+
             DB::table('users')->where('id', $user->id)->update([
                 'google_sub' => null,
                 'email' => null,

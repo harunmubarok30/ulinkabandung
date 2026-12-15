@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Header keamanan (anti-clickjacking, nosniff, HSTS di HTTPS, versi PHP disembunyikan) untuk semua respons.
         $middleware->append(SecurityHeaders::class);
 
+        // Hanya menerima Host milik APP_URL (dan subdomainnya) agar tautan di email (verifikasi, atur ulang kata sandi)
+        // tidak bisa diarahkan ke domain penyerang lewat header Host palsu. Otomatis tidak aktif di lokal dan saat tes.
+        $middleware->trustHosts();
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'recent.login' => EnsureRecentLogin::class,

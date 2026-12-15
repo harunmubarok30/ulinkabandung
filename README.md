@@ -121,6 +121,8 @@ dan **Google**. Satu akun boleh memakai keduanya: email unik, dan akun Google da
 
 **Verifikasi email.** Akun email + kata sandi baru bisa masuk setelah membuka tautan bertanda tangan yang dikirim ke emailnya (berlaku 60 menit; di halaman `/masuk` ada tombol kirim ulang, dibatasi 3 kali per jam per email). Ini mencegah orang mendaftar dengan email milik orang lain. Akun yang belum terverifikasi tidak punya data dan boleh digantikan pendaftar berikutnya dengan email yang sama. Akun Google, akun buatan Admin, dan akun lama otomatis terverifikasi.
 
+**Lupa kata sandi.** Tautan "Lupa kata sandi?" di `/masuk` membuka `/lupa-kata-sandi`. Pengguna mengisi email, lalu menerima tautan `/atur-ulang-kata-sandi/{token}`: berlaku 60 menit, sekali pakai, dan tokennya disimpan sebagai hash di tabel `password_reset_tokens`. Jawabannya selalu sama, baik email terdaftar maupun tidak, supaya orang tidak bisa menebak email mana yang punya akun. Permintaan dibatasi 5 kali per 10 menit. Tautan di email selalu dibangun dari `APP_URL`, bukan dari header Host pengunjung (mencegah *password reset poisoning*); di produksi, `trustHosts` juga menolak Host asing. Membuka tautan membuktikan email milik pengguna, jadi email ikut ditandai terverifikasi. Akun yang sudah dihapus tidak dilayani. Fitur ini butuh SMTP sungguhan; dengan `MAIL_MAILER=log` tautannya hanya tertulis di log.
+
 Pengiriman email memakai `MAIL_*` di `.env`. Bawaannya `MAIL_MAILER=log`: email tidak benar-benar terkirim, tautannya hanya tertulis di `storage/logs/laravel.log`. Untuk mengirim sungguhan, isi misalnya (Mailtrap untuk uji, atau SMTP Gmail dengan *App Password*):
 
 ```
@@ -185,7 +187,9 @@ Pin tempat dinilai dari tabel `districts` (poligon batas), dalam tiga tingkat:
 - **Jaring pengaman produksi** (`AppServiceProvider::hardenProduction`): `APP_ENV=production` selalu mematikan halaman debug walau `APP_DEBUG=true`; `migrate:fresh`, `db:wipe`, dan sejenisnya ditolak di produksi; bila `APP_URL` https, semua tautan dipaksa https dan cookie sesi otomatis `Secure`.
 - **Cache tanpa objek**: `cache.serializable_classes = false` menolak membangkitkan objek dari cache (mencegah *object injection*), jadi data yang di-cache harus berupa array (lihat `PlaceMapController`).
 - Data lain yang terkirim ke browser hanya info publik: tidak ada email, id akun, token, atau jalur berkas bukti di halaman maupun JSON; bukti kepemilikan hanya lewat `queue.evidence` (Admin). Rahasia `.env` tidak ikut ke berkas build (hanya `VITE_APP_NAME`), dan build tidak memuat *source map*.
-- Pemeriksaan berkala: `composer audit` dan `npm audit` (keduanya 0 celah per 15 Des 2026). Tes: `SecurityHardeningTest`.
+- **Halaman error** (`resources/views/errors`: 403, 404, 419, 429, 500, 503, serta 4xx/5xx umum) berbahasa Indonesia dan berdiri sendiri, tanpa database, sesi, atau Vite, jadi tetap tampil walau database mati. Halaman ini tidak pernah menampilkan pesan exception atau jalur berkas.
+- **Kontak pengelola**: isi `CONTACT_EMAIL` di `.env` sebelum publikasi. Alamatnya tampil di Kebijakan Privasi dan Syarat Penggunaan sebagai tempat pertanyaan dan permintaan hapus data (UU PDP). Bila kosong, teksnya kembali ke kalimat umum tanpa alamat.
+- Pemeriksaan berkala: `composer audit` dan `npm audit` (keduanya 0 celah per 15 Des 2026). Tes: `SecurityHardeningTest`, `PasswordResetTest`, `LegalAndErrorPagesTest`.
 
 ## Pengujian
 

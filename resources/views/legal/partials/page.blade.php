@@ -17,6 +17,16 @@
         </section>
     @endforeach
 
+    @if (config('ulinkabandung.contact_email'))
+        <section class="rounded-2xl border border-line/40 bg-white p-5 shadow-2xs">
+            <h2 class="text-base font-bold md:text-lg">Kontak pengelola</h2>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+                Pertanyaan atau permintaan terkait data pribadi:
+                <a href="mailto:{{ config('ulinkabandung.contact_email') }}" class="font-semibold text-brand underline">{{ config('ulinkabandung.contact_email') }}</a>
+            </p>
+        </section>
+    @endif
+
     <p class="text-sm text-ink-soft">
         Lihat juga <a href="{{ route($other[0]) }}" class="inline-flex min-h-9 items-center font-semibold text-brand hover:underline">{{ $other[1] }}</a>
         &middot; <a href="{{ route('help') }}" class="inline-flex min-h-9 items-center font-semibold text-brand hover:underline">Bantuan &amp; FAQ</a>
