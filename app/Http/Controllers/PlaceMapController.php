@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PlaceMapController extends Controller
 {
-    public const CACHE_KEY = 'map-points-v3';
+    public const CACHE_KEY = 'map-points-v4';
 
     private const CACHE_SECONDS = 300;
 
@@ -53,8 +53,12 @@ class PlaceMapController extends Controller
             $categories = $all->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name, 'color' => $colors[$c->id]])->values()->all();
             $districts = DB::table('districts')->orderBy('id')->pluck('name', 'id')->all();
 
-            return ['points' => $points, 'categories' => $categories, 'districts' => (object) $districts];
+            return ['points' => $points, 'categories' => $categories, 'districts' => $districts];
         });
+
+        // Cache hanya menyimpan array (cache.serializable_classes = false menolak objek demi keamanan);
+        // districts diubah menjadi objek JSON {id: nama} setelah diambil.
+        $payload['districts'] = (object) $payload['districts'];
 
         return response()->json($payload)->header('Cache-Control', 'public, max-age=120');
     }
