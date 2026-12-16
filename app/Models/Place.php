@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FacilityStatus;
 use App\Enums\OwnershipStatus;
 use App\Enums\PlaceSource;
 use App\Enums\PlaceStatus;
@@ -34,6 +35,8 @@ class Place extends Model
             'osm_aliases' => 'array',
             'wifi_speed' => WifiSpeed::class,
             'wifi_votes' => 'integer',
+            'socket_available' => 'boolean',
+            'socket_votes' => 'integer',
             'price_from' => 'integer',
             'price_votes' => 'integer',
         ];
@@ -86,6 +89,43 @@ class Place extends Model
             ->withPivot('status', 'updated_at');
     }
 
+    /** Fasilitas yang diringkas di kartu hasil pencarian: Wi-Fi, colokan, dan parkir (motor/mobil). */
+    public function quickFacilities(): BelongsToMany
+    {
+        return $this->facilities()->whereIn('facilities.code', ['wifi', 'colokan', 'parkir', 'parkir_mobil']);
+    }
+
+    /**
+     * Ringkasan Wi-Fi, colokan, dan parkir untuk kartu hasil, dengan aturan yang sama seperti filter kebutuhan:
+     * jawaban review (kecepatan Wi-Fi, suara colokan) atau fasilitas AVAILABLE berarti ada.
+     *
+     * @return array{wifi: ?bool, colokan: ?bool, parkir: ?bool} true = ada, false = tidak ada, null = belum diketahui
+     */
+    public function amenities(): array
+    {
+        $summary = function (array $codes, ?bool $fromReviews): ?bool {
+            $statuses = $this->quickFacilities->whereIn('code', $codes)->map(fn (Facility $f) => $f->pivot->status)->all();
+
+            return match (true) {
+                $fromReviews === true, in_array(FacilityStatus::AVAILABLE->value, $statuses, true) => true,
+                $fromReviews === false, in_array(FacilityStatus::UNAVAILABLE->value, $statuses, true) => false,
+                default => null,
+            };
+        };
+
+        return [
+            'wifi' => $summary(['wifi'], $this->wifi_speed ? true : null),
+            'colokan' => $summary(['colokan'], $this->socket_available),
+            'parkir' => $summary(['parkir', 'parkir_mobil'], null),
+        ];
+    }
+
+    /** Postingan Kabar Wargi yang menautkan tempat ini. */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
     public function openingHours(): HasMany
     {
         return $this->hasMany(OpeningHour::class)->orderBy('weekday')->orderBy('opens_at');
@@ -124,6 +164,18 @@ class Place extends Model
     public function submissions(): HasMany
     {
         return $this->hasMany(PlaceSubmission::class);
+    }
+
+    /** Foto resmi tempat (sampul + galeri) dari pemilik/Admin, urut posisi; position 1 = sampul. */
+    public function officialPhotos(): HasMany
+    {
+        return $this->hasMany(PlacePhoto::class)->orderBy('position');
+    }
+
+    /** Foto sampul resmi (posisi terkecil); null bila belum ada. Muat dengan with('coverPhoto') agar tidak N+1. */
+    public function coverPhoto(): HasOne
+    {
+        return $this->hasOne(PlacePhoto::class)->ofMany('position', 'min');
     }
 
     /** Foto pengunjung; hanya dari review PUBLISHED (foto review yang sedang dimoderasi ikut tersembunyi). */

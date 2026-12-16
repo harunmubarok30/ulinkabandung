@@ -101,7 +101,7 @@ class OsmImportTest extends TestCase
         $status = fn (string $code) => DB::table('place_facilities')->join('facilities', 'facilities.id', '=', 'facility_id')
             ->where('place_id', $id)->where('code', $code)->value('status');
 
-        $this->assertSame(8, DB::table('place_facilities')->where('place_id', $id)->count());
+        $this->assertSame(DB::table('facilities')->count(), DB::table('place_facilities')->where('place_id', $id)->count());
         $this->assertSame('AVAILABLE', $status('wifi'));
         $this->assertSame('UNAVAILABLE', $status('toilet'));
         $this->assertSame('UNKNOWN', $status('parkir'));

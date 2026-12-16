@@ -72,7 +72,7 @@ class PlaceMergeTest extends TestCase
         $this->assertSame(1, DB::table('opening_hours')->where('place_id', $keep->id)->count());
         $this->assertSame(15000, (int) DB::table('place_prices')->where('place_id', $keep->id)->value('min_price'));
         $this->assertSame('AVAILABLE', DB::table('place_facilities')->join('facilities', 'facilities.id', '=', 'facility_id')->where('place_id', $keep->id)->where('code', 'wifi')->value('status'));
-        $this->assertSame(8, DB::table('place_facilities')->where('place_id', $keep->id)->count());
+        $this->assertSame(DB::table('facilities')->count(), DB::table('place_facilities')->where('place_id', $keep->id)->count());
         $this->assertDatabaseHas('audit_logs', ['action' => 'place.merged', 'subject_id' => $keep->id]);
         $this->get("/tempat/{$keep->slug}")->assertOk()->assertSee('Kopinya enak.');
     }

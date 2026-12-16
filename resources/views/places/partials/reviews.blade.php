@@ -7,17 +7,17 @@
         $mine = auth()->id() === $review->user_id;
         $anonymous = $review->user?->isAnonymized();
     @endphp
-    <article id="review-{{ $review->public_id }}" class="rounded-xl border {{ $mine ? 'border-amber-300 bg-amber-50/40' : 'border-stone-200' }} p-4">
+    <article id="review-{{ $review->public_id }}" class="rounded-2xl border {{ $mine ? 'border-amber-300 bg-amber-50/40' : 'border-line/40' }} p-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 @if (! $anonymous && $review->user?->avatar_url)
                     <img src="{{ $review->user->avatar_url }}" alt="" referrerpolicy="no-referrer" class="size-8 rounded-full object-cover">
                 @else
-                    <span class="flex size-8 items-center justify-center rounded-full bg-stone-200 text-sm font-semibold text-stone-600">{{ $anonymous ? '–' : mb_strtoupper(mb_substr($review->user?->name ?? '?', 0, 1)) }}</span>
+                    <span class="flex size-8 items-center justify-center rounded-full bg-stone-200 text-sm font-semibold text-ink-soft">{{ $anonymous ? '–' : mb_strtoupper(mb_substr($review->user?->name ?? '?', 0, 1)) }}</span>
                 @endif
                 <div>
-                    <p class="text-sm font-semibold">{{ $review->user?->name ?? 'Pengguna terhapus' }} @if ($mine)<span class="text-xs font-normal text-amber-700">(Anda)</span>@endif</p>
-                    <p class="text-xs text-stone-500">{{ $review->published_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}@if ($review->version_no > 1) · diperbarui @endif</p>
+                    <p class="text-sm font-semibold">{{ $review->user?->name ?? 'Pengguna terhapus' }} @if ($mine)<span class="text-xs font-normal text-brand">(Anda)</span>@endif</p>
+                    <p class="text-xs text-ink-muted">{{ $review->published_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}@if ($review->version_no > 1) · diperbarui @endif</p>
                 </div>
             </div>
             <div class="text-right">
@@ -29,12 +29,15 @@
         </div>
 
         @if ($review->body)
-            <p class="mt-3 whitespace-pre-line text-sm text-stone-700">{{ $review->body }}</p>
+            <p class="mt-3 whitespace-pre-line text-sm text-ink-soft">{{ $review->body }}</p>
         @endif
 
-        @if ($review->wifi_speed || $review->price_from)
+        @if ($review->wifi_speed || $review->price_from || $review->has_socket !== null)
             <div class="mt-3 flex flex-wrap gap-1.5">
                 <x-wifi-badge :speed="$review->wifi_speed" />
+                @if ($review->has_socket !== null)
+                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $review->has_socket ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $review->has_socket ? '🔌 Ada colokan' : '🚫 Tidak ada colokan' }}</span>
+                @endif
                 <x-price-badge :amount="$review->price_from" prefix="Harga mulai" />
             </div>
         @endif
@@ -42,7 +45,7 @@
         @if ($review->photos->isNotEmpty())
             <div class="mt-3 flex flex-wrap gap-2">
                 @foreach ($review->photos as $photo)
-                    <a href="{{ $photo->url() }}" target="_blank" rel="noopener" class="block size-20 overflow-hidden rounded-lg bg-stone-100">
+                    <a href="{{ $photo->url() }}" target="_blank" rel="noopener" class="block size-20 overflow-hidden rounded-xl bg-surface-container">
                         <img src="{{ $photo->thumbUrl() }}" alt="Foto review" loading="lazy" class="size-full object-cover">
                     </a>
                 @endforeach
@@ -50,12 +53,12 @@
         @endif
 
         @if ($mine)
-            <p class="mt-3 text-xs text-stone-500">{{ $review->helpful_count }} orang terbantu</p>
+            <p class="mt-3 text-xs text-ink-muted">{{ $review->helpful_count }} orang terbantu</p>
         @elseif ($managesPlace)
-            <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-stone-500">
+            <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
                 <span>👍 {{ $review->helpful_count }} orang terbantu</span>
                 <span>{{ \App\Policies\ReviewPolicy::OWNER_CANNOT_MARK_HELPFUL }}</span>
-                <a href="{{ route('owner.dashboard') }}" class="text-stone-600 underline hover:text-stone-900">Laporkan ke Admin lewat Dasbor Pemilik</a>
+                <a href="{{ route('owner.dashboard') }}" class="inline-flex min-h-9 items-center text-ink-soft underline hover:text-ink">Laporkan ke Admin lewat Dasbor Pemilik</a>
             </div>
         @else
             <div class="mt-3 flex flex-wrap items-center gap-3 text-xs"
@@ -78,11 +81,11 @@
                         }
                     } }">
                 <button type="button" @click="vote()" :disabled="busy || voted" :aria-pressed="voted.toString()"
-                    class="rounded-full border px-3 py-1 font-medium disabled:cursor-default"
-                    :class="voted ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-stone-300 hover:bg-stone-50'">
+                    class="inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1.5 font-medium disabled:cursor-default"
+                    :class="voted ? 'border-amber-300 bg-amber-50 text-brand' : 'border-line/70 hover:bg-surface-low'">
                     👍 <span x-text="voted ? 'Membantu' : 'Tandai membantu'">Tandai membantu</span> · <span x-text="count">{{ (int) $review->helpful_count }}</span>
                 </button>
-                <button type="button" @click="openReportReview('{{ route('reviews.report', $review) }}')" class="text-stone-500 underline hover:text-red-700">Laporkan</button>
+                <button type="button" @click="openReportReview('{{ route('reviews.report', $review) }}')" class="inline-flex min-h-9 items-center px-1 text-ink-muted underline hover:text-red-700">Laporkan</button>
                 <p x-show="error" x-cloak x-text="error" role="alert" class="basis-full text-red-700"></p>
             </div>
         @endif

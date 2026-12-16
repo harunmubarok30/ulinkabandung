@@ -6,6 +6,36 @@ usulkan tempat baru. Proyek kuliah Pemrograman Web Lanjut, Universitas Widyatama
 Seluruh tumpukan teknologi bersifat sumber terbuka dan berjalan gratis di komputer sendiri:
 **Laravel 13 · PHP 8.5 · PostgreSQL 18 + PostGIS + pg_trgm · Leaflet + OpenStreetMap · Tailwind CSS 4 · Alpine.js**.
 
+Tampilan mengikuti project Stitch "UlinKaBandung Design System": token warna, huruf (Plus Jakarta Sans untuk judul, Inter untuk teks), dan sudut ada di `resources/css/app.css` (`@theme`), fontnya diatur di `vite.config.js`. Pakai kelas token (`bg-surface`, `text-ink`, `border-line/40`, `bg-brand`) dan bukan warna `stone`/`amber` langsung.
+
+Sampul kartu tempat memakai ilustrasi generik per kategori di `public/images/stitch/{code}.jpg` (dibuat di Stitch, tanpa papan nama usaha; `Category::coverUrl()`), bertanda "Ilustrasi kategori" dan bukan foto tempat tertentu. Foto asli berasal dari review pengunjung. Bila berkasnya dihapus, kartu kembali memakai warna kategori dan huruf awal nama.
+
+**Koleksi pribadi** (`collections`, `collection_places`; maks. 20 koleksi per pengguna): di halaman Tersimpan & koleksi, pengguna mengelompokkan tempat; hanya pemilik koleksi yang dapat melihat dan mengubahnya.
+
+**Pop-up preferensi** (Beranda: muncul sendiri di awal setiap sesi browser, termasuk saat beranda dimuat ulang, sampai pengunjung membuka menu lain; penanda sesi di `sessionStorage` `ulin.pref.session`; halaman hasil, Bantuan: tombol "Atur preferensi"/"Bantu pilihkan tempat"): kategori, cocok untuk, dan kebutuhan penting (Wi-Fi, colokan, parkir, buka sekarang; pilihan tanpa data ditandai "belum ada data" dan tidak bisa dipilih) dengan jumlah tempat cocok secara langsung dari `GET /cari/pratinjau` (kriteria dan urutan sama dengan `/cari`). Preferensi yang diingat disimpan di `localStorage` perangkat, bukan di server. Filter kebutuhan juga tersedia di `/cari` sebagai `needs[]=wifi|colokan|parkir`: Wi-Fi = fasilitas AVAILABLE atau Wi-Fi dari review; colokan = jawaban review "Ada colokan?" (suara terbanyak, `places.socket_available`) atau fasilitas colokan AVAILABLE; parkir = fasilitas parkir/parkir mobil AVAILABLE. Formulir cari tidak lagi menampilkan chip kebutuhan; setiap kartu hasil menampilkan info singkat Wi-Fi, colokan, dan parkir (hijau = ada, coret = tidak ada, garis putus "?" = belum ada info) dengan aturan yang sama, lewat relasi `Place::quickFacilities` dan `Place::amenities()`.
+
+**Bantuan & FAQ** (`/bantuan`): panduan singkat 5 langkah dan FAQ untuk tamu dan pengguna baru; angka aturan (poin, batas usulan) diambil dari config.
+
+**Pencarian kawasan**: kata kunci cocok dengan nama tempat, alamat, atau nama kecamatan ("Dago", "Coblong"); kecocokan nama tampil lebih dulu.
+
+**Pemberitahuan usulan**: keputusan Admin atas usulan setelah `users.submissions_seen_at` tampil sebagai titik di tombol akun dan menu Akun (navigasi bawah), angka di menu "Usulan saya", serta label "Baru"; membuka "Usulan saya" menandainya sudah dibaca.
+
+**Kebijakan Privasi** (`/privasi`) dan **Syarat Penggunaan** (`/syarat`) ditautkan di footer dan formulir daftar. Navigasi bawah HP berisi 5 menu (Beranda, Jelajah, Komunitas, Tersimpan, Akun); Usulkan tempat ada di menu akun, pintasan Akun, Beranda, dan kolom samping Postingan Komunitas; Terdekat ada di Jelajah, Beranda, dan pintasan Akun. Navbar desktop (≥ 1024 px): Beranda, Jelajah, Postingan Komunitas, Usulkan tempat (label dipersingkat di 1024–1279 px agar tidak terlipat), dan khusus ADMIN "Panel admin" (menyala di halaman admin dan moderasi); tautan Pemilik Tempat tampil di navbar mulai 1280 px (di bawahnya lewat menu akun). Nomor halaman memakai `resources/views/vendor/pagination/tailwind.blade.php`.
+
+**Tombol Kembali** (`<x-back-link>`, tujuan dihitung `App\Support\BackLink`) tampil otomatis dari layout di setiap halaman kecuali Beranda; di peta Jelajah berupa tombol ikon di samping kotak cari. Tujuannya halaman sebelumnya di situs ini (lengkap dengan filternya). Halaman formulir/aksi (tulis postingan, usulkan, ubah, tambah, masuk, daftar) dilewati sehingga setelah aksi tombol menuju menu sebelum aksi. A → B lalu Kembali ke A tidak memantul ke B lagi, dan tujuan yang diingat di sesi (`back_links`, 40 halaman terakhir) tetap dipakai saat halaman dimuat ulang atau sesudah aksi di halaman yang sama. Tanpa riwayat (tautan langsung, datang dari situs lain) tombol menuju halaman induk: detail tempat ke `/cari`, postingan ke Postingan Komunitas, menu admin ke Panel admin (Laporan Penilaian Tempat bagi Pemilik Tempat ke "Tempat saya"), formulir admin ke daftarnya, halaman lain ke Beranda. Halaman berkolom tengah menyelaraskan tombol lewat `@section('backWidth', 'max-w-…')`.
+
+**Postingan Komunitas** (nama di kode: Kabar Wargi; `/kabar`; menu bawah HP "Komunitas", navbar "Komunitas" di 1024–1279 px dan "Postingan Komunitas" mulai 1280 px; tabel `posts`, `post_photos`, `post_likes`, `post_comments`, `post_reports`, rincian di `ERD.md` bagian 4): linimasa cerita dan foto pengunjung. Pengguna terdaftar menulis kabar (`/kabar/tulis`) dengan 0–5 foto (diunggah satu per satu lewat `POST /foto`, diperkecil di perangkat bila besar, lalu diproses `PhotoService`), cerita ≤ 1.000 karakter dengan tagar, kategori master wajib (Cafe, Kuliner, Wisata, Tempat Nongkrong), dan tautan tempat opsional (kategori lalu mengikuti tempat). Kabar langsung tayang; kartu bisa disukai (termasuk ketuk dua kali pada foto), dikomentari langsung dari linimasa, dibagikan, dan tempatnya disimpan ke Tersimpan. **Tamu hanya membaca**: suka, komentar, laporan, dan menulis terkunci dengan ajakan masuk; di halaman detail tamu hanya melihat 1 komentar terbaru. Filter topik (`?kategori=`), tempat (`?tempat=`), dan "Kabar saya" (`?saya=1`, termasuk yang disembunyikan); muat lanjutan otomatis (cursor). Halaman tempat menampilkan 3 kabar terbaru tentangnya. Postingan Admin bertanda "Warta Resmi". **Pemilik Tempat** terverifikasi dapat melaporkan postingan yang menautkan tempatnya ke Admin (menu kartu "Laporkan ke Admin" atau dasbor Tempat saya; alasan + penjelasan ≥ 10 karakter; `post_reports.from_owner`): postingan tetap tayang sampai Admin menyetujui take down, laporannya tampil paling atas di antrean Admin, dan statusnya (menunggu / disetujui / ditolak) terlihat di dasbor Tempat saya. Laporan (sekali per pengguna per tulisan) diputus Admin di **Laporan Postingan Komunitas** (`/moderasi/kabar`): sembunyikan atau abaikan, sekali untuk semua laporan atas tulisan yang sama, bisa ditayangkan kembali, dan tercatat di audit log. Data demo: `php artisan db:seed --class=KabarDemoSeeder`, hapus dengan `php artisan kabar:hapus-demo`.
+
+**Data dummy presentasi** (`database/seeders/PresentasiDemoSeeder.php`): `php artisan db:seed --class=PresentasiDemoSeeder` mengisi data yang masih kosong untuk keperluan demo: ±220 review dari 8 akun `ulasan-demo-*@example.test` di 56 tempat (lewat `ReviewService`, sehingga rating, Wi-Fi, colokan, harga, dan "cocok untuk" diringkas dengan aturan yang sama seperti review asli; minimal 3 suara per tempat), status fasilitas yang masih "belum diketahui", jam buka untuk tempat yang belum punya (filter "Buka sekarang"), dan satu kasus moderasi (review spam dilaporkan 3×). Data asli tidak ditimpa, dan Kopi Progo sengaja dibiarkan untuk demo review langsung. Semua perubahan dicatat di `storage/app/private/presentasi-demo.json`; `php artisan presentasi:hapus-demo` mengembalikannya persis seperti sebelum diisi.
+
+**Jelajah peta** (`/jelajah`): peta penuh dengan pencarian, penyaring kategori, dan kartu tempat terpilih. Hasil pencarian (`/cari`) memakai ubin kategori, kartu hasil, dan peta samping.
+
+**Retensi audit log**: `audit:prune` (terjadwal harian 02.30) menghapus catatan lebih tua dari `audit_retention_days` (90 hari, sekitar 3 bulan); `--dry-run` hanya menghitung.
+
+**Foto resmi tempat** (`place_photos`, maks. 8 per tempat; posisi 1 = sampul) diunggah pemilik terverifikasi atau Admin di editor tempat (bagian "Foto tempat"; `PlacePolicy::managePhotos`). Fotonya melewati pemeriksaan isi berkas, penghapusan EXIF/GPS, kompresi, dan thumbnail yang sama dengan foto review (`PhotoService`), lalu tampil sebagai galeri di halaman tempat, sampul kartu (menggantikan ilustrasi kategori), dan foto pertama di jendela peta. Foto ikut pindah saat `places:merge`, berkasnya dihapus saat foto atau tempat dihapus, dan `places:trim` tidak pernah menghapus tempat yang punya foto resmi.
+
+**Poin, level, dan lencana kontribusi** dihitung dari data yang ada (`ContributionService`, aturan di `config/ulinkabandung.php` bagian `contribution`): usulan DISETUJUI 50 poin, review tayang 10 poin; level Warga Baru (0), Warga Lokal (100), Penjelajah Aktif (500); lencana Penyumbang Pertama, Kurator Lokal, dan Kritikus Aktif. Tampil di halaman Akun dan di halaman konfirmasi usulan terkirim (`/usulan-saya/{id}/terkirim`). Tidak ada tabel poin terpisah, jadi angkanya selalu sama dengan data aslinya.
+
 Aplikasi ini mengikuti dokumen rancangan **PRD / Perancangan / ERD V.4** (31 kebutuhan, 24 flowchart, 22 tabel). Nomor FC-x di
 komentar kode merujuk ke flowchart pada dokumen Perancangan.
 
@@ -65,6 +95,18 @@ php artisan places:merge 1131 518        # gabungkan tempat ganda #518 ke #1131 
 php artisan places:trim cafe=200 kuliner=100   # pratinjau pemangkasan per kategori; tambah --force untuk menghapus
 ```
 
+### Batas unggah foto (php.ini)
+
+Foto HP umumnya 2–12 MB (iPhone 48 MP bisa lebih). Formulir review, Postingan Komunitas, dan foto resmi tempat memperkecil foto di perangkat lebih dulu (sisi terpanjang 2000 px, JPEG 0,86; `resources/js/image-shrink.js`), sehingga yang terkirim biasanya 300 KB–1 MB, lalu server memeriksa dan memperkecilnya lagi ke 1600 px. Sebagai cadangan (peramban lama) dan untuk 8 foto resmi sekaligus, atur PHP di komputer dan server:
+
+```ini
+upload_max_filesize = 8M
+post_max_size = 40M
+memory_limit = 256M   ; memproses foto sampai 40 MP butuh ±160 MB
+```
+
+Aturan aplikasi tetap: tiap foto paling besar 5 MB setelah diperkecil.
+
 ### Menjalankan
 
 ```bash
@@ -78,6 +120,8 @@ Ada dua cara masuk: **email + kata sandi** (`/masuk`; daftar mandiri di `/daftar
 dan **Google**. Satu akun boleh memakai keduanya: email unik, dan akun Google dapat memasang kata sandi di halaman Akun.
 
 **Verifikasi email.** Akun email + kata sandi baru bisa masuk setelah membuka tautan bertanda tangan yang dikirim ke emailnya (berlaku 60 menit; di halaman `/masuk` ada tombol kirim ulang, dibatasi 3 kali per jam per email). Ini mencegah orang mendaftar dengan email milik orang lain. Akun yang belum terverifikasi tidak punya data dan boleh digantikan pendaftar berikutnya dengan email yang sama. Akun Google, akun buatan Admin, dan akun lama otomatis terverifikasi.
+
+**Lupa kata sandi.** Tautan "Lupa kata sandi?" di `/masuk` membuka `/lupa-kata-sandi`. Pengguna mengisi email, lalu menerima tautan `/atur-ulang-kata-sandi/{token}`: berlaku 60 menit, sekali pakai, dan tokennya disimpan sebagai hash di tabel `password_reset_tokens`. Jawabannya selalu sama, baik email terdaftar maupun tidak, supaya orang tidak bisa menebak email mana yang punya akun. Permintaan dibatasi 5 kali per 10 menit. Tautan di email selalu dibangun dari `APP_URL`, bukan dari header Host pengunjung (mencegah *password reset poisoning*); di produksi, `trustHosts` juga menolak Host asing. Membuka tautan membuktikan email milik pengguna, jadi email ikut ditandai terverifikasi. Akun yang sudah dihapus tidak dilayani. Fitur ini butuh SMTP sungguhan; dengan `MAIL_MAILER=log` tautannya hanya tertulis di log.
 
 Pengiriman email memakai `MAIL_*` di `.env`. Bawaannya `MAIL_MAILER=log`: email tidak benar-benar terkirim, tautannya hanya tertulis di `storage/logs/laravel.log`. Untuk mengirim sungguhan, isi misalnya (Mailtrap untuk uji, atau SMTP Gmail dengan *App Password*):
 
@@ -134,7 +178,22 @@ Pin tempat dinilai dari tabel `districts` (poligon batas), dalam tiga tingkat:
 - Pemetaan kategori impor OSM: `amenity=cafe` → Cafe; restoran, fast food, food court → Kuliner; atraksi, museum, viewpoint, kebun binatang, taman hiburan, galeri → Wisata; **taman (`leisure=park`) → Tempat Nongkrong**. Taman yang sudah terlanjur diimpor sebagai Wisata (259 tempat) dipindahkan ke Tempat Nongkrong; daftar id-nya disimpan untuk pengembalian bila perlu.
 - `places:import-osm` hanya mengimpor tempat di kecamatan Kota Bandung (kode BPS berawalan `3273`, diatur `osm_import_bps_prefix` di `config/ulinkabandung.php`). Cimahi, Kabupaten Bandung, dan zona sekitar hanya terisi lewat usulan pengguna.
 - Impor OSM melewati elemen yang namanya sama dengan tempat lain dalam 30 m (`osm_duplicate_radius_m`; OSM sering memetakan satu tempat sebagai titik dan bangunan) serta elemen yang pernah digabung lewat `places:merge` (`places.osm_aliases`), jadi tempat ganda yang sudah dibersihkan tidak muncul lagi.
-- `places:trim` memangkas jumlah tempat per kategori. Tempat dengan data pengguna (review, favorit, pemilik, usulan, laporan, harga, menu) atau bukan dari OSM selalu dipertahankan; sisanya diurutkan dari yang punya jam buka dan alamat, lalu bergiliran per kecamatan agar sebaran peta tetap merata. Titik OSM yang dihapus (lewat `places:trim` atau hapus tempat di panel Admin) dicatat di `osm_exclusions` dan dilewati impor ulang; hapus barisnya untuk mengizinkan titik itu masuk lagi. Pemangkasan 22 Nov 2026: 2.073 → 470 tempat (Cafe 200, Kuliner 100, Tempat Nongkrong 100, Wisata 70).
+- `places:trim` memangkas jumlah tempat per kategori. Tempat dengan data pengguna (review, favorit, koleksi, kabar, pemilik, usulan, laporan, harga, menu, foto resmi) atau bukan dari OSM selalu dipertahankan; sisanya diurutkan dari yang punya jam buka dan alamat, lalu bergiliran per kecamatan agar sebaran peta tetap merata. Titik OSM yang dihapus (lewat `places:trim` atau hapus tempat di panel Admin) dicatat di `osm_exclusions` dan dilewati impor ulang; hapus barisnya untuk mengizinkan titik itu masuk lagi. Pemangkasan 22 Nov 2026: 2.073 → 470 tempat (Cafe 200, Kuliner 100, Tempat Nongkrong 100, Wisata 70).
+
+## Publikasi ke server
+
+Panduan memasang di server Ubuntu (database di Docker, PHP 8.5 + Nginx, HTTPS, queue, cron, backup) beserta file konfigurasinya ada di [`deploy/README.md`](deploy/README.md). File `docker-compose.yml` di akar proyek hanya untuk pengembangan.
+
+## Keamanan
+
+- **Header keamanan** (`App\Http\Middleware\SecurityHeaders`, semua respons): `X-Frame-Options: SAMEORIGIN` dan CSP `frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'` (anti-clickjacking, anti-pembajakan formulir), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (lokasi hanya untuk situs ini; kamera, mikrofon, pembayaran, USB dimatikan), `Cross-Origin-Opener-Policy: same-origin`, HSTS 1 tahun khusus lewat HTTPS, dan `X-Powered-By` (versi PHP) dihapus. CSP tidak membatasi script karena Alpine dan Leaflet membutuhkannya. Di server, set juga `expose_php = Off` di `php.ini`.
+- **Hak akses foto** (`MediaController`): foto resmi tempat publik; foto postingan publik selama tayang, sesudah di-*take down* hanya penulis, Admin, dan Pemilik tempat yang dibahas; foto review publik bila foto aktif dari review yang tayang, selain itu (disembunyikan, dimoderasi, versi lama) hanya penulis, Admin, dan Pemilik tempat itu; foto sementara hanya pengunggahnya. Yang tidak berhak mendapat 404. Foto yang bisa diturunkan di-cache 1 jam (`public, max-age=3600`), foto privat `private, no-store`.
+- **Jaring pengaman produksi** (`AppServiceProvider::hardenProduction`): `APP_ENV=production` selalu mematikan halaman debug walau `APP_DEBUG=true`; `migrate:fresh`, `db:wipe`, dan sejenisnya ditolak di produksi; bila `APP_URL` https, semua tautan dipaksa https dan cookie sesi otomatis `Secure`.
+- **Cache tanpa objek**: `cache.serializable_classes = false` menolak membangkitkan objek dari cache (mencegah *object injection*), jadi data yang di-cache harus berupa array (lihat `PlaceMapController`).
+- Data lain yang terkirim ke browser hanya info publik: tidak ada email, id akun, token, atau jalur berkas bukti di halaman maupun JSON; bukti kepemilikan hanya lewat `queue.evidence` (Admin). Rahasia `.env` tidak ikut ke berkas build (hanya `VITE_APP_NAME`), dan build tidak memuat *source map*.
+- **Halaman error** (`resources/views/errors`: 403, 404, 419, 429, 500, 503, serta 4xx/5xx umum) berbahasa Indonesia dan berdiri sendiri, tanpa database, sesi, atau Vite, jadi tetap tampil walau database mati. Halaman ini tidak pernah menampilkan pesan exception atau jalur berkas.
+- **Kontak pengelola**: isi `CONTACT_EMAIL` di `.env` sebelum publikasi. Alamatnya tampil di Kebijakan Privasi dan Syarat Penggunaan sebagai tempat pertanyaan dan permintaan hapus data (UU PDP). Bila kosong, teksnya kembali ke kalimat umum tanpa alamat.
+- Pemeriksaan berkala: `composer audit` dan `npm audit` (keduanya 0 celah per 15 Des 2026). Tes: `SecurityHardeningTest`, `PasswordResetTest`, `LegalAndErrorPagesTest`.
 
 ## Pengujian
 
@@ -159,11 +218,11 @@ php artisan test
 ```
 app/Http/Controllers   controller tipis: menerjemahkan HTTP
 app/Http/Requests      validasi (FormRequest) dan DTO tervalidasi
-app/Policies           otorisasi (ReviewPolicy, PlacePolicy, PlaceSubmissionPolicy, UserPolicy)
-app/Services           logika bisnis + transaksi (Review, Moderation, PlaceInfo, PlaceSubmission, PlaceReport, PlaceAdmin, Account, UserRole, UserAdmin, MasterDataAdmin, PhotoService, OsmImport)
-app/Console/Commands   places:import-osm, places:merge, places:trim, user:role, user:verify, photos:purge-staged
+app/Policies           otorisasi (ReviewPolicy, PlacePolicy, PlaceSubmissionPolicy, UserPolicy, PostPolicy, PostCommentPolicy)
+app/Services           logika bisnis + transaksi (Review, Moderation, PlaceInfo, PlaceSubmission, PlaceReport, PlaceAdmin, Account, UserRole, UserAdmin, MasterDataAdmin, PhotoService, OsmImport, Post untuk Kabar Wargi)
+app/Console/Commands   places:import-osm, places:merge, places:trim, user:role, user:verify, photos:purge-staged, audit:prune (+ kabar:hapus-demo di routes/console.php)
 database/migrations    15 migrasi (13 dibangkitkan dari 01_schema.sql oleh gen_migrations.ps1 di proyek dokumen; 2026_11_04 menambah login kata sandi, 2026_11_05 verifikasi email)
-resources/js           map.js (Leaflet), place.js (halaman tempat & review), editor.js (editor & usulan)
+resources/js           map.js (Leaflet), place.js (halaman tempat & review), editor.js (editor & usulan), kabar.js (Kabar Wargi & toast), preferences.js, drag-scroll.js
 config/ulinkabandung.php  angka-angka rancangan (ambang laporan 3, SLA 24 jam, radius 100 m / 5 km, dst.)
 ```
 

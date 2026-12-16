@@ -2,7 +2,11 @@ import Alpine from 'alpinejs';
 import { initHomeMap, initPinPicker, initPlacesMap } from './map';
 import { placePage, reviewForm } from './place';
 import { placeEditor, submissionForm } from './editor';
+import { initDragScroll } from './drag-scroll';
+import { initShrinkInputs } from './image-shrink';
 import { initLoader } from './loader';
+import { preferencePopup } from './preferences';
+import { kabarFeed, kabarPost, postComposer, reportDialog, toaster } from './kabar';
 import { nearMe } from './nearby';
 import { initPasswordToggles } from './password-toggle';
 
@@ -12,11 +16,19 @@ Alpine.data('reviewForm', reviewForm);
 Alpine.data('placeEditor', placeEditor);
 Alpine.data('submissionForm', submissionForm);
 Alpine.data('nearMe', nearMe);
+Alpine.data('preferencePopup', preferencePopup);
+Alpine.data('kabarPost', kabarPost);
+Alpine.data('kabarFeed', kabarFeed);
+Alpine.data('postComposer', postComposer);
+Alpine.data('reportDialog', reportDialog);
+Alpine.data('toaster', toaster);
 Alpine.start();
 initLoader();
 
 document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
+    initDragScroll();
+    initShrinkInputs();
 
     const el = document.getElementById('map');
     if (el) {

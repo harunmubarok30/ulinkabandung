@@ -129,7 +129,7 @@ class PlaceOwnerRoleTest extends TestCase
 
         $this->actingAs($owner)->get('/pemilik?bintang=5')->assertSee('Kopinya mantap sekali.')->assertDontSee('Antrenya lama.');
         $this->actingAs($owner)->get('/pemilik?tempat='.$theirs->slug)->assertDontSee('Review tempat lain.'); // tempat orang lain diabaikan
-        $this->actingAs($owner)->get('/')->assertSee('Tempat saya')->assertSee('Laporan review')->assertDontSee('Antrean tempat');
+        $this->actingAs($owner)->get('/')->assertSee('Tempat saya')->assertSee('Laporan Penilaian Tempat')->assertDontSee('Antrean tempat');
     }
 
     public function test_users_cannot_open_the_owner_menu(): void
@@ -165,10 +165,10 @@ class PlaceOwnerRoleTest extends TestCase
 
         $html = $this->actingAs($owner)->get('/')->assertOk()->assertSee('1 laporan terbuka')->getContent();
         $nav = substr($html, strpos($html, '<nav'), strpos($html, '</header>') - strpos($html, '<nav'));
-        $this->assertStringContainsString('lg:inline-flex', $nav);
+        $this->assertStringContainsString('xl:inline-flex', $nav); // di bawah 1280 px lewat menu akun agar navbar (kini dengan Kabar) tidak meluap
         $this->assertSame(2, substr_count($nav, 'href="'.route('owner.dashboard').'"')); // navbar + menu akun (HP)
 
-        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Tempat saya')->assertDontSee('Laporan review');
+        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Tempat saya')->assertDontSee('Laporan Penilaian Tempat');
         $this->actingAs($this->admin())->get('/')->assertDontSee('Tempat saya')->assertDontSee('laporan terbuka');
     }
 
@@ -201,7 +201,7 @@ class PlaceOwnerRoleTest extends TestCase
         $this->assertSame('PUBLISHED', $review->fresh()->status->value); // tetap tayang selama ditinjau
         $this->assertSame(1, (int) DB::table('places')->where('id', $mine->id)->value('review_count'));
 
-        // Pemilik tidak memutus laporannya sendiri; kasusnya tidak muncul di "Laporan review" miliknya.
+        // Pemilik tidak memutus laporannya sendiri; kasusnya tidak muncul di "Laporan Penilaian Tempat" miliknya.
         $this->actingAs($owner)->get('/moderasi')->assertDontSee('Review fitnah tanpa pernah datang.');
         $this->actingAs($owner)->post("/moderasi/kasus/{$case->id}/keputusan", ['decision' => 'TAKEDOWN'])->assertForbidden();
         $this->actingAs($owner)->get('/pemilik')->assertSee('Sudah dilaporkan ke Admin')->assertDontSee('Laporkan ke Admin');
@@ -275,7 +275,10 @@ class PlaceOwnerRoleTest extends TestCase
 
         $this->assertStringContainsString('>Beranda</a>', $header);
         $this->assertStringNotContainsString('href="'.route('nearby').'"', $header);
-        $this->assertStringContainsString('href="'.route('nearby').'"', $html); // Terdekat tetap di navigasi bawah HP
+        // Terdekat tidak lagi di navigasi bawah (5 menu), tetapi tetap terjangkau dari Jelajah, Beranda, dan pintasan Akun.
+        foreach (['/jelajah', '/', '/akun'] as $page) {
+            $this->assertStringContainsString('href="'.route('nearby').'"', $this->get($page)->assertOk()->getContent(), $page);
+        }
     }
 
     public function test_review_text_allows_four_characters_up_to_two_hundred_words(): void
@@ -296,7 +299,7 @@ class PlaceOwnerRoleTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get("/tempat/{$place->slug}")->assertOk()
             ->assertDontSee('+ Tambah detail')
-            ->assertSee('Ceritakan pengalaman Anda (opsional, 4 karakter sampai 200 kata)')
+            ->assertSee('Ceritakan pengalamanmu')->assertSee('opsional, 4 karakter sampai 200 kata')
             ->assertSee('Unggah foto');
     }
 }

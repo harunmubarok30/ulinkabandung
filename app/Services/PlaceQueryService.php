@@ -26,18 +26,27 @@ class PlaceQueryService
         $query = Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto', 'quickFacilities'])
             ->when($c->q, function (Builder $q, string $term): void {
-                // ILIKE dilayani indeks GIN trigram pada places.name.
-                $q->where('places.name', 'ilike', '%'.$this->escapeLike($term).'%');
+                // Kata kunci cocok dengan nama tempat (indeks GIN trigram), alamat, atau nama kecamatan, sehingga
+                // "Dago" atau "Coblong" juga menemukan tempat di kawasan itu. Kecocokan nama tetap diurutkan lebih dulu.
+                $like = '%'.$this->escapeLike($term).'%';
+                $q->where(fn (Builder $w) => $w->where('places.name', 'ilike', $like)
+                    ->orWhere('places.address', 'ilike', $like)
+                    ->orWhereIn('places.district_id', fn ($d) => $d->select('id')->from('districts')->where('name', 'ilike', $like)));
             })
             ->when($c->category, fn (Builder $q, string $code) => $q->whereHas('category', fn ($w) => $w->where('code', $code)))
             ->when($c->district, fn (Builder $q, int $id) => $q->where('places.district_id', $id))
             ->when($c->suitability, fn (Builder $q, string $tag) => $q->suitableFor($tag))
             ->when($c->openNow, fn (Builder $q) => $q->openAt(now()));
 
+        foreach ($c->needs as $need) {
+            $this->applyNeed($query, $need);
+        }
+
         if ($c->q) {
-            $query->orderByRaw('similarity(places.name, ?) DESC', [$c->q]);
+            $query->orderByRaw('(places.name ILIKE ?) DESC', ['%'.$this->escapeLike($c->q).'%'])
+                ->orderByRaw('similarity(places.name, ?) DESC', [$c->q]);
         }
 
         return $query
@@ -47,6 +56,44 @@ class PlaceQueryService
             ->orderBy('places.id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
+    }
+
+    /**
+     * Jumlah tempat aktif yang memenuhi setiap kebutuhan, supaya pilihan yang belum punya data bisa ditandai.
+     *
+     * @return array<string, int>
+     */
+    public function needCounts(): array
+    {
+        $counts = [];
+        foreach (array_keys(SearchCriteria::NEEDS) as $need) {
+            $query = Place::query()->active();
+            $this->applyNeed($query, $need);
+            $counts[$need] = $query->count();
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Kebutuhan penting dari pop-up preferensi dan chip pencarian. Wi-Fi dihitung ada bila fasilitasnya AVAILABLE
+     * atau pengunjung sudah menilai kecepatannya di review; colokan dari jawaban review (suara terbanyak) atau fasilitas colokan; parkir dari parkir motor/mobil.
+     */
+    private function applyNeed(Builder $query, string $need): void
+    {
+        $facility = fn (array $codes) => fn ($q) => $q->select(DB::raw(1))
+            ->from('place_facilities')
+            ->join('facilities', 'facilities.id', '=', 'place_facilities.facility_id')
+            ->whereColumn('place_facilities.place_id', 'places.id')
+            ->where('place_facilities.status', 'AVAILABLE')
+            ->whereIn('facilities.code', $codes);
+
+        match ($need) {
+            'wifi' => $query->where(fn (Builder $w) => $w->whereNotNull('places.wifi_speed')->orWhereExists($facility(['wifi']))),
+            'colokan' => $query->where(fn (Builder $w) => $w->where('places.socket_available', true)->orWhereExists($facility(['colokan']))),
+            'parkir' => $query->whereExists($facility(['parkir', 'parkir_mobil'])),
+            default => null,
+        };
     }
 
     /**
@@ -61,7 +108,7 @@ class PlaceQueryService
         return Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->selectRaw("ST_Distance(places.location, $ref) AS distance_m", [$lng, $lat])
             ->whereRaw("ST_DWithin(places.location, $ref, ?)", [$lng, $lat, config('ulinkabandung.nearby_radius_m')])
             ->orderByRaw("places.location <-> $ref", [$lng, $lat])
@@ -80,7 +127,7 @@ class PlaceQueryService
         return Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->selectRaw("ST_Distance(places.location, $ref) AS distance_m", [$lng, $lat])
             ->whereRaw("ST_DWithin(places.location, $ref, ?)", [$lng, $lat, $radiusM])
             ->when($category, fn (Builder $q, string $code) => $q->whereHas('category', fn ($w) => $w->where('code', $code)))
@@ -114,7 +161,7 @@ class PlaceQueryService
         return Place::query()
             ->active()
             ->withCoordinates()
-            ->with(['category', 'district', 'openingHours', 'price'])
+            ->with(['category', 'district', 'openingHours', 'price', 'coverPhoto'])
             ->orderByDesc('places.review_count')
             ->orderByRaw('CASE WHEN places.review_count > 0 THEN places.rating_sum::float / places.review_count END DESC NULLS LAST')
             // Belum ada review: tempat yang datanya lengkap (jam buka, harga) lebih berguna ditampilkan lebih dulu.

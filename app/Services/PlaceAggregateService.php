@@ -5,7 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Menghitung ulang rating_sum, review_count, ringkasan Wi-Fi dan harga mulai dari, serta chip "Cocok untuk" sebuah
+ * Menghitung ulang rating_sum, review_count, ringkasan Wi-Fi, colokan, dan harga mulai dari, serta chip "Cocok untuk" sebuah
  * tempat dari review berstatus PUBLISHED. Dipakai review (FC-4C), moderasi (FC-7B), hapus akun (FC-13),
  * penghapusan permanen review, dan penggabungan tempat ganda.
  */
@@ -24,7 +24,7 @@ class PlaceAggregateService
             'review_count' => (int) $agg->cnt,
         ]);
 
-        // Wi-Fi: pilihan terbanyak (seri → yang paling baru dipilih). Harga mulai dari: median, dibulatkan ke Rp500.
+        // Wi-Fi dan colokan: pilihan terbanyak (seri → yang paling baru dipilih). Harga mulai dari: median, dibulatkan ke Rp500.
         DB::update(
             "UPDATE places p SET
                 wifi_votes = w.votes,
@@ -32,13 +32,19 @@ class PlaceAggregateService
                     SELECT r.wifi_speed FROM reviews r
                     WHERE r.place_id = p.id AND r.status = 'PUBLISHED' AND r.wifi_speed IS NOT NULL
                     GROUP BY r.wifi_speed ORDER BY count(*) DESC, max(r.published_at) DESC, max(r.id) DESC LIMIT 1) END,
+                socket_votes = s.votes,
+                socket_available = CASE WHEN s.votes > 0 THEN (
+                    SELECT r.has_socket FROM reviews r
+                    WHERE r.place_id = p.id AND r.status = 'PUBLISHED' AND r.has_socket IS NOT NULL
+                    GROUP BY r.has_socket ORDER BY count(*) DESC, max(r.published_at) DESC, max(r.id) DESC LIMIT 1) END,
                 price_votes = pr.votes,
                 price_from = CASE WHEN pr.votes > 0 THEN GREATEST(1000, (round(pr.median / 500) * 500)::int) END
              FROM (SELECT count(*) AS votes FROM reviews WHERE place_id = ? AND status = 'PUBLISHED' AND wifi_speed IS NOT NULL) w,
+                  (SELECT count(*) AS votes FROM reviews WHERE place_id = ? AND status = 'PUBLISHED' AND has_socket IS NOT NULL) s,
                   (SELECT count(*) AS votes, percentile_cont(0.5) WITHIN GROUP (ORDER BY price_from) AS median
                    FROM reviews WHERE place_id = ? AND status = 'PUBLISHED' AND price_from IS NOT NULL) pr
              WHERE p.id = ?",
-            [$placeId, $placeId, $placeId],
+            [$placeId, $placeId, $placeId, $placeId],
         );
 
         DB::table('place_suitabilities')->where('place_id', $placeId)->delete();

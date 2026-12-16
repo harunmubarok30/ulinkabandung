@@ -35,6 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'role' => UserRole::class,
             'password' => 'hashed',
             'last_login_at' => 'datetime',
+            'submissions_seen_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'anonymized_at' => 'datetime',
         ];
@@ -85,6 +86,15 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /** Pemilik Tempat: mengelola dan memantau review tempat yang klaimnya disetujui Admin. */
+    /** Jumlah usulan yang sudah diputuskan Admin sejak pengguna terakhir membuka "Usulan saya" (pemberitahuan). */
+    public function unseenSubmissionDecisions(): int
+    {
+        return $this->submissions()
+            ->whereIn('status', ['APPROVED', 'REJECTED'])
+            ->when($this->submissions_seen_at, fn ($q, $seen) => $q->where('reviewed_at', '>', $seen))
+            ->count();
+    }
+
     public function isPlaceOwner(): bool
     {
         return $this->role === UserRole::OWNER;
@@ -140,5 +150,32 @@ class User extends Authenticatable implements MustVerifyEmail
     public function moderatedCases(): HasMany
     {
         return $this->hasMany(ModerationCase::class, 'moderator_id');
+    }
+
+    public function collections(): HasMany
+    {
+        return $this->hasMany(Collection::class);
+    }
+
+    /** Postingan Kabar Wargi milik pengguna ini. */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function postComments(): HasMany
+    {
+        return $this->hasMany(PostComment::class);
+    }
+
+    /** Postingan yang disukai (tabel asosiatif post_likes). */
+    public function likedPosts(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class, 'post_likes')->withPivot('created_at');
+    }
+
+    public function postReports(): HasMany
+    {
+        return $this->hasMany(PostReport::class, 'reporter_id');
     }
 }

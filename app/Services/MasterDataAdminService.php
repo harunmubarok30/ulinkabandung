@@ -43,9 +43,10 @@ class MasterDataAdminService
     {
         DB::transaction(function () use ($category, $admin): void {
             $used = DB::table('places')->where('category_id', $category->id)->count()
-                + DB::table('place_submissions')->where('category_id', $category->id)->count();
+                + DB::table('place_submissions')->where('category_id', $category->id)->count()
+                + DB::table('posts')->where('category_id', $category->id)->count();
             if ($used > 0) {
-                throw new DomainRuleException("Kategori \"{$category->name}\" masih dipakai {$used} tempat/usulan, jadi tidak dapat dihapus.");
+                throw new DomainRuleException("Kategori \"{$category->name}\" masih dipakai {$used} tempat/usulan/postingan, jadi tidak dapat dihapus.");
             }
 
             $category->delete();

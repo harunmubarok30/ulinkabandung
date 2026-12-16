@@ -35,9 +35,30 @@ class AdminPanelTest extends TestCase
 
     public function test_menu_differs_per_role(): void
     {
-        $this->actingAs(User::factory()->owner()->create())->get('/')->assertSee('Tempat saya')->assertSee('Laporan review')->assertDontSee('Antrean tempat')->assertDontSee('Panel admin');
-        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Panel admin')->assertDontSee('Moderasi review')->assertDontSee('Tempat saya');
-        $this->actingAs($this->admin())->get('/')->assertSee('Moderasi review')->assertSee('Panel admin');
+        $this->actingAs(User::factory()->owner()->create())->get('/')->assertSee('Tempat saya')->assertSee('Laporan Penilaian Tempat')->assertDontSee('Antrean tempat')->assertDontSee('Panel admin');
+        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Panel admin')->assertDontSee('Laporan Penilaian Tempat')->assertDontSee('Tempat saya');
+        $this->actingAs($this->admin())->get('/')->assertSee('Laporan Penilaian Tempat')->assertSee('Laporan Postingan Komunitas')->assertSee('Panel admin');
+    }
+
+    public function test_admin_has_a_panel_admin_link_in_the_navbar_that_lights_up_on_admin_and_moderation_pages(): void
+    {
+        $nav = function (string $html): string {
+            $start = strpos($html, '<nav');
+
+            return substr($html, $start, strpos($html, 'id="menu-akun"') - $start);
+        };
+        $link = 'href="'.route('admin.dashboard').'" ';
+        $admin = $this->admin();
+
+        $this->assertStringContainsString($link, $nav($this->actingAs($admin)->get('/')->getContent()));
+        $this->assertStringNotContainsString($link, $nav($this->actingAs(User::factory()->owner()->create())->get('/')->getContent()));
+        $this->assertStringNotContainsString($link, $nav($this->actingAs(User::factory()->create())->get('/')->getContent()));
+
+        foreach (['/admin', '/moderasi', '/moderasi/tempat', '/moderasi/kabar'] as $url) {
+            $html = $nav($this->actingAs($admin)->get($url)->assertOk()->getContent());
+            $this->assertSame(1, substr_count($html, 'aria-current="page"'), $url);
+            $this->assertMatchesRegularExpression('#'.preg_quote($link, '#').'\s*aria-current="page"#', $html, $url);
+        }
     }
 
     public function test_category_crud_with_audit_and_in_use_guard(): void

@@ -65,12 +65,13 @@ function placeTip(p) {
  * @param {{name: string, slug: string, url: string, category?: string, district?: string, rating: ?number, reviews: number}} p
  * @param {string} detailUrl  alamat JSON detail dengan "__slug__"
  */
-function interactive(layer, p, detailUrl) {
+function interactive(layer, p, detailUrl, onSelect = null) {
     if (canHover) {
         layer.bindTooltip(() => placeTip(p), { direction: 'top', offset: [0, -8], opacity: 1, className: 'place-tip' });
     }
     layer.on('click', () => {
         setTimeout(() => layer.closeTooltip(), 0); // Leaflet juga membuka tooltip saat klik; tutup setelahnya
+        if (onSelect) { onSelect(p, detailUrl.replace('__slug__', encodeURIComponent(p.slug))); return; }
         openPlaceDetail(detailUrl.replace('__slug__', encodeURIComponent(p.slug)), { name: p.name, fallbackUrl: p.url });
     });
 
@@ -94,9 +95,13 @@ export function initPlacesMap(el) {
         if (m.slug && el.dataset.detailUrl) {
             interactive(marker, m, el.dataset.detailUrl);
         } else {
-            const link = node('a', '', m.name);
-            link.href = m.url;
-            marker.bindPopup(link);
+            if (m.url) {
+                const link = node('a', '', m.name);
+                link.href = m.url;
+                marker.bindPopup(link);
+            } else {
+                marker.bindPopup(node('span', 'font-semibold', m.name)); // usulan yang belum punya halaman tempat
+            }
         }
         marker.addTo(map);
         points.push([m.lat, m.lng]);
@@ -160,6 +165,11 @@ export function initHomeMap(el) {
         priceEstimated: p.priceEstimated,
     });
 
+    // Halaman Jelajah: ketukan pada titik mengisi kartu bawah (event "place-selected"), bukan membuka jendela detail.
+    const onSelect = el.dataset.sheet === '1'
+        ? (p, summaryUrl) => window.dispatchEvent(new CustomEvent('place-selected', { detail: { slug: p.slug, name: p.name, summaryUrl } }))
+        : null;
+
     const visiblePoints = () => points.filter((p) => active.has(p.cat));
 
     const draw = () => {
@@ -187,7 +197,7 @@ export function initHomeMap(el) {
                 for (const p of group) {
                     interactive(L.circleMarker([p.lat, p.lng], {
                         radius: 7, weight: 2, color: '#ffffff', fillColor: colors[p.cat] ?? FALLBACK_COLOR, fillOpacity: 0.95,
-                    }), placeInfo(p), el.dataset.detailUrl).addTo(layer);
+                    }), placeInfo(p), el.dataset.detailUrl, onSelect).addTo(layer);
                 }
                 continue;
             }
@@ -211,8 +221,8 @@ export function initHomeMap(el) {
         for (const chip of chips) {
             const on = chip.disabled ? false : (chip.dataset.cat === 'all' ? all : active.has(Number(chip.dataset.cat)));
             chip.setAttribute('aria-pressed', String(on));
-            chip.classList.remove('border-stone-300', 'bg-white', 'text-stone-900', 'shadow-sm', 'border-stone-200', 'bg-stone-100', 'text-stone-400');
-            chip.classList.add(...(on ? ['border-stone-300', 'bg-white', 'text-stone-900', 'shadow-sm'] : ['border-stone-200', 'bg-stone-100', 'text-stone-400']));
+            chip.classList.remove('border-line/70', 'bg-white', 'text-ink', 'shadow-2xs', 'border-line/40', 'bg-surface-container', 'text-ink-muted');
+            chip.classList.add(...(on ? ['border-line/70', 'bg-white', 'text-ink', 'shadow-2xs'] : ['border-line/40', 'bg-surface-container', 'text-ink-muted']));
             chip.querySelector('[data-dot]')?.classList.toggle('opacity-40', !on);
         }
     };
@@ -249,7 +259,7 @@ export function initHomeMap(el) {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.dataset.cat = String(id);
-        chip.className = 'inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition';
+        chip.className = 'inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-brand-container';
         if (color) {
             const dot = document.createElement('span');
             dot.dataset.dot = '';
@@ -258,7 +268,7 @@ export function initHomeMap(el) {
             chip.append(dot);
         }
         const total = document.createElement('span');
-        total.className = 'text-xs font-normal text-stone-500';
+        total.className = 'text-[11px] font-normal text-ink-muted';
         total.textContent = formatNumber(count);
         chip.append(document.createTextNode(label), total);
         if (id !== 'all' && count === 0) { // kategori tanpa tempat: ada, tetapi tidak ada yang bisa ditampilkan

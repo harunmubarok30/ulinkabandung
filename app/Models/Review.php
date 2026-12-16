@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['public_id', 'user_id', 'place_id', 'rating', 'body', 'wifi_speed', 'price_from', 'status', 'version_no', 'submission_key', 'published_at'])]
+#[Fillable(['public_id', 'user_id', 'place_id', 'rating', 'body', 'wifi_speed', 'price_from', 'has_socket', 'status', 'version_no', 'submission_key', 'published_at'])]
 class Review extends Model
 {
     protected function casts(): array
@@ -23,6 +23,7 @@ class Review extends Model
             'published_at' => 'datetime',
             'rating' => 'integer',
             'wifi_speed' => WifiSpeed::class,
+            'has_socket' => 'boolean',
             'price_from' => 'integer',
             'helpful_count' => 'integer',
             'version_no' => 'integer',

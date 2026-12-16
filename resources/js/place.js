@@ -4,13 +4,13 @@
  */
 
 import { actionError } from './place-detail';
+import { MAX_PICK_BYTES, MAX_UPLOAD_BYTES, shrinkImage } from './image-shrink';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 const DRAFT_TTL_MS = 24 * 60 * 60 * 1000; // draf rating disimpan 24 jam (FC-4A)
 const RETRY_DELAYS = [2000, 4000, 8000]; // jeda bertahap kirim ulang (FC-4C)
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_BYTES = 5 * 1024 * 1024;
 
 const storage = {
     get(key) {
@@ -96,6 +96,9 @@ export function reviewForm(cfg) {
         hover: 0,
         photos: [],
         sending: false,
+        done: false,
+        agree: false,
+        publicId: '',
         status: 'idle',
         message: '',
         attempts: 0,
@@ -144,14 +147,20 @@ export function reviewForm(cfg) {
                     slot.state = 'error'; slot.error = 'Format harus JPG, PNG, atau WEBP.';
                     continue;
                 }
-                if (file.size > MAX_BYTES) {
-                    slot.state = 'error'; slot.error = 'Ukuran lebih dari 5 MB.';
+                if (file.size > MAX_PICK_BYTES) {
+                    slot.state = 'error'; slot.error = 'Ukuran foto lebih dari 25 MB.';
                     continue;
                 }
 
                 slot.url = URL.createObjectURL(file);
+                // Foto HP (2–12 MB) diperkecil dulu di perangkat (± 300 KB–1 MB) agar unggahan cepat dan muat batas server.
+                const upload = await shrinkImage(file);
+                if (upload.size > MAX_UPLOAD_BYTES) {
+                    slot.state = 'error'; slot.error = 'Foto terlalu besar dan tidak dapat diperkecil. Gunakan foto lain.';
+                    continue;
+                }
                 const fd = new FormData();
-                fd.append('photo', file);
+                fd.append('photo', upload);
                 try {
                     const r = await fetch(this.photoUrl, { method: 'POST', body: fd, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() } });
                     const j = await r.json().catch(() => ({}));
@@ -170,6 +179,7 @@ export function reviewForm(cfg) {
         validate() {
             if (!this.authed) { return 'Masuk dulu untuk mengirim review.'; }
             if (this.rating < 1 || this.rating > 5) { return 'Pilih rating 1–5 bintang.'; }
+            if (!this.agree) { return 'Centang pernyataan di atas sebelum mengirim review.'; }
             const problem = this.bodyProblem();
             if (problem) { return problem; }
             const priceProblem = reviewPriceProblem(this.price);
@@ -184,6 +194,7 @@ export function reviewForm(cfg) {
                 body: this.body.trim() || null,
                 suitability: this.tags,
                 wifi_speed: this.wifi || null,
+                has_socket: this.socket ?? null,
                 price_from: priceValue(this.price),
                 photo_tokens: this.photos.filter((p) => p.state === 'done').map((p) => p.token),
                 keep_photos: this.keep.map((k) => k.id),
@@ -243,6 +254,7 @@ export function reviewForm(cfg) {
         },
 
         succeeded(j) {
+            const wasUpdate = this.method === 'PUT';
             storage.remove(this.draftKey);
             storage.remove('ulin.pending.' + this.slug);
 
@@ -260,8 +272,11 @@ export function reviewForm(cfg) {
             this.keep = j.photos ?? [];
             this.photos = [];
             this.status = 'ok';
-            this.message = 'Review terkirim. Terima kasih!';
+            this.message = wasUpdate ? 'Review Anda berhasil diperbarui.' : 'Review berhasil terkirim. Terima kasih!';
+            this.publicId = j.public_id;
+            this.done = true;
             this.sending = false;
+            this.$nextTick(() => this.$refs.success?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
         },
     };
 }

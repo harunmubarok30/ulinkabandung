@@ -19,7 +19,8 @@ INSERT INTO facilities (code, name, "group") VALUES
   ('parkir_mobil', 'Parkir mobil', 'AKSES'),
   ('jalan_menanjak', 'Jalan menanjak / sempit', 'AKSES'),
   ('dekat_angkot', 'Dekat jalur angkot', 'AKSES'),
-  ('dekat_tmb', 'Dekat halte Trans Metro Bandung', 'AKSES')
+  ('dekat_tmb', 'Dekat halte Trans Metro Bandung', 'AKSES'),
+  ('colokan', 'Colokan / stopkontak', 'UMUM')
 ON CONFLICT (code) DO NOTHING;
 
 -- 1. Andir (OSM relation 13290233, Q1727508)

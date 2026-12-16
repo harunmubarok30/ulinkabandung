@@ -30,10 +30,10 @@ class ReviewService
         try {
             return DB::transaction(function () use ($user, $place, $data): Review {
                 $row = DB::selectOne(
-                    "INSERT INTO reviews (public_id, user_id, place_id, rating, body, wifi_speed, price_from, status, version_no, submission_key, published_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, 'PUBLISHED', 1, ?, now())
+                    "INSERT INTO reviews (public_id, user_id, place_id, rating, body, wifi_speed, price_from, has_socket, status, version_no, submission_key, published_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PUBLISHED', 1, ?, now())
                      ON CONFLICT (submission_key) DO NOTHING RETURNING id",
-                    [(string) Str::uuid(), $user->id, $place->id, $data->rating, $data->body, $data->wifiSpeed?->value, $data->priceFrom, $data->submissionKey],
+                    [(string) Str::uuid(), $user->id, $place->id, $data->rating, $data->body, $data->wifiSpeed?->value, $data->priceFrom, $data->hasSocket, $data->submissionKey],
                 );
 
                 if ($row === null) {
@@ -51,7 +51,7 @@ class ReviewService
                 $this->photos->attach($review, $user, $data->photoTokens);
                 $this->syncSuitability($review, $data->suitability);
                 $this->aggregates->refresh($place->id);
-                $this->audit->log('review.created', $review, ['place_id' => $place->id, 'rating' => $data->rating, 'wifi_speed' => $data->wifiSpeed?->value, 'price_from' => $data->priceFrom], $user);
+                $this->audit->log('review.created', $review, ['place_id' => $place->id, 'rating' => $data->rating, 'wifi_speed' => $data->wifiSpeed?->value, 'price_from' => $data->priceFrom, 'has_socket' => $data->hasSocket], $user);
 
                 return $review;
             });
@@ -77,6 +77,7 @@ class ReviewService
                 'body' => $review->body,
                 'wifi_speed' => $review->wifi_speed?->value,
                 'price_from' => $review->price_from,
+                'has_socket' => $review->has_socket,
                 'photo_paths' => json_encode($review->photos->pluck('storage_path')->all()),
                 'archived_at' => now(),
             ]);
@@ -100,6 +101,7 @@ class ReviewService
             $review->body = $data->body;
             $review->wifi_speed = $data->wifiSpeed;
             $review->price_from = $data->priceFrom;
+            $review->has_socket = $data->hasSocket;
             $review->version_no = $review->version_no + 1;
             $review->save();
 

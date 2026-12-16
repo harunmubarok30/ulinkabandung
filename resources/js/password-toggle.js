@@ -19,7 +19,7 @@ function enhance(input) {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-stone-500 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-amber-500';
+    button.className = 'absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-amber-500';
     button.setAttribute('aria-label', 'Tampilkan kata sandi');
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = EYE;

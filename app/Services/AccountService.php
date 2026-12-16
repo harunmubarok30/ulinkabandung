@@ -32,6 +32,13 @@ class AccountService
             $files = $this->collectFilePaths($user, $deleteReviews);
 
             DB::table('favorites')->where('user_id', $user->id)->delete();
+            DB::table('collections')->where('user_id', $user->id)->delete();
+            // Kabar Wargi: postingan (beserta foto, suka, komentar, dan laporannya lewat CASCADE), komentar, suka,
+            // dan laporan pengguna ini selalu dihapus karena berisi cerita dan foto pribadi.
+            DB::table('posts')->where('user_id', $user->id)->delete();
+            DB::table('post_comments')->where('user_id', $user->id)->delete();
+            DB::table('post_likes')->where('user_id', $user->id)->delete();
+            DB::table('post_reports')->where('reporter_id', $user->id)->delete();
             DB::table('place_ownerships')->where('user_id', $user->id)->delete();
             DB::table('place_submissions')
                 ->where('submitted_by', $user->id)
@@ -45,6 +52,11 @@ class AccountService
                 foreach ($placeIds as $placeId) {
                     $this->aggregates->refresh((int) $placeId);
                 }
+            }
+
+            // Token atur ulang kata sandi milik email ini ikut dihapus (tabel tanpa FK, dicari lewat email).
+            if ($user->email !== null) {
+                DB::table('password_reset_tokens')->whereRaw('lower(email) = ?', [mb_strtolower($user->email)])->delete();
             }
 
             DB::table('users')->where('id', $user->id)->update([
@@ -70,7 +82,8 @@ class AccountService
     /** @return array{photos: list<string>, evidence: list<string>} */
     public function collectFilePaths(User $user, bool $deleteReviews): array
     {
-        $photos = [];
+        $photos = DB::table('post_photos')->join('posts', 'posts.id', '=', 'post_photos.post_id')
+            ->where('posts.user_id', $user->id)->pluck('post_photos.storage_path')->all();
         if ($deleteReviews) {
             $reviewIds = DB::table('reviews')->where('user_id', $user->id)->pluck('id');
             $photos = DB::table('review_photos')->whereIn('review_id', $reviewIds)->pluck('storage_path')->all();

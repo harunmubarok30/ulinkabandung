@@ -41,6 +41,9 @@ class PlaceController extends Controller
             'claim' => $ownership,
             'hasOpenReport' => $user ? $place->reports()->where('reporter_id', $user->id)->where('status', PlaceReportStatus::OPEN->value)->exists() : false,
             'reviewableByUser' => $user !== null,
+            // Kabar Wargi yang menautkan tempat ini (3 terbaru) beserta jumlah seluruhnya.
+            'kabar' => $place->posts()->published()->with(['photos', 'user:id,name,avatar_url,anonymized_at'])->latestFirst()->limit(3)->get(),
+            'kabarTotal' => $place->posts()->published()->count(),
         ]);
     }
 

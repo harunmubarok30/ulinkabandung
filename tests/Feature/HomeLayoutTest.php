@@ -38,9 +38,10 @@ class HomeLayoutTest extends TestCase
         $place = $this->place(['name' => 'Kopi Pojok']);
 
         $this->get('/')->assertOk()
-            ->assertSee('Mau ulin ke mana di Bandung hari ini?')
+            ->assertSee('Mau jalan-jalan ke mana di Bandung hari ini?')
             ->assertSee('Populer di Bandung')
-            ->assertSee('Jelajah cepat')
+            ->assertSee('Kategori pilihan')
+            ->assertSee('Jelajah per kecamatan')
             ->assertSee('Peta sebaran tempat')
             ->assertSee('Rekomendasi untukmu')
             ->assertSee('Coblong')
@@ -53,7 +54,21 @@ class HomeLayoutTest extends TestCase
         $this->place(['name' => 'Kopi Warna']);
         $color = CategoryPalette::for(Category::orderBy('id')->get())[Category::where('code', 'cafe')->value('id')];
 
-        $this->get('/')->assertOk()->assertSee('linear-gradient(135deg, '.$color, false)->assertSee('background-color: '.$color, false);
+        $this->get('/')->assertOk()->assertSee('linear-gradient(135deg, '.$color, false);
+    }
+
+    public function test_place_cards_show_the_generic_category_cover_and_say_it_is_an_illustration(): void
+    {
+        $this->place(['name' => 'Kopi Sampul', 'category' => 'cafe']);
+        $this->place(['name' => 'Bakso Sampul', 'category' => 'kuliner']);
+
+        $html = $this->get('/')->assertOk()->assertSee('Ilustrasi kategori')->getContent();
+        $this->assertStringContainsString('images/stitch/cafe.jpg', $html);
+        $this->assertStringContainsString('images/stitch/kuliner.jpg', $html);
+        // Sampul hanya hiasan: tidak dijadikan "foto" tempat (alt kosong).
+        $this->assertStringNotContainsString('alt="Kopi Sampul"', $html);
+        $this->assertSame(asset('images/stitch/cafe.jpg'), Category::where('code', 'cafe')->first()->coverUrl());
+        $this->assertNull((new Category(['code' => 'tidak-ada', 'name' => 'X']))->coverUrl());
     }
 
     public function test_palette_gives_distinct_colors_in_order_and_wraps_around(): void
@@ -71,7 +86,7 @@ class HomeLayoutTest extends TestCase
     public function test_bottom_navigation_is_on_public_pages_but_not_in_the_admin_panel(): void
     {
         $this->get('/')->assertOk()->assertSee('aria-label="Navigasi utama"', false)
-            ->assertSee('Jelajah')->assertSee('Terdekat')->assertSee('Usulkan')->assertSee('Favorit')->assertSee('Masuk');
+            ->assertSee('Beranda')->assertSee('Jelajah')->assertSee('Usulkan')->assertSee('Tersimpan')->assertSee('Masuk');
         $this->get('/cari?q=kopi')->assertOk()->assertSee('aria-label="Navigasi utama"', false);
 
         $user = User::factory()->create();
@@ -102,7 +117,7 @@ class HomeLayoutTest extends TestCase
         }
 
         $html = $this->get('/')->assertOk()->getContent();
-        $section = substr($html, strpos($html, 'Per kecamatan'), strpos($html, 'id="peta"') - strpos($html, 'Per kecamatan'));
+        $section = substr($html, strpos($html, 'Jelajah per kecamatan'), strpos($html, 'id="peta"') - strpos($html, 'Jelajah per kecamatan'));
 
         // 8 chip, 2 di antaranya disembunyikan di HP (hanya 6 teramai yang tampil).
         $this->assertSame(8, substr_count($section, 'href="'.route('search').'?district='));
@@ -118,7 +133,7 @@ class HomeLayoutTest extends TestCase
     public function test_account_button_signals_that_it_opens_a_menu(): void
     {
         $html = $this->actingAs(User::factory()->create(['name' => 'Faisal']))->get('/')->assertOk()->getContent();
-        $button = substr($html, strpos($html, 'aria-haspopup="menu"') - 200, 1400);
+        $button = substr($html, strpos($html, 'aria-haspopup="menu"') - 200, 2000);
 
         $this->assertStringContainsString('aria-controls="menu-akun"', $button);
         $this->assertStringContainsString('aria-label="Menu akun Faisal"', $button);
