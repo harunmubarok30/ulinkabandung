@@ -45,6 +45,12 @@ git clone git@github.com:harunmubarok30/ulinkabandung.git /var/www/ulinkabandung
 cd /var/www/ulinkabandung
 ```
 
+Kalau server tidak bisa keluar lewat port 22 (`Connection timed out`), pakai jalur port 443:
+
+```bash
+printf '  HostName ssh.github.com\n  Port 443\n' >> ~/.ssh/config
+```
+
 Saat pertama terhubung, cocokkan sidik jari GitHub dengan yang tercantum di dokumentasi GitHub sebelum menjawab `yes`.
 
 ## 4. Database
