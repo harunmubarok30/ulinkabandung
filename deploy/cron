@@ -1,0 +1,8 @@
+# Salin ke /etc/cron.d/ulinkabandung (pemilik root, mode 644).
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# 4 tugas terjadwal aplikasi (routes/console.php)
+* * * * * www-data cd /var/www/ulinkabandung && /usr/bin/php8.5 artisan schedule:run >> /dev/null 2>&1
+
+# Backup harian pukul 01.15 waktu server
+15 1 * * * root /usr/local/sbin/ulinkabandung-backup >> /var/log/ulinkabandung-backup.log 2>&1

@@ -180,6 +180,10 @@ Pin tempat dinilai dari tabel `districts` (poligon batas), dalam tiga tingkat:
 - Impor OSM melewati elemen yang namanya sama dengan tempat lain dalam 30 m (`osm_duplicate_radius_m`; OSM sering memetakan satu tempat sebagai titik dan bangunan) serta elemen yang pernah digabung lewat `places:merge` (`places.osm_aliases`), jadi tempat ganda yang sudah dibersihkan tidak muncul lagi.
 - `places:trim` memangkas jumlah tempat per kategori. Tempat dengan data pengguna (review, favorit, koleksi, kabar, pemilik, usulan, laporan, harga, menu, foto resmi) atau bukan dari OSM selalu dipertahankan; sisanya diurutkan dari yang punya jam buka dan alamat, lalu bergiliran per kecamatan agar sebaran peta tetap merata. Titik OSM yang dihapus (lewat `places:trim` atau hapus tempat di panel Admin) dicatat di `osm_exclusions` dan dilewati impor ulang; hapus barisnya untuk mengizinkan titik itu masuk lagi. Pemangkasan 22 Nov 2026: 2.073 → 470 tempat (Cafe 200, Kuliner 100, Tempat Nongkrong 100, Wisata 70).
 
+## Publikasi ke server
+
+Panduan memasang di server Ubuntu (database di Docker, PHP 8.5 + Nginx, HTTPS, queue, cron, backup) beserta file konfigurasinya ada di [`deploy/README.md`](deploy/README.md). File `docker-compose.yml` di akar proyek hanya untuk pengembangan.
+
 ## Keamanan
 
 - **Header keamanan** (`App\Http\Middleware\SecurityHeaders`, semua respons): `X-Frame-Options: SAMEORIGIN` dan CSP `frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'` (anti-clickjacking, anti-pembajakan formulir), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (lokasi hanya untuk situs ini; kamera, mikrofon, pembayaran, USB dimatikan), `Cross-Origin-Opener-Policy: same-origin`, HSTS 1 tahun khusus lewat HTTPS, dan `X-Powered-By` (versi PHP) dihapus. CSP tidak membatasi script karena Alpine dan Leaflet membutuhkannya. Di server, set juga `expose_php = Off` di `php.ini`.

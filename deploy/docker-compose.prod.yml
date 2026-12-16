@@ -1,0 +1,34 @@
+# Database produksi. Jalankan di server:
+#   sudo docker compose --env-file /etc/ulinkabandung/db.env -f deploy/docker-compose.prod.yml up -d
+name: ulinkabandung-prod
+
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    container_name: ulinkabandung-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ulinkabandung
+      POSTGRES_USER: ulinka
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Isi DB_OWNER_PASSWORD di /etc/ulinkabandung/db.env}
+      APP_DB_PASSWORD: ${DB_APP_PASSWORD:?Isi DB_APP_PASSWORD di /etc/ulinkabandung/db.env}
+    ports:
+      # Hanya bisa diakses dari server itu sendiri. Docker melewati UFW, jadi JANGAN hapus 127.0.0.1.
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 menyimpan data di bawah /var/lib/postgresql (bukan .../data seperti versi lama).
+      - pgdata:/var/lib/postgresql
+      - ./db-init-app-role.sh:/docker-entrypoint-initdb.d/90-app-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ulinka -d ulinkabandung"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgdata:
