@@ -209,3 +209,50 @@
 #home-map[data-sheet] .leaflet-top {
     top: calc(var(--explore-top, 7.75rem) - 0.25rem);
 }
+
+/* Layar pembuka beranda (layouts/partials/splash.blade.php): logo, lalu nama, lalu memudar. Total 1,5 detik. */
+.splash {
+    position: fixed;
+    inset: 0;
+    z-index: 1200; /* di atas popup preferensi (1100) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: var(--color-surface);
+    animation: splash-out 300ms ease-in 1200ms forwards;
+}
+
+.splash[hidden] { display: none; }
+
+.splash__logo {
+    width: 8rem;
+    height: 8rem;
+    animation: splash-logo 550ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.splash__name {
+    font-family: var(--font-heading);
+    font-size: 1.875rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    animation: splash-name 400ms ease-out 350ms both;
+}
+
+.splash__name span { color: var(--color-brand-container); }
+
+@keyframes splash-logo {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splash-name {
+    from { opacity: 0; transform: translateY(0.75rem); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes splash-out {
+    to { opacity: 0; visibility: hidden; }
+}

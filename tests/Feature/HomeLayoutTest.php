@@ -146,4 +146,11 @@ class HomeLayoutTest extends TestCase
     {
         $this->get('/')->assertSee('viewport-fit=cover', false);
     }
+
+    public function test_opening_logo_appears_only_on_the_home_page(): void
+    {
+        $this->get('/')->assertOk()->assertSee('id="splash"', false);
+        $this->get(route('explore'))->assertOk()->assertDontSee('id="splash"', false);
+        $this->get(route('privacy'))->assertOk()->assertDontSee('id="splash"', false);
+    }
 }
