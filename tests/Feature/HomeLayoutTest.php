@@ -147,6 +147,16 @@ class HomeLayoutTest extends TestCase
         $this->get('/')->assertSee('viewport-fit=cover', false);
     }
 
+    public function test_home_banner_explains_the_app_and_links_each_category(): void
+    {
+        $this->place(['name' => 'Kopi Pojok']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Cari dan ulas tempat di Bandung')
+            ->assertSee('bagikan ulasanmu')
+            ->assertSee(route('search', ['category' => 'cafe']), false);
+    }
+
     public function test_opening_logo_appears_only_on_the_home_page(): void
     {
         $this->get('/')->assertOk()->assertSee('id="splash"', false);

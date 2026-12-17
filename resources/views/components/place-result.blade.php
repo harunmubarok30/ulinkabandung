@@ -7,7 +7,7 @@
     $startPrice = $place->startingPrice();
     $initial = mb_strtoupper(preg_match('/[\p{L}\p{N}]/u', $place->name, $m) ? $m[0] : '#');
 @endphp
-{{-- Kartu hasil pencarian: foto di kiri, info ringkas di kanan, lalu baris fasilitas (Wi-Fi/colokan/parkir).
+{{-- Kartu hasil pencarian: foto di kiri, info ringkas di kanan, lalu baris fasilitas (Wi-Fi/stopkontak/parkir).
      Di HP baris fasilitas selebar kartu dan seluruh kartu bisa diketuk; tombol Lihat Detail muncul mulai layar sm. --}}
 <article class="group relative grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 rounded-2xl border border-line/40 bg-white p-3 shadow-2xs transition-all hover:border-brand-container/50 hover:shadow-md sm:grid-cols-[9rem_minmax(0,1fr)] sm:grid-rows-[1fr_auto] sm:gap-x-4 sm:gap-y-1 sm:p-4">
     <a href="{{ route('places.show', $place) }}" class="relative block size-24 overflow-hidden rounded-xl sm:row-span-2 sm:size-36" tabindex="-1" aria-hidden="true">

@@ -64,7 +64,7 @@
             </span>
         </label>
     </div>
-    {{-- Kebutuhan (Wi-Fi/colokan/parkir) dipilih lewat pop-up preferensi; di sini hanya dibawa agar tidak hilang saat pencarian diperbarui. --}}
+    {{-- Kebutuhan (Wi-Fi/stopkontak/parkir) dipilih lewat pop-up preferensi; di sini hanya dibawa agar tidak hilang saat pencarian diperbarui. --}}
     @foreach ($criteria->needs as $need)
         <input type="hidden" name="needs[]" value="{{ $need }}">
     @endforeach

@@ -37,7 +37,7 @@ class KabarDemoSeeder extends Seeder
     /** [penulis, slug tempat|null, kategori bila tanpa tempat, foto, jam yang lalu, cerita, penyuka, komentar [penulis, isi]] */
     private const POSTS = [
         ['rina', 'kopi-progo-n4320715786', null, ['progo-fasad', 'sourdough', 'papan-menu'], 3,
-            "Pojok terbaik buat nugas pagi di kawasan Progo. Roti sourdough-nya masih hangat dari oven, kopi seduh manualnya pakai biji Gunung Puntang. Colokan ada di hampir setiap meja dan suasananya teduh di bawah pepohonan rindang.\n\nDatang sebelum jam 10 biar kebagian meja dekat jendela! #KopiBandung #NugasDiBandung",
+            "Pojok terbaik buat nugas pagi di kawasan Progo. Roti sourdough-nya masih hangat dari oven, kopi seduh manualnya pakai biji Gunung Puntang. Stopkontak ada di hampir setiap meja dan suasananya teduh di bawah pepohonan rindang.\n\nDatang sebelum jam 10 biar kebagian meja dekat jendela! #KopiBandung #NugasDiBandung",
             ['dadan', 'sinta', 'bagas'], [['dadan', 'Setuju, sourdough-nya juara! Parkir motor gampang juga.'], ['sinta', 'Masuk daftar akhir pekan ini, makasih infonya 🙌']]],
         ['dadan', 'kawasan-jalan-braga-w1381663440', null, ['braga'], 7,
             'Sore di Braga selalu punya cerita. Trotoarnya makin nyaman buat jalan kaki, lampu-lampu antiknya mulai menyala jam setengah enam. Banyak kafe baru di sepanjang jalan, tapi tetap ramah kantong kalau mau sekadar jalan-jalan. #WisataBandung',

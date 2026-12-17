@@ -3,33 +3,33 @@
     $prefTags = \App\Enums\SuitabilityTag::options();
     $prefNeeds = \App\Data\SearchCriteria::NEEDS;
     $prefNeedCounts = app(\App\Services\PlaceQueryService::class)->needCounts();
-    $prefTile = 'flex min-h-14 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition-colors';
-    $prefChip = 'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors';
+    $prefTile = 'flex min-h-11 items-center gap-2 rounded-xl border px-3 py-1.5 md:min-h-14 md:gap-2.5 md:py-2.5 text-left text-sm font-semibold transition-colors';
+    $prefChip = 'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 md:px-3.5 md:py-2 text-xs font-semibold transition-colors';
 @endphp
 {{-- Pop-up preferensi (gaya Stitch "Pilih Preferensi Hari Ini"). Dibuka otomatis di beranda pada awal setiap sesi browser (lihat preferences.js), atau lewat
      tombol mana pun yang mengirim event "open-preferences". HP: lembar dari bawah; desktop: dialog dengan pratinjau. --}}
 <div @if ($autoOpen ?? false) data-pref-auto @endif x-data="preferencePopup({ autoOpen: {{ ($autoOpen ?? false) ? 'true' : 'false' }}, previewUrl: @js(route('search.preview')), searchUrl: @js(route('search')) })"
     @open-preferences.window="show()" @keydown.escape.window="open && close()">
-    <div x-show="open" x-cloak class="fixed inset-0 z-[1100] flex items-end justify-center bg-ink/50 backdrop-blur-sm md:items-center md:p-6"
+    <div x-show="open" x-cloak class="fixed inset-0 z-[1100] flex items-end justify-center bg-ink/25 md:items-center md:bg-ink/50 md:p-6 md:backdrop-blur-sm"
         x-transition:enter="transition-opacity duration-200" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity duration-150" x-transition:leave-end="opacity-0"
         @click.self="close()">
         <div x-ref="dialog" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pref-judul"
             x-show="open" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-y-6 opacity-0 md:translate-y-2" x-transition:enter-end="translate-y-0 opacity-100"
-            class="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none md:max-w-4xl md:rounded-3xl">
+            class="flex max-h-[72dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none md:max-h-[90dvh] md:max-w-4xl md:rounded-3xl">
             <div class="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line/70 md:hidden" aria-hidden="true"></div>
             <div class="h-1 shrink-0 bg-gradient-to-r from-brand-container via-amber-500 to-open max-md:hidden" aria-hidden="true"></div>
 
-            <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line/30 px-5 pb-4 pt-3 md:px-6 md:pt-5">
-                <h2 id="pref-judul" class="font-heading text-xl font-extrabold md:text-2xl">Cari tempat yang cocok buatmu</h2>
+            <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line/30 px-4 pb-2 pt-1 md:px-6 md:pb-4 md:pt-5">
+                <h2 id="pref-judul" class="font-heading text-base font-extrabold md:text-2xl">Cari tempat yang cocok buatmu</h2>
                 <button type="button" @click="close()" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container text-ink-soft hover:bg-brand-soft hover:text-brand" aria-label="Tutup">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </header>
 
             <div class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overflow-x-hidden md:grid-cols-[minmax(0,1fr)_19rem]">
-                <div class="flex min-w-0 flex-col gap-3.5 px-5 py-4 md:px-6">
+                <div class="flex min-w-0 flex-col gap-2.5 px-4 py-3 md:gap-3.5 md:px-6 md:py-4">
                     {{-- Satu judul untuk ketiga kelompok pilihan; nama tiap kelompok tetap dibacakan pembaca layar (legend sr-only). --}}
-                    <h3 class="text-sm font-bold">Pilih Berdasarkan Kategori</h3>
+                    <h3 class="text-sm font-bold max-md:sr-only">Pilih Berdasarkan Kategori</h3>
                     <fieldset>
                         <legend class="sr-only">Kategori tempat</legend>
                         <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
@@ -45,7 +45,7 @@
 
                     <fieldset>
                         <legend class="sr-only">Cocok untuk</legend>
-                        <div class="flex flex-wrap gap-2">
+                        <div class="no-scrollbar flex gap-2 max-md:overflow-x-auto md:flex-wrap">
                             @foreach ($prefTags as $prefValue => $prefLabel)
                                 <button type="button" @click="pick('suitability', @js($prefValue))" :aria-pressed="suitability === @js($prefValue)"
                                     class="{{ $prefChip }}" :class="suitability === @js($prefValue) ? 'border-ink bg-ink text-white' : 'border-line/60 bg-white text-ink-soft hover:border-brand-container'">{{ $prefLabel }}</button>
@@ -55,7 +55,7 @@
 
                     <fieldset>
                         <legend class="sr-only">Kebutuhan penting</legend>
-                        <div class="flex flex-wrap gap-2">
+                        <div class="no-scrollbar flex gap-2 max-md:overflow-x-auto md:flex-wrap">
                             @foreach ($prefNeeds as $prefValue => $prefLabel)
                                 @if (($prefNeedCounts[$prefValue] ?? 0) === 0)
                                     {{-- Belum ada satu pun tempat dengan data ini: ditampilkan, tetapi tidak bisa dipilih agar tidak berujung hasil kosong. --}}
@@ -72,12 +72,12 @@
                                 class="{{ $prefChip }}" :class="openNow ? 'border-open bg-open-soft text-open' : 'border-line/60 bg-white text-ink-soft hover:border-open/50'">
                                 <span aria-hidden="true">●</span> Buka sekarang</button>
                         </div>
-                        <p class="mt-2 text-[11px] text-ink-muted">Data fasilitas masih dilengkapi pengunjung; makin banyak pilihan, makin sedikit tempat yang cocok.</p>
+                        <p class="mt-2 text-[11px] text-ink-muted max-md:hidden">Data fasilitas masih dilengkapi pengunjung; makin banyak pilihan, makin sedikit tempat yang cocok.</p>
                     </fieldset>
                 </div>
 
                 {{-- Pratinjau: jumlah dan dua tempat teratas, sama dengan urutan di halaman hasil. --}}
-                <aside class="min-w-0 border-t border-line/30 bg-surface-low px-5 py-4 md:border-l md:border-t-0 md:px-5" aria-live="polite">
+                <aside class="min-w-0 border-t border-line/30 bg-surface-low px-4 py-2 md:border-l md:border-t-0 md:px-5 md:py-4" :class="total === 0 ? '' : 'max-md:hidden'" aria-live="polite">
                     <div class="flex items-center justify-between gap-2">
                         <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" :class="total === 0 ? 'text-red-700' : 'text-open'">
                             <span aria-hidden="true">●</span> <span x-text="countLabel"></span>
@@ -103,8 +103,8 @@
                 </aside>
             </div>
 
-            <footer class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line/30 bg-amber-50/60 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6">
-                <label class="flex min-h-10 cursor-pointer items-center gap-2 text-xs font-medium">
+            <footer class="flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-line/30 bg-amber-50/60 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:gap-3 md:px-6 md:py-3">
+                <label class="flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium">
                     <input type="checkbox" x-model="remember" class="size-4 rounded accent-amber-700"> Ingat preferensi saya di perangkat ini
                 </label>
                 <div class="flex w-full items-center gap-2 sm:w-auto">

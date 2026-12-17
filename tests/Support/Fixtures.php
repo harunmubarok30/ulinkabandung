@@ -51,7 +51,7 @@ trait Fixtures
             ['parkir', 'Parkir', 'UMUM'], ['wifi', 'Wi-Fi', 'UMUM'], ['toilet', 'Toilet', 'UMUM'], ['mushola', 'Mushola', 'UMUM'],
             ['parkir_mobil', 'Parkir mobil', 'AKSES'], ['jalan_menanjak', 'Jalan menanjak / sempit', 'AKSES'],
             ['dekat_angkot', 'Dekat jalur angkot', 'AKSES'], ['dekat_tmb', 'Dekat halte Trans Metro Bandung', 'AKSES'],
-            ['colokan', 'Colokan / stopkontak', 'UMUM'],
+            ['colokan', 'Stopkontak', 'UMUM'],
         ];
         foreach ($rows as [$code, $name, $group]) {
             DB::table('facilities')->insertOrIgnore(['code' => $code, 'name' => $name, 'group' => $group]);

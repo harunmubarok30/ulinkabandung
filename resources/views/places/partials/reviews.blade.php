@@ -36,7 +36,7 @@
             <div class="mt-3 flex flex-wrap gap-1.5">
                 <x-wifi-badge :speed="$review->wifi_speed" />
                 @if ($review->has_socket !== null)
-                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $review->has_socket ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $review->has_socket ? '🔌 Ada colokan' : '🚫 Tidak ada colokan' }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $review->has_socket ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $review->has_socket ? '🔌 Ada stopkontak' : '🚫 Tidak ada stopkontak' }}</span>
                 @endif
                 <x-price-badge :amount="$review->price_from" prefix="Harga mulai" />
             </div>

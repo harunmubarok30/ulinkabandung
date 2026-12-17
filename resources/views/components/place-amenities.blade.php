@@ -4,11 +4,11 @@
     $wifiLabel = $place->wifi_speed ? 'Wi-Fi '.mb_strtolower($place->wifi_speed->label()) : 'Wi-Fi';
     $items = [
         ['wifi', $wifiLabel, 'Wi-Fi'],
-        ['colokan', 'Colokan', 'Colokan'],
+        ['colokan', 'Stopkontak', 'Stopkontak'],
         ['parkir', 'Parkir', 'Parkir'],
     ];
 @endphp
-{{-- Info singkat Wi-Fi, colokan, dan parkir di kartu hasil: hijau = ada, coret = tidak ada, abu-abu "?" = belum ada info. --}}
+{{-- Info singkat Wi-Fi, stopkontak, dan parkir di kartu hasil: hijau = ada, coret = tidak ada, abu-abu "?" = belum ada info. --}}
 <ul {{ $attributes->class(['flex flex-wrap items-center gap-1.5']) }} aria-label="Fasilitas">
     @foreach ($items as [$key, $label, $name])
         @php($state = $amenities[$key])

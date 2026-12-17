@@ -7,7 +7,7 @@
         $sections = [
             ['Data yang kami simpan', [
                 'Akun: nama, alamat email, foto profil Google (bila masuk dengan Google), kata sandi dalam bentuk hash (bila mendaftar dengan email), peran, dan waktu login terakhir.',
-                'Kontribusi: review (rating, teks, Wi-Fi, colokan, harga, chip "Cocok untuk"), foto review, usulan tempat, laporan, dan tanda "Membantu".',
+                'Kontribusi: review (rating, teks, Wi-Fi, stopkontak, harga, chip "Cocok untuk"), foto review, usulan tempat, laporan, dan tanda "Membantu".',
                 'Pilihan pribadi: tempat tersimpan dan koleksi. Hanya Anda yang dapat melihat koleksi Anda.',
                 'Bukti kepemilikan tempat (bila Anda mengklaim tempat). Berkas ini disimpan terpisah dan hanya dapat dibuka Admin untuk verifikasi.',
             ]],
@@ -18,7 +18,7 @@
             ]],
             ['Untuk apa data dipakai', [
                 'Menampilkan review dan kontribusi Anda kepada pengguna lain (nama dan foto profil tampil bersama review).',
-                'Menghitung ringkasan tempat (rating, Wi-Fi, colokan, harga) dan poin kontribusi Anda.',
+                'Menghitung ringkasan tempat (rating, Wi-Fi, stopkontak, harga) dan poin kontribusi Anda.',
                 'Menjaga keamanan dan mencegah penyalahgunaan: catatan audit perubahan penting disimpan 90 hari lalu dihapus otomatis.',
             ]],
             ['Pihak lain yang terlibat', [

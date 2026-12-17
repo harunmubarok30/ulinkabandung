@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Fixtures;
@@ -47,7 +48,7 @@ class PreferenceAndHelpTest extends TestCase
 
         $page = $this->get('/cari?q=Kopi')->assertOk()->assertSee('Kopi Lengkap');
         $page->assertDontSee('name="needs[]"', false);
-        $page->assertSee('Wi-Fi tersedia')->assertSee('Colokan tersedia')->assertSee('Tidak ada parkir');
+        $page->assertSee('Wi-Fi tersedia')->assertSee('Stopkontak tersedia')->assertSee('Tidak ada parkir');
 
         $cafe->refresh()->load('quickFacilities');
         $this->assertSame(['wifi' => true, 'colokan' => true, 'parkir' => false], $cafe->amenities());
@@ -60,13 +61,13 @@ class PreferenceAndHelpTest extends TestCase
     public function test_colokan_filter_and_popup_marks_needs_without_data(): void
     {
         $this->facilities();
-        $withSocket = $this->place(['name' => 'Kopi Banyak Colokan']);
+        $withSocket = $this->place(['name' => 'Kopi Banyak Stopkontak']);
         $this->place(['name' => 'Kopi Tanpa Data']);
 
-        $this->get('/')->assertOk()->assertSee('Ada colokan')->assertSee('belum ada data');
+        $this->get('/')->assertOk()->assertSee('Ada stopkontak')->assertSee('belum ada data');
 
         $this->facility($withSocket->id, 'colokan');
-        $this->get('/cari?needs[]=colokan')->assertOk()->assertSee('Kopi Banyak Colokan')->assertDontSee('Kopi Tanpa Data')->assertSee('1 tempat ditemukan');
+        $this->get('/cari?needs[]=colokan')->assertOk()->assertSee('Kopi Banyak Stopkontak')->assertDontSee('Kopi Tanpa Data')->assertSee('1 tempat ditemukan');
         $this->getJson(route('search.preview', ['needs' => ['colokan']]))->assertOk()->assertJsonPath('total', 1);
         $this->get('/')->assertOk()->assertSee("toggleNeed('colokan')", false);
     }
@@ -118,5 +119,20 @@ class PreferenceAndHelpTest extends TestCase
         $this->get(route('help'))->assertOk()->assertSee('Bantuan &amp; FAQ', false)->assertSee('Panduan singkat')->assertSee('Satu review per tempat')
             ->assertSee(config('ulinkabandung.contribution.points.submission_approved').' poin')->assertSee('Daftar akun gratis');
         $this->get('/')->assertSee('href="'.route('help').'"', false);
+    }
+
+    public function test_stopkontak_migration_renames_facility_and_demo_sentences_only(): void
+    {
+        $place = $this->place(['name' => 'Kopi Ganti Istilah']);
+        $demo = $this->review(User::factory()->create(), $place, 5);
+        $visitor = $this->review(User::factory()->create(), $place, 4);
+        DB::table('reviews')->where('id', $demo->id)->update(['body' => 'Enak. Colokan tersedia di banyak meja.']);
+        DB::table('reviews')->where('id', $visitor->id)->update(['body' => 'Colokan saya ketinggalan di sini.']);
+
+        (require database_path('migrations/2026_12_17_000001_rename_colokan_to_stopkontak.php'))->up();
+
+        $this->assertSame('Stopkontak', DB::table('facilities')->where('code', 'colokan')->value('name'));
+        $this->assertSame('Enak. Stopkontak tersedia di banyak meja.', DB::table('reviews')->where('id', $demo->id)->value('body'));
+        $this->assertSame('Colokan saya ketinggalan di sini.', DB::table('reviews')->where('id', $visitor->id)->value('body'));
     }
 }

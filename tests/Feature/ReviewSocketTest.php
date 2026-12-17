@@ -12,7 +12,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\Fixtures;
 use Tests\TestCase;
 
-/** Pertanyaan "Ada colokan?" di review: tersimpan per review, diringkas per tempat (suara terbanyak), dan dipakai pencarian. */
+/** Pertanyaan "Ada stopkontak?" di review: tersimpan per review, diringkas per tempat (suara terbanyak), dan dipakai pencarian. */
 class ReviewSocketTest extends TestCase
 {
     use Fixtures, RefreshDatabase;
@@ -23,7 +23,7 @@ class ReviewSocketTest extends TestCase
     {
         parent::setUp();
         $this->facilities();
-        $this->place = $this->place(['name' => 'Kopi Colokan Uji', 'slug' => 'kopi-colokan-uji']);
+        $this->place = $this->place(['name' => 'Kopi Stopkontak Uji', 'slug' => 'kopi-colokan-uji']);
     }
 
     private function postReview(User $user, array $extra = []): TestResponse
@@ -46,8 +46,8 @@ class ReviewSocketTest extends TestCase
         $this->assertTrue($place->socket_available);
         $this->assertSame(3, $place->socket_votes);
 
-        $this->get("/tempat/{$this->place->slug}")->assertOk()->assertSee('Ada colokan')->assertSee('Menurut 3 pengunjung')->assertSee('Tidak ada colokan');
-        $this->get('/cari?needs[]=colokan')->assertOk()->assertSee('Kopi Colokan Uji')->assertSee('1 tempat ditemukan');
+        $this->get("/tempat/{$this->place->slug}")->assertOk()->assertSee('Ada stopkontak')->assertSee('Menurut 3 pengunjung')->assertSee('Tidak ada stopkontak');
+        $this->get('/cari?needs[]=colokan')->assertOk()->assertSee('Kopi Stopkontak Uji')->assertSee('1 tempat ditemukan');
     }
 
     public function test_tie_goes_to_newest_answer_and_a_no_majority_is_not_found_by_the_filter(): void
@@ -87,7 +87,7 @@ class ReviewSocketTest extends TestCase
 
     public function test_review_form_asks_about_sockets_and_popup_enables_the_chip_once_data_exists(): void
     {
-        $this->actingAs(User::factory()->create())->get("/tempat/{$this->place->slug}")->assertOk()->assertSee('Ada colokan untuk pengunjung?');
+        $this->actingAs(User::factory()->create())->get("/tempat/{$this->place->slug}")->assertOk()->assertSee('Ada stopkontak untuk pengunjung?');
         $this->get('/')->assertSee('belum ada data');
 
         $this->postReview(User::factory()->create(), ['has_socket' => true])->assertOk();

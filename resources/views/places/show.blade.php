@@ -112,10 +112,10 @@
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Colokan</dt>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Stopkontak</dt>
                     <dd class="mt-1 text-sm">
                         @if ($place->socket_votes > 0)
-                            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold {{ $place->socket_available ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $place->socket_available ? '🔌 Ada colokan' : '🚫 Tidak ada colokan' }}</span>
+                            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold {{ $place->socket_available ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $place->socket_available ? '🔌 Ada stopkontak' : '🚫 Tidak ada stopkontak' }}</span>
                             <span class="mt-1 block text-xs text-ink-muted">Menurut {{ $place->socket_votes }} pengunjung</span>
                         @else
                             <span class="text-ink-muted">Belum ada jawaban. Beri tahu saat menulis review.</span>
