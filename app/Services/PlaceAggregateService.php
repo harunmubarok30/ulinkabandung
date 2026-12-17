@@ -5,7 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Menghitung ulang rating_sum, review_count, ringkasan Wi-Fi, colokan, dan harga mulai dari, serta chip "Cocok untuk" sebuah
+ * Menghitung ulang rating_sum, review_count, ringkasan Wi-Fi, stopkontak, dan harga mulai dari, serta chip "Cocok untuk" sebuah
  * tempat dari review berstatus PUBLISHED. Dipakai review (FC-4C), moderasi (FC-7B), hapus akun (FC-13),
  * penghapusan permanen review, dan penggabungan tempat ganda.
  */
@@ -24,7 +24,7 @@ class PlaceAggregateService
             'review_count' => (int) $agg->cnt,
         ]);
 
-        // Wi-Fi dan colokan: pilihan terbanyak (seri → yang paling baru dipilih). Harga mulai dari: median, dibulatkan ke Rp500.
+        // Wi-Fi dan stopkontak: pilihan terbanyak (seri → yang paling baru dipilih). Harga mulai dari: median, dibulatkan ke Rp500.
         DB::update(
             "UPDATE places p SET
                 wifi_votes = w.votes,

@@ -19,7 +19,7 @@ final readonly class SearchCriteria
     ) {}
 
     /** Kebutuhan yang bisa disaring beserta labelnya. Hanya yang datanya tersedia (fasilitas AVAILABLE atau Wi-Fi dari review). */
-    public const NEEDS = ['wifi' => 'Ada Wi-Fi', 'colokan' => 'Ada colokan', 'parkir' => 'Ada parkir'];
+    public const NEEDS = ['wifi' => 'Ada Wi-Fi', 'colokan' => 'Ada stopkontak', 'parkir' => 'Ada parkir'];
 
     /** Tanpa kata kunci maupun filter apa pun: tampilkan beranda, bukan hasil pencarian. */
     public function isEmpty(): bool

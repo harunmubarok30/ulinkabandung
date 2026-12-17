@@ -5,7 +5,25 @@
 @section('content')
     @include('layouts.partials.splash')
 
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-4 sm:gap-6">
+        {{-- Banner singkat: menjelaskan aplikasi ini kepada pengunjung baru. --}}
+        <aside class="flex items-center gap-3 rounded-2xl border border-amber-200/70 bg-amber-50 px-4 py-3" aria-label="Tentang UlinKaBandung">
+            <img src="{{ asset('images/logo.svg') }}" alt="" width="40" height="40" class="size-10 shrink-0 max-sm:hidden">
+            <div class="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                <div class="min-w-0">
+                    <p class="font-heading text-base font-bold leading-snug">Cari dan ulas tempat di Bandung</p>
+                    <p class="text-xs leading-relaxed text-ink-soft sm:text-sm">Baca pengalaman pengunjung, lalu bagikan ulasanmu.</p>
+                </div>
+                <ul class="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Kategori yang bisa diulas">
+                    @foreach ($categories as $bannerCategory)
+                        <li class="shrink-0">
+                            <a href="{{ route('search', ['category' => $bannerCategory->code]) }}" class="inline-flex min-h-9 items-center rounded-full border border-amber-200 bg-white px-3 text-xs font-semibold text-brand hover:border-brand-container">{{ $bannerCategory->name }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </aside>
+
         {{-- Hero: judul + pencarian --}}
         <section class="relative overflow-hidden rounded-3xl border border-line/40 bg-gradient-to-br from-amber-50/90 via-surface to-orange-50/60 p-4 shadow-sm sm:p-6 md:p-10">
             <div class="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-amber-300/20 blur-3xl" aria-hidden="true"></div>

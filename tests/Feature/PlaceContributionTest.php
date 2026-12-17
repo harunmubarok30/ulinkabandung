@@ -256,7 +256,7 @@ class PlaceContributionTest extends TestCase
 
         $this->actingAs($user)->postJson('/usulkan', $this->submission([
             'review_rating' => 4,
-            'review_body' => 'Tempatnya nyaman untuk nugas, wifi kencang dan colokan banyak.',
+            'review_body' => 'Tempatnya nyaman untuk nugas, wifi kencang dan stopkontak banyak.',
             'review_suitability' => ['NUGAS'],
         ]))->assertCreated()->assertJsonPath('message', fn ($m) => str_contains($m, 'review'));
 

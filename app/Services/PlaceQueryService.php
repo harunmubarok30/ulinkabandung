@@ -77,7 +77,7 @@ class PlaceQueryService
 
     /**
      * Kebutuhan penting dari pop-up preferensi dan chip pencarian. Wi-Fi dihitung ada bila fasilitasnya AVAILABLE
-     * atau pengunjung sudah menilai kecepatannya di review; colokan dari jawaban review (suara terbanyak) atau fasilitas colokan; parkir dari parkir motor/mobil.
+     * atau pengunjung sudah menilai kecepatannya di review; stopkontak dari jawaban review (suara terbanyak) atau fasilitas stopkontak; parkir dari parkir motor/mobil.
      */
     private function applyNeed(Builder $query, string $need): void
     {

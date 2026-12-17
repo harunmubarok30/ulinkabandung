@@ -4,7 +4,7 @@
     $wifiModel / $priceModel : nama properti Alpine yang menampung pilihan.
     $wifiName / $priceName   : bila diisi, ikut terkirim sebagai input formulir biasa (formulir usulan).
     $disabled                : ekspresi Alpine yang menonaktifkan isian (mis. belum memilih rating).
-    $socketModel             : bila diisi, tampil pertanyaan "Ada colokan?" (true/false/null) - hanya formulir review.
+    $socketModel             : bila diisi, tampil pertanyaan "Ada stopkontak?" (true/false/null) - hanya formulir review.
 --}}
 @php
     $wifiName ??= null;
@@ -38,9 +38,9 @@
 
 @if ($socketModel)
     <fieldset>
-        <legend class="mb-1 text-sm font-medium">Ada colokan untuk pengunjung? (opsional)</legend>
+        <legend class="mb-1 text-sm font-medium">Ada stopkontak untuk pengunjung? (opsional)</legend>
         <p class="mb-2 text-xs text-ink-muted">Membantu pengunjung yang ingin bekerja atau mengisi daya. Ketuk lagi untuk membatalkan.</p>
-        <div class="grid grid-cols-2 gap-2 sm:max-w-sm" role="group" aria-label="Ada colokan">
+        <div class="grid grid-cols-2 gap-2 sm:max-w-sm" role="group" aria-label="Ada stopkontak">
             @foreach ([[true, 'Ada', 'border-emerald-400 bg-emerald-50 text-emerald-900'], [false, 'Tidak ada', 'border-rose-400 bg-rose-50 text-rose-900']] as [$socketValue, $socketLabel, $socketTone])
                 @php($socketJs = $socketValue ? 'true' : 'false')
                 <button type="button" :disabled="{{ $disabled }}"

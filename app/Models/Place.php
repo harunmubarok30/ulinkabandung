@@ -89,15 +89,15 @@ class Place extends Model
             ->withPivot('status', 'updated_at');
     }
 
-    /** Fasilitas yang diringkas di kartu hasil pencarian: Wi-Fi, colokan, dan parkir (motor/mobil). */
+    /** Fasilitas yang diringkas di kartu hasil pencarian: Wi-Fi, stopkontak, dan parkir (motor/mobil). */
     public function quickFacilities(): BelongsToMany
     {
         return $this->facilities()->whereIn('facilities.code', ['wifi', 'colokan', 'parkir', 'parkir_mobil']);
     }
 
     /**
-     * Ringkasan Wi-Fi, colokan, dan parkir untuk kartu hasil, dengan aturan yang sama seperti filter kebutuhan:
-     * jawaban review (kecepatan Wi-Fi, suara colokan) atau fasilitas AVAILABLE berarti ada.
+     * Ringkasan Wi-Fi, stopkontak, dan parkir untuk kartu hasil, dengan aturan yang sama seperti filter kebutuhan:
+     * jawaban review (kecepatan Wi-Fi, suara stopkontak) atau fasilitas AVAILABLE berarti ada.
      *
      * @return array{wifi: ?bool, colokan: ?bool, parkir: ?bool} true = ada, false = tidak ada, null = belum diketahui
      */

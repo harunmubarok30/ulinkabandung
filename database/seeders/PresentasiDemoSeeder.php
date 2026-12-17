@@ -22,9 +22,9 @@ use Illuminate\Support\Str;
 /**
  * Data dummy untuk presentasi: mengisi data yang masih kosong agar setiap filter dan halaman punya contoh.
  *
- * - Review demo (lewat ReviewService, jadi rating, Wi-Fi, colokan, harga, dan "cocok untuk" diringkas dengan aturan
+ * - Review demo (lewat ReviewService, jadi rating, Wi-Fi, stopkontak, harga, dan "cocok untuk" diringkas dengan aturan
  *   yang sama seperti review asli; minimal 3 suara per tempat agar chip "cocok untuk" muncul).
- * - Status fasilitas (Wi-Fi, colokan, parkir, toilet, mushola, parkir mobil) yang masih "belum diketahui".
+ * - Status fasilitas (Wi-Fi, stopkontak, parkir, toilet, mushola, parkir mobil) yang masih "belum diketahui".
  * - Jam buka untuk tempat yang belum punya, sehingga filter "Buka sekarang" berisi.
  * - Satu kasus moderasi (review spam dilaporkan 3x) untuk demo "Laporan Penilaian Tempat".
  *
@@ -250,7 +250,7 @@ class PresentasiDemoSeeder extends Seeder
             $parts[] = 'Wi-Fi kencang untuk rapat daring.';
         }
         if ($profile['socket'] === true) {
-            $parts[] = 'Colokan tersedia di banyak meja.';
+            $parts[] = 'Stopkontak tersedia di banyak meja.';
         }
         if (mt_rand(1, 100) <= 40) {
             $parts[] = ['Parkir motor cukup luas.', 'Datang pagi supaya tidak antre.', 'Akhir pekan lumayan ramai.', 'Pasti balik lagi ke sini.'][mt_rand(0, 3)];
