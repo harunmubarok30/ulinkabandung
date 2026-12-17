@@ -15,9 +15,17 @@ const BANDUNG = [-6.9175, 107.6191];
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
+// Citra satelit dari Esri World Imagery (atribusi wajib). Di atas zoom 18 gambar diperbesar, bukan diminta lagi,
+// karena citra lebih rinci tidak selalu tersedia.
+const SATELLITE_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const SATELLITE_ATTRIBUTION = 'Citra &copy; <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics';
+
 function baseMap(el, center, zoom, options = {}) {
     const map = L.map(el, options).setView(center, zoom);
-    L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
+    const streets = L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
+    const satellite = L.tileLayer(SATELLITE_TILES, { maxZoom: 19, maxNativeZoom: 18, attribution: SATELLITE_ATTRIBUTION });
+    // Citra satelit baru diunduh kalau pengunjung memilihnya.
+    L.control.layers({ Peta: streets, Satelit: satellite }, null, { position: 'topright' }).addTo(map);
 
     // Ukuran kontainer bisa belum final saat skrip jalan (CSS/tata letak belum selesai),
     // sehingga ukuran dihitung ulang setiap kontainer berubah, bukan sekali saja.

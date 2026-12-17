@@ -24,6 +24,7 @@
             ['Pihak lain yang terlibat', [
                 'Google, bila Anda memilih masuk dengan akun Google.',
                 'OpenStreetMap, penyedia gambar peta. Peramban Anda mengunduh potongan peta langsung dari server OpenStreetMap.',
+                'Esri, penyedia citra satelit, hanya bila Anda memilih tampilan Satelit pada peta.',
                 'Kami tidak menjual atau membagikan data pribadi Anda untuk iklan.',
             ]],
             ['Hak Anda', [

@@ -155,13 +155,13 @@
         <div class="mx-auto flex max-w-[100rem] flex-col items-center justify-between gap-3 px-4 py-8 sm:px-6 lg:px-10 text-xs text-ink-muted sm:flex-row lg:px-8">
             <p class="flex flex-wrap items-center justify-center gap-x-2 font-medium">
                 <span class="font-bold text-ink">UlinKaBandung</span>
-                <span>&mdash; Panduan kurasi ruang dan rasa Kota Bandung &copy; {{ date('Y') }}</span>
+                <span>&mdash; Teman cari tempat ngopi, makan, dan jalan-jalan di Bandung &copy; {{ date('Y') }}</span>
                 <a href="{{ route('help') }}" class="inline-flex min-h-9 items-center font-semibold text-brand hover:underline">Bantuan &amp; FAQ</a>
                 <a href="{{ route('privacy') }}" class="inline-flex min-h-9 items-center hover:text-brand hover:underline">Privasi</a>
                 <a href="{{ route('terms') }}" class="inline-flex min-h-9 items-center hover:text-brand hover:underline">Syarat</a>
             </p>
             <p class="text-center sm:text-right">
-                Peta &amp; data tempat awal &copy;
+                Peta: &copy;
                 <a href="https://www.openstreetmap.org/copyright" class="underline hover:text-brand" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).
             </p>
         </div>

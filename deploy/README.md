@@ -117,12 +117,12 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d ulinkabandung.harunmubarok.id --redirect
 ```
 
-## 8. Queue, cron, backup
+## 8. Cron dan backup
+
+Layanan `ulinkabandung-queue.service` hanya diperlukan bila `QUEUE_CONNECTION=database`, dan itu butuh migrasi tabel
+antrean yang belum ada di proyek. Dengan `sync`, tugas latar langsung dijalankan tanpa layanan itu.
 
 ```bash
-sudo cp deploy/ulinkabandung-queue.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now ulinkabandung-queue
 
 sudo install -m 755 deploy/backup.sh /usr/local/sbin/ulinkabandung-backup
 sudo install -m 644 deploy/cron /etc/cron.d/ulinkabandung
