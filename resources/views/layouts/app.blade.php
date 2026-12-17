@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'UlinKaBandung') &middot; Cari tempat main di Bandung</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
@@ -16,7 +19,7 @@
     <header class="sticky top-0 z-30 border-b border-line/40 bg-surface/90 backdrop-blur-md">
         <div class="mx-auto flex max-w-[100rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-10">
             <a href="{{ route('home') }}" class="group inline-flex min-h-11 items-center gap-2">
-                <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand to-brand-container text-lg font-extrabold text-white shadow-sm" aria-hidden="true">U</span>
+                <img src="{{ asset('images/logo.svg') }}" alt="" width="40" height="40" class="size-10 shrink-0">
                 <span class="font-heading text-lg font-bold tracking-tight min-[380px]:text-xl text-ink transition-colors group-hover:text-brand">Ulin<span class="text-brand-container">KaBandung</span></span>
             </a>
 
