@@ -25,7 +25,7 @@ function baseMap(el, center, zoom, options = {}) {
     const streets = L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
     const satellite = L.tileLayer(SATELLITE_TILES, { maxZoom: 19, maxNativeZoom: 18, attribution: SATELLITE_ATTRIBUTION });
     // Citra satelit baru diunduh kalau pengunjung memilihnya.
-    L.control.layers({ Peta: streets, Satelit: satellite }, null, { position: 'topright' }).addTo(map);
+    L.control.layers({ Peta: streets, Satelit: satellite }, null, { position: 'topleft', collapsed: false }).addTo(map);
 
     // Ukuran kontainer bisa belum final saat skrip jalan (CSS/tata letak belum selesai),
     // sehingga ukuran dihitung ulang setiap kontainer berubah, bukan sekali saja.
