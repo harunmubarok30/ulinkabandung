@@ -229,4 +229,4 @@ config/ulinkabandung.php  angka-angka rancangan (ambang laporan 3, SLA 24 jam, r
 ## Atribusi dan lisensi data
 
 Data tempat awal dan peta © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL); atribusi tampil di peta,
-halaman tempat, dan footer. Tile memakai server OSM standar (hanya untuk pemakaian ringan; pakai penyedia tile sendiri bila trafik naik).
+halaman tempat, dan footer. Tile memakai server OSM standar (hanya untuk pemakaian ringan; pakai penyedia tile sendiri bila trafik naik). Tombol di pojok peta mengganti ke tampilan **Satelit** (citra Esri World Imagery, atribusi tampil di peta; pemakaian serius mengharuskan akun Esri), yang baru diunduh saat dipilih.
