@@ -3,6 +3,8 @@
 @section('title', 'Beranda')
 
 @section('content')
+    @include('layouts.partials.splash')
+
     <div class="flex flex-col gap-8">
         {{-- Hero: judul + pencarian --}}
         <section class="relative overflow-hidden rounded-3xl border border-line/40 bg-gradient-to-br from-amber-50/90 via-surface to-orange-50/60 p-4 shadow-sm sm:p-6 md:p-10">
