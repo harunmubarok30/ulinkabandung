@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>UlinKaBandung</title>
+  <defs>
+    <clipPath id="win"><circle cx="256" cy="214" r="112"/></clipPath>
+  </defs>
+  <!-- pin lokasi -->
+  <path d="M256 486C214 430 96 334 96 214a160 160 0 0 1 320 0c0 120-118 216-160 272Z" fill="#903F00"/>
+  <!-- jendela: langit pagi Bandung -->
+  <circle cx="256" cy="214" r="112" fill="#FFF8F5"/>
+  <g clip-path="url(#win)">
+    <circle cx="306" cy="156" r="22" fill="#D97706"/>
+    <!-- bukit jauh berkabut -->
+    <path d="M130 236c30-18 56-34 86-30 26 4 40 20 66 18 30-2 52-26 104-14v120H130Z" fill="#F1D9C6"/>
+    <!-- siluet Tangkuban Parahu: naik landai, punggung panjang datar, turun curam di kanan -->
+    <path d="M130 340v-72c40-8 70-40 104-54 24-10 56-12 84-6 22 5 34 18 44 34 8 13 16 22 30 28v70Z" fill="#B45309"/>
+    <!-- jalan berkelok menuju puncak -->
+    <path d="M224 340c2-26 34-38 50-54 14-14 8-30-6-42-9-8-12-17-8-27l7 2c-3 8 1 15 9 22 19 16 26 36 8 54-16 16-36 26-34 45Z" fill="#FFF8F5"/>
+    <!-- garis kabut -->
+    <path d="M140 262h46M156 277h38M328 250h34M340 265h26" stroke="#FFF8F5" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- cincin pemisah jendela -->
+  <circle cx="256" cy="214" r="112" fill="none" stroke="#FFF8F5" stroke-width="6"/>
+</svg>
