@@ -90,7 +90,7 @@ Route::get('/masuk/verifikasi', [TwoFactorChallengeController::class, 'show'])->
 Route::post('/masuk/verifikasi', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:10,1,two-factor.verify')->name('two-factor.verify');
 Route::post('/keluar', [GoogleAuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// two_factor: Admin dan Pemilik Tempat ber-kata sandi diarahkan memasang MFA lebih dulu.
+// two_factor: Admin ber-kata sandi diarahkan memasang MFA lebih dulu.
 Route::middleware(['auth', 'two_factor'])->group(function () {
     // FC-5 · FC-4 · review
     Route::post('/foto', [PhotoUploadController::class, 'store'])->middleware('throttle:20,1,photos.store')->name('photos.store');

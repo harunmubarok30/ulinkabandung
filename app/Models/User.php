@@ -77,12 +77,12 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Admin dan Pemilik Tempat yang bisa masuk dengan kata sandi wajib memasang MFA. Akun hanya-Google tidak, karena
-     * verifikasi dua langkahnya dijalankan Google.
+     * Hanya Admin yang bisa masuk dengan kata sandi yang wajib memasang MFA; peran lain boleh memasangnya sendiri.
+     * Akun hanya-Google tidak, karena verifikasi dua langkahnya dijalankan Google.
      */
     public function mustUseTwoFactor(): bool
     {
-        return in_array($this->role, [UserRole::ADMIN, UserRole::OWNER], true) && $this->hasPassword();
+        return $this->role === UserRole::ADMIN && $this->hasPassword();
     }
 
     /** @return HasMany<TwoFactorRecoveryCode, $this> */

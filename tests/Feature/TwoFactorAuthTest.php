@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
-/** Verifikasi dua langkah (MFA): pemasangan, login dua langkah, kode cadangan, batas percobaan, wajib untuk Admin/Pemilik, dan reset. */
+/** Verifikasi dua langkah (MFA): pemasangan, login dua langkah, kode cadangan, batas percobaan, wajib hanya untuk Admin, dan reset. */
 class TwoFactorAuthTest extends TestCase
 {
     use RefreshDatabase;
@@ -130,7 +130,8 @@ class TwoFactorAuthTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk();
 
         $owner = User::factory()->owner()->withPassword(self::PASSWORD)->create();
-        $this->actingAs($owner)->get(route('account.show'))->assertRedirect(route('account.security'));
+        $this->actingAs($owner)->get(route('account.show'))->assertOk();
+        $this->get(route('account.security'))->assertOk()->assertSee('Pasang verifikasi dua langkah');
 
         $googleAdmin = User::factory()->admin()->create();
         $this->actingAs($googleAdmin)->get(route('admin.dashboard'))->assertOk();
