@@ -197,5 +197,6 @@ Route::middleware(['auth', 'two_factor'])->group(function () {
         Route::delete('/pengguna/{user}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
         Route::post('/pengguna/{user}/peran', [AdminUserController::class, 'changeRole'])->name('admin.users.role');
         Route::post('/pengguna/{user}/mfa-reset', [AdminUserController::class, 'resetTwoFactor'])->name('admin.users.two-factor');
+        Route::post('/pengguna/{user}/tautan-atur-ulang', [AdminUserController::class, 'createPasswordResetLink'])->middleware('throttle:20,10,admin.users.password-link')->name('admin.users.password-link');
     });
 });

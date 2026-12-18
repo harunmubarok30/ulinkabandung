@@ -25,6 +25,15 @@ class UserPolicy
         return $actor->isAdmin() && ! $actor->is($target) && ! $target->isAnonymized() && $target->hasTwoFactorEnabled();
     }
 
+    /**
+     * Admin membuat tautan atur ulang kata sandi bagi pengguna yang lupa (saat server tidak bisa mengirim email).
+     * Target ADMIN ditolak agar satu Admin tidak bisa mengambil alih akun Admin lain.
+     */
+    public function createPasswordResetLink(User $actor, User $target): bool
+    {
+        return $actor->isAdmin() && ! $actor->is($target) && ! $target->isAnonymized() && ! $target->isAdmin();
+    }
+
     /** FC-13: pemilik akun itu sendiri dan bukan ADMIN terakhir. */
     public function deleteAccount(User $actor, User $target): bool
     {

@@ -28,7 +28,7 @@
                                     <span class="whitespace-normal text-right text-xs text-ink-muted">Zona otomatis (dihitung dari kecamatan lain)</span>
                                 @else
                                     <a href="{{ route('admin.districts.edit', $d) }}" class="inline-flex min-h-10 items-center px-1 text-brand underline">Ubah</a>
-                                    <form method="POST" action="{{ route('admin.districts.destroy', $d) }}" onsubmit="return confirm('Hapus kecamatan {{ e($d->name) }}?')">
+                                    <form method="POST" action="{{ route('admin.districts.destroy', $d) }}" onsubmit="return confirm(@js('Hapus kecamatan '.$d->name.'?'))">
                                         @csrf @method('DELETE')
                                         <button class="inline-flex min-h-10 items-center px-1 text-red-700 underline">Hapus</button>
                                     </form>

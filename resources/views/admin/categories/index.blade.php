@@ -25,7 +25,7 @@
                             <td class="hidden px-4 py-3 sm:table-cell">{{ number_format($c->places_count, 0, ',', '.') }}</td>
                             <td class="px-4 py-3"><div class="flex items-center justify-end gap-3 whitespace-nowrap">
                                 <a href="{{ route('admin.categories.edit', $c) }}" class="inline-flex min-h-10 items-center px-1 text-brand underline">Ubah</a>
-                                <form method="POST" action="{{ route('admin.categories.destroy', $c) }}" onsubmit="return confirm('Hapus kategori {{ $c->name }}?')">
+                                <form method="POST" action="{{ route('admin.categories.destroy', $c) }}" onsubmit="return confirm(@js('Hapus kategori '.$c->name.'?'))">
                                     @csrf @method('DELETE')
                                     <button class="inline-flex min-h-10 items-center px-1 text-red-700 underline">Hapus</button>
                                 </form>

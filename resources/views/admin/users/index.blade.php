@@ -33,6 +33,19 @@
             <a href="{{ route('admin.users.create') }}" class="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-strong">+ Tambah pengguna</a>
         </div>
 
+        @if (is_array($resetLink = session('password_reset_link')))
+            <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4" x-data="{ copied: false }">
+                <p class="font-bold">Tautan atur ulang kata sandi untuk {{ $resetLink['name'] }}</p>
+                <p class="mt-1 text-sm text-ink-soft">Berlaku 60 menit dan hanya sekali pakai. Tautan ini hanya tampil sekarang. Kirim langsung ke pemiliknya (mis. lewat WhatsApp) setelah Anda yakin orangnya benar, jangan di grup.</p>
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <input type="text" readonly value="{{ $resetLink['url'] }}" x-ref="resetUrl" aria-label="Tautan atur ulang kata sandi" @focus="$el.select()"
+                        class="grow rounded-xl border border-line/70 bg-white px-3 py-2 font-mono text-xs">
+                    <button type="button" class="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-strong"
+                        @click="navigator.clipboard.writeText($refs.resetUrl.value).then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin tautan'">Salin tautan</button>
+                </div>
+            </div>
+        @endif
+
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
             @foreach ($cards as [$label, $value, $hint, $color, $bar])
                 <div class="rounded-2xl border border-line/40 bg-white p-4 shadow-2xs">
@@ -98,13 +111,19 @@
                                                 </select>
                                                 <button class="rounded-xl border border-line/70 px-3 py-1.5 text-sm font-semibold hover:bg-surface-low">Simpan</button>
                                             </form>
+                                            @can('createPasswordResetLink', $u)
+                                                <form method="POST" action="{{ route('admin.users.password-link', $u) }}" class="mt-1" onsubmit="return confirm(@js('Buat tautan atur ulang kata sandi untuk '.$u->name.'? Pastikan dulu yang meminta benar pemilik akun ini.'))">
+                                                    @csrf
+                                                    <button class="inline-flex min-h-9 items-center text-xs text-brand underline">Buat tautan atur ulang kata sandi</button>
+                                                </form>
+                                            @endcan
                                             @if ($u->hasTwoFactorEnabled())
-                                                <form method="POST" action="{{ route('admin.users.two-factor', $u) }}" class="mt-1" onsubmit="return confirm('Matikan verifikasi dua langkah {{ e($u->name) }}? Lakukan hanya bila pemiliknya kehilangan ponsel dan kode cadangan.')">
+                                                <form method="POST" action="{{ route('admin.users.two-factor', $u) }}" class="mt-1" onsubmit="return confirm(@js('Matikan verifikasi dua langkah '.$u->name.'? Lakukan hanya bila pemiliknya kehilangan ponsel dan kode cadangan.'))">
                                                     @csrf
                                                     <button class="inline-flex min-h-9 items-center text-xs text-brand underline">Reset MFA</button>
                                                 </form>
                                             @endif
-                                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="mt-1" onsubmit="return confirm('Hapus akun {{ e($u->name) }}? Identitasnya dianonimkan dan tidak dapat dibatalkan.')">
+                                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="mt-1" onsubmit="return confirm(@js('Hapus akun '.$u->name.'? Identitasnya dianonimkan dan tidak dapat dibatalkan.'))">
                                                 @csrf @method('DELETE')
                                                 <button class="inline-flex min-h-9 items-center text-xs text-red-700 underline">Hapus akun</button>
                                             </form>

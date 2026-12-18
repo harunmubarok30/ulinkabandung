@@ -46,7 +46,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-3">
                                     <a href="{{ route('admin.places.edit', $p) }}" class="inline-flex min-h-10 items-center px-1 text-brand underline">Ubah</a>
-                                    <form method="POST" action="{{ route('admin.places.destroy', $p) }}" onsubmit="return confirm('Hapus permanen {{ e($p->name) }}?')">
+                                    <form method="POST" action="{{ route('admin.places.destroy', $p) }}" onsubmit="return confirm(@js('Hapus permanen '.$p->name.'?'))">
                                         @csrf @method('DELETE')
                                         <button class="inline-flex min-h-10 items-center px-1 text-red-700 underline">Hapus</button>
                                     </form>

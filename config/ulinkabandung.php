@@ -6,9 +6,14 @@ return [
     | Penyimpanan berkas (Perancangan 5.x). Lokal memakai disk Laravel; produksi cukup mengganti ke disk S3-compatible
     | di wilayah Indonesia (K18) lewat .env tanpa mengubah kode.
     */
+    // Server dapat mengirim email (SMTP terbuka dan diatur). Isi EMAIL_DELIVERY=false bila penyedia server memblokir port
+    // email: Lupa kata sandi menampilkan jalan lain (Masuk dengan Google atau tautan dari Admin) dan verifikasi email mati.
+    'email_delivery' => (bool) env('EMAIL_DELIVERY', true),
+
     // Wajib verifikasi email bagi akun email + kata sandi. Bawaan true. Isi REQUIRE_EMAIL_VERIFICATION=false di .env
     // hanya untuk demo: pendaftar langsung terverifikasi dan masuk. Wajib true bila memakai email sungguhan.
-    'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
+    // Tanpa pengiriman email (EMAIL_DELIVERY=false) verifikasi tidak mungkin, jadi ikut mati.
+    'require_email_verification' => (bool) env('EMAIL_DELIVERY', true) && (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
 
     // Email pengelola untuk pertanyaan dan permintaan data pribadi (UU PDP), tampil di Kebijakan Privasi dan Syarat Penggunaan.
     'contact_email' => env('CONTACT_EMAIL') ?: null,

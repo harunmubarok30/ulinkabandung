@@ -123,6 +123,11 @@ dan **Google**. Satu akun boleh memakai keduanya: email unik, dan akun Google da
 
 **Lupa kata sandi.** Tautan "Lupa kata sandi?" di `/masuk` membuka `/lupa-kata-sandi`. Pengguna mengisi email, lalu menerima tautan `/atur-ulang-kata-sandi/{token}`: berlaku 60 menit, sekali pakai, dan tokennya disimpan sebagai hash di tabel `password_reset_tokens`. Jawabannya selalu sama, baik email terdaftar maupun tidak, supaya orang tidak bisa menebak email mana yang punya akun. Permintaan dibatasi 5 kali per 10 menit. Tautan di email selalu dibangun dari `APP_URL`, bukan dari header Host pengunjung (mencegah *password reset poisoning*); di produksi, `trustHosts` juga menolak Host asing. Membuka tautan membuktikan email milik pengguna, jadi email ikut ditandai terverifikasi. Akun yang sudah dihapus tidak dilayani. Fitur ini butuh SMTP sungguhan; dengan `MAIL_MAILER=log` tautannya hanya tertulis di log.
 
+**Server tanpa email (`EMAIL_DELIVERY=false`).** Sebagian penyedia VPS (termasuk server produksi saat ini) memblokir port email keluar (25, 465, 587, 2525). Isi `EMAIL_DELIVERY=false` di `.env`, lalu jalankan `config:cache`. Akibatnya:
+- Halaman Lupa kata sandi tidak menampilkan formulir email. Sebagai gantinya ada dua jalan: **Masuk dengan Google** memakai email yang sama (akun otomatis tertaut, lalu kata sandi baru dibuat di halaman Akun), atau **hubungi Admin** (alamat `CONTACT_EMAIL` ditampilkan bila diisi).
+- Admin membuat tautan lewat **Panel admin → Pengguna → Buat tautan atur ulang kata sandi**. Tautannya sama dengan tautan email: berlaku 60 menit, sekali pakai, dan token disimpan sebagai hash. Tautan hanya tampil sekali dan diberikan langsung ke pemilik akun (mis. lewat WhatsApp) setelah identitasnya dipastikan. Pembuatan tautan tercatat di audit log (`user.password_reset_link_created`). Tautan tidak bisa dibuat untuk akun ADMIN, supaya satu Admin tidak bisa mengambil alih akun Admin lain. Akun ber-MFA tetap diminta kode setelah kata sandi diganti.
+- Verifikasi email pendaftaran ikut mati (sama dengan mode demo di bawah), karena emailnya tidak bisa terkirim.
+
 Pengiriman email memakai `MAIL_*` di `.env`. Bawaannya `MAIL_MAILER=log`: email tidak benar-benar terkirim, tautannya hanya tertulis di `storage/logs/laravel.log`. Untuk mengirim sungguhan, isi misalnya (Mailtrap untuk uji, atau SMTP Gmail dengan *App Password*):
 
 ```
