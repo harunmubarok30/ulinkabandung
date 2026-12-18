@@ -57,6 +57,11 @@ class PasswordAuthController extends Controller
                 ->withErrors(['email' => 'Email belum diverifikasi. Buka tautan di email yang kami kirim, atau kirim ulang di bawah.']);
         }
 
+        // Akun ber-MFA: kata sandi benar baru separuh jalan; masuk setelah kode authenticator atau kode cadangan benar.
+        if ($user->hasTwoFactorEnabled()) {
+            return TwoFactorChallengeController::begin($request, $user);
+        }
+
         $user->forceFill(['last_login_at' => now()])->save();
 
         Auth::login($user);

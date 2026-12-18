@@ -98,6 +98,12 @@
                                                 </select>
                                                 <button class="rounded-xl border border-line/70 px-3 py-1.5 text-sm font-semibold hover:bg-surface-low">Simpan</button>
                                             </form>
+                                            @if ($u->hasTwoFactorEnabled())
+                                                <form method="POST" action="{{ route('admin.users.two-factor', $u) }}" class="mt-1" onsubmit="return confirm('Matikan verifikasi dua langkah {{ e($u->name) }}? Lakukan hanya bila pemiliknya kehilangan ponsel dan kode cadangan.')">
+                                                    @csrf
+                                                    <button class="inline-flex min-h-9 items-center text-xs text-brand underline">Reset MFA</button>
+                                                </form>
+                                            @endif
                                             <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="mt-1" onsubmit="return confirm('Hapus akun {{ e($u->name) }}? Identitasnya dianonimkan dan tidak dapat dibatalkan.')">
                                                 @csrf @method('DELETE')
                                                 <button class="inline-flex min-h-9 items-center text-xs text-red-700 underline">Hapus akun</button>

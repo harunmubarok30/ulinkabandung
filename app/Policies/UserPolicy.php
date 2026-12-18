@@ -19,6 +19,12 @@ class UserPolicy
         return $actor->isAdmin() && ! $actor->is($target) && ! $target->isAnonymized();
     }
 
+    /** Admin mematikan MFA orang lain yang kehilangan ponsel dan kode cadangan. MFA dirinya sendiri lewat Keamanan akun. */
+    public function resetTwoFactor(User $actor, User $target): bool
+    {
+        return $actor->isAdmin() && ! $actor->is($target) && ! $target->isAnonymized() && $target->hasTwoFactorEnabled();
+    }
+
     /** FC-13: pemilik akun itu sendiri dan bukan ADMIN terakhir. */
     public function deleteAccount(User $actor, User $target): bool
     {

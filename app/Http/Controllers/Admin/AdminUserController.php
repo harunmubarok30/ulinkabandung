@@ -10,6 +10,7 @@ use App\Http\Requests\ChangeRoleRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Models\User;
 use App\Services\AccountService;
+use App\Services\TwoFactorService;
 use App\Services\UserAdminService;
 use App\Services\UserRoleService;
 use Illuminate\Http\RedirectResponse;
@@ -76,6 +77,15 @@ class AdminUserController extends Controller
         $roles->changeRole($user, UserRole::from($request->string('role')->toString()), $request->user());
 
         return back()->with('status', "Peran {$user->name} diperbarui.");
+    }
+
+    public function resetTwoFactor(Request $request, User $user, TwoFactorService $twoFactor): RedirectResponse
+    {
+        $this->authorize('resetTwoFactor', $user);
+
+        $twoFactor->disable($user, $request->user());
+
+        return back()->with('status', "MFA {$user->name} dimatikan. Ia perlu memasangnya lagi setelah masuk.");
     }
 
     public function destroy(Request $request, User $user, AccountService $accounts): RedirectResponse

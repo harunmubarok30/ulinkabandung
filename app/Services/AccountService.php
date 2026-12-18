@@ -68,7 +68,11 @@ class AccountService
                 'role' => UserRole::USER->value,
                 'anonymized_at' => now(),
                 'updated_at' => now(),
+                'two_factor_secret' => null,
+                'two_factor_confirmed_at' => null,
+                'two_factor_last_step' => null,
             ]);
+            DB::table('two_factor_recovery_codes')->where('user_id', $user->id)->delete();
 
             $this->audit->log('user.anonymized', $user, ['delete_reviews' => $deleteReviews], $by ?? $user);
 

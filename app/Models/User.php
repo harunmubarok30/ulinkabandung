@@ -16,6 +16,7 @@ use Illuminate\Notifications\Notifiable;
  * Akun pengguna. Login Google (FC-6) atau email + kata sandi; `password` NULL berarti akun hanya-Google.
  * Tidak ada remember_token.
  * `role` sengaja tidak mass-assignable: hanya ADMIN yang boleh mengubahnya (FC-12B).
+ * Kolom MFA (`two_factor_*`) juga tidak mass-assignable; hanya diubah lewat TwoFactorService.
  */
 #[Fillable(['google_sub', 'email', 'name', 'avatar_url', 'last_login_at'])]
 class User extends Authenticatable implements MustVerifyEmail
@@ -27,7 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $attributes = ['role' => 'USER'];
 
     /** @var list<string> */
-    protected $hidden = ['password'];
+    protected $hidden = ['password', 'two_factor_secret'];
 
     protected function casts(): array
     {
@@ -38,6 +39,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'submissions_seen_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'anonymized_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
         ];
     }
 
@@ -64,6 +68,27 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasPassword(): bool
     {
         return $this->password !== null;
+    }
+
+    /** MFA aktif: login dengan kata sandi meminta kode dari aplikasi authenticator. */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
+     * Admin dan Pemilik Tempat yang bisa masuk dengan kata sandi wajib memasang MFA. Akun hanya-Google tidak, karena
+     * verifikasi dua langkahnya dijalankan Google.
+     */
+    public function mustUseTwoFactor(): bool
+    {
+        return in_array($this->role, [UserRole::ADMIN, UserRole::OWNER], true) && $this->hasPassword();
+    }
+
+    /** @return HasMany<TwoFactorRecoveryCode, $this> */
+    public function recoveryCodes(): HasMany
+    {
+        return $this->hasMany(TwoFactorRecoveryCode::class);
     }
 
     /**

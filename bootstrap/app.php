@@ -4,6 +4,7 @@ use App\Exceptions\DomainRuleException;
 use App\Http\Middleware\EnsureNotAnonymized;
 use App\Http\Middleware\EnsureRecentLogin;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'recent.login' => EnsureRecentLogin::class,
+            'two_factor' => EnsureTwoFactorEnabled::class,
         ]);
 
         // Sesi di perangkat lain berakhir setelah akunnya dihapus (FC-13).
