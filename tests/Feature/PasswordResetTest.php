@@ -135,7 +135,7 @@ class PasswordResetTest extends TestCase
         $this->get('/lupa-kata-sandi')->assertOk()
             ->assertSee('belum bisa mengirim email')
             ->assertSee(route('auth.google'))
-            ->assertSee('mailto:pengelola@example.test')
+            ->assertDontSee('Bukan Gmail?')
             ->assertDontSee('Kirim tautan atur ulang');
 
         $this->post('/lupa-kata-sandi', ['email' => 'budi@example.test'])->assertRedirect(route('password.request'));
