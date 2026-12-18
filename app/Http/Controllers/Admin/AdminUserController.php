@@ -10,12 +10,14 @@ use App\Http\Requests\ChangeRoleRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Models\User;
 use App\Services\AccountService;
+use App\Services\AuditLogger;
 use App\Services\TwoFactorService;
 use App\Services\UserAdminService;
 use App\Services\UserRoleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
 /** FC-12B · atur peran pengguna oleh Admin; perluasan: buat akun email + kata sandi dan hapus (anonimkan) akun. */
@@ -86,6 +88,26 @@ class AdminUserController extends Controller
         $twoFactor->disable($user, $request->user());
 
         return back()->with('status', "MFA {$user->name} dimatikan. Ia perlu memasangnya lagi setelah masuk.");
+    }
+
+    /**
+     * Tautan atur ulang kata sandi untuk diberikan Admin langsung (mis. lewat WhatsApp) setelah memastikan identitas
+     * pemiliknya. Sama dengan tautan email: berlaku 60 menit, sekali pakai, token disimpan sebagai hash. Tautan
+     * hanya tampil sekali dan tidak dicatat; audit log menyimpan siapa membuatnya untuk siapa.
+     */
+    public function createPasswordResetLink(Request $request, User $user, AuditLogger $audit): RedirectResponse
+    {
+        $this->authorize('createPasswordResetLink', $user);
+
+        $token = Password::broker()->createToken($user);
+        $audit->log('user.password_reset_link_created', $user, [], $request->user());
+
+        return back()
+            ->with('status', "Tautan atur ulang untuk {$user->name} dibuat.")
+            ->with('password_reset_link', [
+                'name' => $user->name,
+                'url' => route('password.reset', ['token' => $token, 'email' => $user->email]),
+            ]);
     }
 
     public function destroy(Request $request, User $user, AccountService $accounts): RedirectResponse

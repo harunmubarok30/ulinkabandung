@@ -30,6 +30,11 @@ class PasswordResetController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // Server tanpa pengiriman email: halaman Lupa kata sandi menampilkan jalan lain, tidak ada yang dikirim.
+        if (! config('ulinkabandung.email_delivery')) {
+            return redirect()->route('password.request');
+        }
+
         $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
 
         $user = $this->findActiveUser($data['email']);

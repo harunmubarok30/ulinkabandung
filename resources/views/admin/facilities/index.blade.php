@@ -25,7 +25,7 @@
                             <td class="hidden px-4 py-3 sm:table-cell">{{ $f->group->value }}</td>
                             <td class="px-4 py-3"><div class="flex items-center justify-end gap-3 whitespace-nowrap">
                                 <a href="{{ route('admin.facilities.edit', $f) }}" class="inline-flex min-h-10 items-center px-1 text-brand underline">Ubah</a>
-                                <form method="POST" action="{{ route('admin.facilities.destroy', $f) }}" onsubmit="return confirm('Hapus fasilitas {{ $f->name }}?')">
+                                <form method="POST" action="{{ route('admin.facilities.destroy', $f) }}" onsubmit="return confirm(@js('Hapus fasilitas '.$f->name.'?'))">
                                     @csrf @method('DELETE')
                                     <button class="inline-flex min-h-10 items-center px-1 text-red-700 underline">Hapus</button>
                                 </form>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\User;
 use App\Services\AccountService;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -123,5 +124,81 @@ class PasswordResetTest extends TestCase
         Notification::fake();
         $this->post('/lupa-kata-sandi', ['email' => 'pergi@example.test'])->assertSessionHas('status');
         Notification::assertNothingSent();
+    }
+
+    public function test_without_email_delivery_the_page_offers_google_and_admin_and_sends_nothing(): void
+    {
+        config(['ulinkabandung.email_delivery' => false, 'ulinkabandung.contact_email' => 'pengelola@example.test']);
+        Notification::fake();
+        User::factory()->withPassword()->create(['email' => 'budi@example.test']);
+
+        $this->get('/lupa-kata-sandi')->assertOk()
+            ->assertSee('belum bisa mengirim email')
+            ->assertSee(route('auth.google'))
+            ->assertSee('mailto:pengelola@example.test')
+            ->assertDontSee('Kirim tautan atur ulang');
+
+        $this->post('/lupa-kata-sandi', ['email' => 'budi@example.test'])->assertRedirect(route('password.request'));
+
+        Notification::assertNothingSent();
+        $this->assertSame(0, DB::table('password_reset_tokens')->count());
+    }
+
+    public function test_admin_reset_link_is_shown_once_audited_and_sets_a_new_password_once(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->withPassword('Rahasia#2026')->create(['email' => 'rina@example.test', 'name' => 'Rina']);
+
+        $this->actingAs($admin)->from(route('admin.users.index'))
+            ->post(route('admin.users.password-link', $user))
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('password_reset_link');
+
+        $url = session('password_reset_link')['url'];
+        $this->assertStringStartsWith(url('/atur-ulang-kata-sandi/'), $url);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'user.password_reset_link_created', 'actor_id' => $admin->id, 'subject_id' => $user->id]);
+
+        $this->get(route('admin.users.index'))->assertSee('Tautan atur ulang kata sandi untuk Rina');
+        $this->get(route('admin.users.index'))->assertDontSee('Tautan atur ulang kata sandi untuk Rina');
+
+        $this->post('/keluar');
+        $token = basename((string) parse_url($url, PHP_URL_PATH));
+        $payload = ['token' => $token, 'email' => 'rina@example.test', 'password' => 'KataBaru#2027', 'password_confirmation' => 'KataBaru#2027'];
+
+        $this->post('/atur-ulang-kata-sandi', $payload)->assertRedirect(route('login'));
+        $this->post('/atur-ulang-kata-sandi', $payload)->assertSessionHasErrors('email');
+
+        $this->post('/masuk', ['email' => 'rina@example.test', 'password' => 'KataBaru#2027'])->assertRedirect();
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_reset_links_are_admin_only_and_never_for_admin_accounts(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otherAdmin = User::factory()->admin()->create();
+        $user = User::factory()->withPassword()->create();
+
+        $this->actingAs($user)->post(route('admin.users.password-link', $user))->assertForbidden();
+        $this->actingAs($admin)->post(route('admin.users.password-link', $otherAdmin))->assertForbidden();
+        $this->actingAs($admin)->post(route('admin.users.password-link', $admin))->assertForbidden();
+
+        $this->assertSame(0, DB::table('password_reset_tokens')->count());
+    }
+
+    public function test_user_names_cannot_break_out_of_admin_confirm_dialogs(): void
+    {
+        $admin = User::factory()->admin()->create();
+        User::factory()->withPassword()->create(['name' => "x');alert(1);('"]);
+
+        $jsEscaped = 'x'.chr(92).'u0027);alert(1);('.chr(92).'u0027';
+
+        $this->actingAs($admin)->get(route('admin.users.index'))->assertOk()
+            ->assertDontSee("');alert(1);('", false)
+            ->assertSee($jsEscaped, false);
+
+        Category::create(['code' => 'XSS01', 'name' => "x');alert(1);('"]);
+        $this->get(route('admin.categories.index'))->assertOk()
+            ->assertDontSee("confirm('Hapus kategori x&#039;", false)
+            ->assertSee($jsEscaped, false);
     }
 }
