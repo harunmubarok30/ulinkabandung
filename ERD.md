@@ -110,3 +110,14 @@ Backup `dump-ulinkabandung-202610151856.sql` dibuat **sebelum** login kata sandi
 * Tabel baru `password_reset_tokens` (`email varchar(255)` PRIMARY KEY, `token varchar(255)` NOT NULL, `created_at timestamptz`), tabel bawaan broker kata sandi Laravel.
 * Token disimpan sebagai **hash bcrypt**, bukan token aslinya, jadi isi tabel tidak bisa dipakai untuk mengatur ulang kata sandi. Satu baris per email, berlaku 60 menit.
 * **Tanpa FK ke `users`**: broker Laravel mencari token lewat email, bukan `users.id`. Baris dihapus saat token dipakai, saat tautan diminta ulang (diganti), dan saat akun dihapus (`AccountService::anonymize`). Tidak ada tabel lain yang berubah.
+
+## Perubahan skema: verifikasi dua langkah / MFA (migrasi 2026_12_18_000001)
+
+* Tiga kolom baru di `users`:
+  * `two_factor_secret text`: kunci TOTP, **terenkripsi** dengan `APP_KEY` (cast `encrypted`), tidak pernah dikirim ke browser setelah aktif.
+  * `two_factor_confirmed_at timestamptz`: NULL = MFA belum aktif.
+  * `two_factor_last_step bigint`: langkah waktu (30 detik) kode terakhir yang diterima, supaya kode yang sama tidak bisa dipakai dua kali.
+* Constraint `users_two_factor_confirmed_has_secret`: MFA yang aktif wajib punya kunci.
+* Tabel baru `two_factor_recovery_codes` (tabel ke-34): `id bigserial` PK, `user_id` FK → `users` **ON DELETE CASCADE**, `code_hash char(64)` (hash SHA-256, kode aslinya hanya ditampilkan sekali), `used_at timestamptz` (sekali pakai), `created_at`; unik (`user_id`, `code_hash`). Relasi: satu pengguna punya banyak kode cadangan (8 per pembuatan).
+* Saat akun dihapus (`AccountService::anonymize`) ketiga kolom dikosongkan dan kode cadangan dihapus.
+* Rollback (`migrate:rollback`) menghapus tabel dan kolom itu; MFA semua pengguna ikut hilang.

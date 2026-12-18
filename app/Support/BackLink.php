@@ -24,7 +24,7 @@ class BackLink
     private const MAX_REMEMBERED = 40;
 
     /** Halaman formulir/aksi yang dilewati sebagai tujuan kembali. */
-    private const PASS_THROUGH = ['login', 'register', 'password.*', '*.create', '*.edit', 'queue.reports.fix'];
+    private const PASS_THROUGH = ['login', 'register', 'password.*', 'two-factor.*', '*.create', '*.edit', 'queue.reports.fix'];
 
     /** Rute yang bukan halaman (JSON, berkas, alihan) dan tidak pernah menjadi tujuan kembali. */
     private const NOT_PAGES = [
@@ -100,7 +100,8 @@ class BackLink
             in_array($name, ['posts.show', 'posts.create'], true) => route('posts.index'),
             $name === 'collections.show' => route('favorites.index', ['tab' => 'koleksi']),
             $name === 'submissions.sent' => route('submissions.index'),
-            Str::is('password.*', $name) => route('login'),
+            Str::is(['password.*', 'two-factor.*'], $name) => route('login'),
+            $name === 'account.security' => route('account.show'),
             $name === 'owner.places.edit' => route('owner.dashboard'),
             $name === 'queue.reports.fix' => route('queue.index'),
             Str::is(['admin.*.create', 'admin.*.edit'], $name) => route(Str::beforeLast($name, '.').'.index'),

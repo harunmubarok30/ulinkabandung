@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\MediaController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\PostModerationController;
 use App\Http\Controllers\PostReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewReportController;
+use App\Http\Controllers\TwoFactorSettingsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -83,9 +85,13 @@ Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'create'])->name
 Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'store'])->middleware('throttle:5,10,password.email')->name('password.email');
 Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'edit'])->where('token', '[A-Za-z0-9]{20,128}')->name('password.reset');
 Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'update'])->middleware('throttle:10,10,password.update')->name('password.update');
+// Langkah kedua login bagi akun ber-MFA: kode authenticator atau kode cadangan.
+Route::get('/masuk/verifikasi', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+Route::post('/masuk/verifikasi', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:10,1,two-factor.verify')->name('two-factor.verify');
 Route::post('/keluar', [GoogleAuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware('auth')->group(function () {
+// two_factor: Admin dan Pemilik Tempat ber-kata sandi diarahkan memasang MFA lebih dulu.
+Route::middleware(['auth', 'two_factor'])->group(function () {
     // FC-5 · FC-4 · review
     Route::post('/foto', [PhotoUploadController::class, 'store'])->middleware('throttle:20,1,photos.store')->name('photos.store');
     Route::post('/tempat/{place:slug}/review', [ReviewController::class, 'store'])->name('reviews.store');
@@ -135,6 +141,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/akun', [AccountController::class, 'show'])->name('account.show');
     Route::put('/akun/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,1,account.password')->name('account.password');
     Route::delete('/akun', [AccountController::class, 'destroy'])->middleware('recent.login')->name('account.destroy');
+    Route::get('/akun/keamanan', [TwoFactorSettingsController::class, 'show'])->name('account.security');
+    Route::post('/akun/keamanan', [TwoFactorSettingsController::class, 'store'])->middleware('throttle:10,1,account.security')->name('account.security.store');
+    Route::post('/akun/keamanan/kode-cadangan', [TwoFactorSettingsController::class, 'regenerate'])->middleware('throttle:10,1,account.security')->name('account.security.recovery');
+    Route::delete('/akun/keamanan', [TwoFactorSettingsController::class, 'destroy'])->middleware('throttle:10,1,account.security')->name('account.security.destroy');
 
     // Pemilik Tempat: pantau review tempat sendiri dan putus laporan review di tempat itu. Admin melihat semuanya.
     Route::middleware('role:OWNER')->group(function () {
@@ -186,5 +196,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengguna', [AdminUserController::class, 'store'])->name('admin.users.store');
         Route::delete('/pengguna/{user}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
         Route::post('/pengguna/{user}/peran', [AdminUserController::class, 'changeRole'])->name('admin.users.role');
+        Route::post('/pengguna/{user}/mfa-reset', [AdminUserController::class, 'resetTwoFactor'])->name('admin.users.two-factor');
     });
 });

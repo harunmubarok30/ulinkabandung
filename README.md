@@ -152,6 +152,17 @@ Admin juga dapat membuat akun berperan apa pun dari **Panel admin → Pengguna**
 4. Buka `/masuk`, tekan **Masuk dengan Google**. Akun dibuat otomatis dengan peran USER. Buka aplikasi hanya lewat `http://localhost:8000` (host yang sama dengan `GOOGLE_REDIRECT_URI`); membukanya lewat `127.0.0.1` membuat sesi tidak cocok dan login Google gagal.
    Bila email Google sama dengan akun email + kata sandi yang sudah ada, akun itu otomatis ditautkan ke Google dan kata sandi lamanya dinonaktifkan (email belum diverifikasi saat daftar, sedangkan Google sudah); atur kata sandi baru di halaman Akun bila perlu.
 
+### Verifikasi dua langkah (MFA)
+
+Akun email + kata sandi dapat memasang verifikasi dua langkah di **Akun → Keamanan akun** (`/akun/keamanan`): pindai kode QR dengan aplikasi autentikator (Google Authenticator, Microsoft Authenticator, Authy, dan sejenisnya; gratis), lalu masukkan kode 6 angka. Setelah itu, masuk dengan kata sandi selalu diikuti halaman `/masuk/verifikasi` yang meminta kode dari aplikasi.
+
+- **Wajib untuk ADMIN dan OWNER yang masuk dengan kata sandi**: selama belum dipasang, semua halaman yang butuh login mengarah ke Keamanan akun. Akun yang hanya memakai Google tidak diminta, karena verifikasi dua langkahnya diatur di akun Google.
+- **8 kode cadangan** ditampilkan sekali saat MFA dipasang (dan saat dibuat ulang). Masing-masing sekali pakai, untuk masuk bila ponsel hilang. Disimpan sebagai hash.
+- Kode yang sama tidak diterima dua kali. Setelah 5 kode salah, akun dikunci 15 menit dan harus mengulang dari kata sandi. Langkah kata sandi kedaluwarsa setelah 5 menit.
+- Mematikan MFA atau membuat ulang kode cadangan meminta kata sandi saat ini. ADMIN/OWNER tidak dapat mematikannya.
+- Ponsel dan kode cadangan hilang: Admin dapat menekan **Reset MFA** di **Panel admin → Pengguna**, atau dari server: `php artisan user:mfa-reset email@contoh.com`. Semua kejadian tercatat di log audit.
+- Kunci MFA dienkripsi dengan `APP_KEY`. Bila `APP_KEY` diganti, isi kunci lama di `APP_PREVIOUS_KEYS`; tanpa itu semua pengguna MFA tidak bisa masuk sampai di-reset.
+
 ### ADMIN pertama
 
 Daftar atau masuk sekali (lewat Google atau `/daftar`), lalu jadikan akun Anda ADMIN dari server (Admin berikutnya dibuat atau diatur lewat **Panel admin → Pengguna**):
@@ -193,7 +204,7 @@ Panduan memasang di server Ubuntu (database di Docker, PHP 8.5 + Nginx, HTTPS, q
 - Data lain yang terkirim ke browser hanya info publik: tidak ada email, id akun, token, atau jalur berkas bukti di halaman maupun JSON; bukti kepemilikan hanya lewat `queue.evidence` (Admin). Rahasia `.env` tidak ikut ke berkas build (hanya `VITE_APP_NAME`), dan build tidak memuat *source map*.
 - **Halaman error** (`resources/views/errors`: 403, 404, 419, 429, 500, 503, serta 4xx/5xx umum) berbahasa Indonesia dan berdiri sendiri, tanpa database, sesi, atau Vite, jadi tetap tampil walau database mati. Halaman ini tidak pernah menampilkan pesan exception atau jalur berkas.
 - **Kontak pengelola**: isi `CONTACT_EMAIL` di `.env` sebelum publikasi. Alamatnya tampil di Kebijakan Privasi dan Syarat Penggunaan sebagai tempat pertanyaan dan permintaan hapus data (UU PDP). Bila kosong, teksnya kembali ke kalimat umum tanpa alamat.
-- Pemeriksaan berkala: `composer audit` dan `npm audit` (keduanya 0 celah per 15 Des 2026). Tes: `SecurityHardeningTest`, `PasswordResetTest`, `LegalAndErrorPagesTest`.
+- Pemeriksaan berkala: `composer audit` dan `npm audit` (keduanya 0 celah per 15 Des 2026). Tes: `SecurityHardeningTest`, `PasswordResetTest`, `LegalAndErrorPagesTest`, `TwoFactorAuthTest`.
 
 ## Pengujian
 

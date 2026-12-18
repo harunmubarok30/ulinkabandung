@@ -39,6 +39,22 @@
 
         <x-contribution-card :summary="$contribution" class="border border-line/40 shadow-none" />
 
+        <section class="flex flex-col gap-3 rounded-2xl border border-line/40 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-lg font-bold">Verifikasi dua langkah</h2>
+                <p class="mt-1 text-sm text-ink-soft">
+                    @if ($user->hasTwoFactorEnabled())
+                        Aktif. Login dengan kata sandi meminta kode dari ponsel Anda.
+                    @elseif ($user->hasPassword())
+                        Belum aktif. Tambahkan kode dari ponsel agar kata sandi yang bocor saja tidak cukup untuk masuk.
+                    @else
+                        Akun Google: diatur di pengaturan keamanan akun Google Anda.
+                    @endif
+                </p>
+            </div>
+            <a href="{{ route('account.security') }}" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-line/70 px-4 text-sm font-semibold text-brand hover:bg-surface-low">Keamanan akun</a>
+        </section>
+
         <section class="rounded-2xl border border-line/40 bg-white p-5">
             <h2 class="text-lg font-bold">{{ $user->hasPassword() ? 'Ganti kata sandi' : 'Pasang kata sandi' }}</h2>
             <p class="mt-1 text-sm text-ink-soft">
