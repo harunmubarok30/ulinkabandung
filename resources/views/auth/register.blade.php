@@ -44,10 +44,7 @@
                 Daftar dengan Google
             </a>
         @else
-            <div>
-                <h1 class="text-2xl font-bold">Daftar akun</h1>
-                <p class="mt-1 text-sm text-ink-muted">Pendaftaran memakai akun Google, supaya setiap akun memakai email asli milik pendaftarnya.</p>
-            </div>
+            <h1 class="text-2xl font-bold">Daftar akun</h1>
 
             <section class="flex flex-col gap-3 rounded-2xl border border-line/40 bg-white p-5">
                 <a href="{{ route('auth.google') }}" class="rounded-full bg-brand px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-strong">
