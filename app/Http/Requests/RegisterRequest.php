@@ -9,6 +9,15 @@ use Illuminate\Validation\Rules\Password;
 /** Daftar akun email + kata sandi. Peran selalu USER; peran lain hanya diberikan Admin. */
 class RegisterRequest extends FormRequest
 {
+    /**
+     * Tanpa pengiriman email (EMAIL_DELIVERY=false) kepemilikan email tidak bisa dibuktikan, jadi daftar mandiri hanya
+     * lewat Google. Kiriman formulir ditolak (403) sebelum divalidasi.
+     */
+    public function authorize(): bool
+    {
+        return (bool) config('ulinkabandung.email_delivery');
+    }
+
     protected function prepareForValidation(): void
     {
         $this->merge(['email' => mb_strtolower(trim($this->string('email')->toString()))]);

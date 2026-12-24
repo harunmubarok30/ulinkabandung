@@ -29,6 +29,27 @@ class PasswordLoginTest extends TestCase
         return $this->post('/daftar', ['name' => $name, 'email' => $email, 'password' => 'Rahasia#2026', 'password_confirmation' => 'Rahasia#2026', 'role' => 'ADMIN']);
     }
 
+    public function test_without_email_delivery_sign_up_is_google_only_but_existing_accounts_still_log_in(): void
+    {
+        config(['ulinkabandung.email_delivery' => false, 'ulinkabandung.require_email_verification' => false]);
+        Notification::fake();
+
+        $this->get('/daftar')->assertOk()
+            ->assertSee('Daftar dengan Google')
+            ->assertSee(route('auth.google'))
+            ->assertDontSee('action="'.route('register.store').'"', false)
+            ->assertDontSee('Ulangi kata sandi');
+
+        $this->register('palsu@example.test')->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'palsu@example.test']);
+        $this->assertGuest();
+        Notification::assertNothingSent();
+
+        $user = User::factory()->withPassword('Rahasia#2026')->create(['email' => 'lama@example.test']);
+        $this->post('/masuk', ['email' => 'lama@example.test', 'password' => 'Rahasia#2026'])->assertRedirect();
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_user_registers_with_role_user_and_must_verify_email_before_logging_in(): void
     {
         Notification::fake();
