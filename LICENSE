@@ -1,0 +1,19 @@
+Hak Cipta (c) 2026 Harun Mubarok. Seluruh hak dilindungi.
+
+UlinKaBandung, termasuk kode sumber, tampilan, logo, nama, dan dokumentasinya,
+adalah karya cipta milik pemegang hak cipta di atas.
+
+Kode sumber ini boleh dilihat dan dijalankan untuk keperluan penilaian
+akademik mata kuliah Pemrograman Web Lanjut, Universitas Widyatama.
+
+Tanpa izin tertulis dari pemegang hak cipta, siapa pun dilarang menyalin,
+mengubah, menyebarkan, menerbitkan ulang, menjual, atau memakai sebagian
+maupun seluruh karya ini untuk keperluan apa pun, termasuk mengumpulkannya
+sebagai tugas atau karya sendiri.
+
+Pustaka pihak ketiga yang dipakai aplikasi ini (antara lain Laravel,
+Tailwind CSS, Alpine.js, dan Leaflet) tetap tunduk pada lisensinya
+masing-masing. Data peta dan tempat dari OpenStreetMap tunduk pada lisensi
+ODbL; lihat bagian "Atribusi dan lisensi data" di README.md.
+
+Permohonan izin dapat diajukan melalui GitHub: https://github.com/harunmubarok30
